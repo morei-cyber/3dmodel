@@ -288,7 +288,7 @@ input[type=range]{min-height:25px}
     <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
     <button id="newPoseBtn">＋ New Pose</button>
     <button id="saveProjectBtn">Save Project</button>
-    <label class="fbx-option" title="元のIdleアニメーションも一緒にFBXへ含めます"><input id="includeIdleFbx" type="checkbox">Idleも含む</label><button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
+    <label class="fbx-option" title="元のIdleアニメーションも一緒にFBXへ含めます"><input id="includeIdleFbx" type="checkbox">Idleも含む</label><label class="fbx-option" title="4Kテクスチャを2Kに縮小してFBXの容量を軽くします"><input id="downsampleFbxTextures" type="checkbox" checked>軽量テクスチャ 2K</label><button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
   </div>
 
 </header>
@@ -584,7 +584,7 @@ function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
     const bv=json.bufferViews[imageDef.bufferView],start=bv.byteOffset||0,end=start+bv.byteLength;
     if(start>=0&&end<=bin.byteLength)bytes=bin.slice(start,end);
    }
-   if(bytes?.length){value.userData={...(value.userData||{}),content:bytes,mimeType:imageDef.mimeType||'application/octet-stream',fileName:'source_texture_'+imageIndex+'.'+ext(imageDef.mimeType)};attached++}
+   if(bytes?.length){value.userData={...(value.userData||{}),content:bytes,mimeType:imageDef.mimeType||'application/octet-stream',fileName:'source_texture_'+imageIndex+'.'+ext(imageDef.mimeType),sourceImageIndex:imageIndex};attached++}
   }}
  });
  return attached;
@@ -871,6 +871,46 @@ function generatePunchMotionPreset(){
  ]};
  applyAIMotionData(data);
 }
+async function prepareFbxTexturePayloads(model,maxEdge=2048){
+ const restoreItems=[],shared=new Map();let textureCount=0,originalBytes=0,exportBytes=0,optimizedImages=0;
+ const toBytes=async(blob)=>new Uint8Array(await blob.arrayBuffer());
+ const canvasBlob=(canvas,mime,quality)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('テクスチャ画像を圧縮できませんでした')),mime,quality));
+ const tasks=[];
+ model.traverse(object=>{
+  const materials=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
+  for(const material of materials)for(const texture of Object.values(material||{})){
+   if(!texture?.isTexture||!texture.userData?.content)continue;
+   const u=texture.userData;
+   if(!u._mfOriginalPayload){u._mfOriginalPayload={content:u.content,mimeType:u.mimeType,fileName:u.fileName}}
+   const original=u._mfOriginalPayload;
+   textureCount++;originalBytes+=original.content?.byteLength||0;
+   const image=texture.image||texture.source?.data;
+   const width=image?.naturalWidth||image?.videoWidth||image?.width||0;
+   const height=image?.naturalHeight||image?.videoHeight||image?.height||0;
+   if(!width||!height||Math.max(width,height)<=maxEdge){exportBytes+=original.content?.byteLength||0;continue}
+   const key=String(u.sourceImageIndex??(original.fileName+'|'+width+'x'+height));
+   if(shared.has(key)){
+    tasks.push(shared.get(key).then(result=>{u.content=result.bytes;u.mimeType=result.mimeType;u.fileName=result.fileName;exportBytes+=result.bytes.byteLength}));
+    continue;
+   }
+   const task=(async()=>{
+    const scale=maxEdge/Math.max(width,height),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw new Error('画像Canvasを初期化できません');
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h);
+    const png=/png/i.test(original.mimeType||'');const mime=png?'image/png':'image/jpeg';
+    const blob=await canvasBlob(canvas,mime,png?undefined:0.88);const bytes=await toBytes(blob);
+    canvas.width=canvas.height=1;
+    return {bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),width:w,height:h};
+   })();
+   shared.set(key,task);
+   tasks.push(task.then(result=>{u.content=result.bytes;u.mimeType=result.mimeType;u.fileName=result.fileName;exportBytes+=result.bytes.byteLength;optimizedImages++}).catch(error=>{console.warn('[MOTION FORGE texture optimization]',error);exportBytes+=original.content?.byteLength||0}));
+  }
+ });
+ await Promise.all(tasks);
+ const restore=()=>{model.traverse(object=>{const materials=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);for(const material of materials)for(const texture of Object.values(material||{})){const u=texture?.userData;if(u?._mfOriginalPayload){u.content=u._mfOriginalPayload.content;u.mimeType=u._mfOriginalPayload.mimeType;u.fileName=u._mfOriginalPayload.fileName;}}})};
+ return {restore,textureCount,originalBytes,exportBytes,optimizedImages};
+}
 window.MOTION_FORGE_AI=Object.freeze({
  inspect:()=>({model:$('modelName')?.value||'',source:state.sourceModelUrl||null,hasModel:!!state.model,bones:state.bones.map(b=>({name:b.name,parent:b.parent?.name||null})),sourceAnimations:state.clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),frameCount:state.maxFrame+1,fps:state.fps}),
  applyMotion:applyAIMotionData,
@@ -958,11 +998,15 @@ function makeCustomClip(){
 
 $('exportFBXBtn').onclick=async()=>{
  if(!state.model){toast('先にモデルを読み込んでね');return}
- const btn=$('exportFBXBtn');
+ const btn=$('exportFBXBtn');let textureRestore=null;
  try{
   stopCustomPlayback();btn.disabled=true;btn.textContent='FBX書き出し中…';setStatus('loadStatus','モーション・色・圧縮データをFBXへ変換中…');
   const customClip=makeCustomClip();
   if(!customClip)throw new Error('タイムラインに独自モーションがありません。AI Motion Bridgeまたはプリセットで動きを作ってから書き出してください。IdleだけのFBXは作成しません。');
+  if($('downsampleFbxTextures').checked){
+   const optimized=await prepareFbxTexturePayloads(state.model,2048);textureRestore=optimized.restore;
+   console.info('[MOTION FORGE FBX textures]',optimized);
+  }
   const {exportCharacterFbx}=await import('three-js-fbx-exporter');
   let deflateSync=null;try{({deflateSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'))}catch(compressError){console.warn('[MOTION FORGE] fflate compression unavailable; exporting without array compression',compressError)}
   const clips=$('includeIdleFbx').checked?[...state.clips,customClip]:[customClip];
@@ -973,11 +1017,12 @@ $('exportFBXBtn').onclick=async()=>{
   const base=($('modelName').value||'character').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
   downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_'+(state.customMotionName||'animation')+'.fbx');
   const mb=(bytes.byteLength/1024/1024).toFixed(2),textureCount=(()=>{let n=0;state.model.traverse(o=>{for(const m of (Array.isArray(o.material)?o.material:(o.material?[o.material]:[])))for(const v of Object.values(m||{}))if(v?.isTexture&&v.userData?.content)n++});return n})();
-  const warningText=warnings.length?' · '+warnings.length+' warnings':'';const compressed=deflateSync?' · arrays compressed':' · uncompressed arrays';
-  setStatus('loadStatus','FBX完了：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+warningText,true);
-  toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+compressed);
+  const warningText=warnings.length?' · '+warnings.length+' warnings':'';
+  const textureMode=$('downsampleFbxTextures').checked?'2K':'original';
+  setStatus('loadStatus','FBX完了：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+' / '+textureMode+warningText,true);
+  toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+(deflateSync?' · arrays compressed':''));
  }catch(e){console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)))}
- finally{btn.disabled=false;btn.textContent='Export FBX'}
+ finally{if(textureRestore)textureRestore();btn.disabled=false;btn.textContent='Export FBX'}
 };
 $('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const clips=[...state.clips];if(clip)clips.push(clip);const options={binary:true,onlyVisible:false,trs:false,animations:clips};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('元のアニメーションと新しいモーションを含むGLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
 $('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}state.customMotionName='MotionForge_Custom';updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
