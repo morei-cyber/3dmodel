@@ -271,11 +271,12 @@ input[type=range]{min-height:25px}
 .fbx-option input{accent-color:#8b7cff}
 .ai-motion-json{width:100%;min-height:92px;resize:vertical;background:#0e131d;color:#dfe8fb;border:1px solid #3a455b;border-radius:8px;padding:9px;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .ai-motion-status{font-size:10px;color:#8c98ac;line-height:1.5;margin-top:7px;min-height:15px}
+.model-source-note{font-size:10px;color:#86dcb2;line-height:1.4}
 @media(max-width:680px){.fbx-option{font-size:8px;gap:3px}.ai-motion-json{min-height:80px}}
 /* Restore the motion panel. Desktop: visible; iPad/mobile: opened by the モーション tab. */
 #rightPanel{display:block!important}
 @media(min-width:901px){#rightPanel{transform:translateX(0)!important}}
-/* The compact 2.9 layout hid all later panels; restore only the motion library and AI bridge with matching selector priority. */
+/* Restore the two motion controls hidden by old compact-layout selectors. */
 #rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection):nth-child(9),#rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection):nth-child(10){display:block!important}
 </style>
 <script type="importmap">
@@ -492,11 +493,11 @@ input[type=range]{min-height:25px}
 </footer>
 </div>
 
-<!-- MOTION FORGE 3.2: transform modes + editable frame count. -->
+<!-- MOTION FORGE 3.3: transform modes + editable frame count. -->
 <section id="rigStudioOverlay" class="rig-studio-overlay" aria-hidden="true">
   <header class="rig-studio-header">
     <div class="rig-studio-title-wrap">
-      <div class="rig-studio-title">MOTION FORGE 3.2 <span>／ かんたん自動リグ</span></div>
+      <div class="rig-studio-title">MOTION FORGE 3.3 <span>／ かんたん自動リグ</span></div>
       <div class="rig-studio-subtitle">人型モデル向け · 関節を自動推定 · タッチ操作対応</div>
     </div>
     <a id="openMarrowTabBtn" class="rig-studio-open" href="https://marrowrig.com/app/" target="_blank" rel="noopener">別タブで開く ↗</a>
@@ -564,7 +565,7 @@ function parseGlbContainer(arrayBuffer){
  const view=new DataView(arrayBuffer);if(view.byteLength<20||view.getUint32(0,true)!==0x46546c67)return null;
  let offset=12,json=null,bin=null;
  while(offset+8<=view.byteLength){const length=view.getUint32(offset,true),type=view.getUint32(offset+4,true),start=offset+8;if(start+length>view.byteLength)break;
-  if(type===0x4e4f534a){try{json=JSON.parse(new TextDecoder().decode(new Uint8Array(arrayBuffer,start,length)))}catch(e){console.warn('GLB JSON parse failed',e)}}
+  if(type===0x4e4f534a){try{json=JSON.parse(new TextDecoder().decode(new Uint8Array(arrayBuffer,start,length)).replace(/\\0+$/g,''))}catch(e){console.warn('GLB JSON parse failed',e)}}
   else if(type===0x004e4942)bin=new Uint8Array(arrayBuffer,start,length);
   offset=start+length;
  }
@@ -572,13 +573,13 @@ function parseGlbContainer(arrayBuffer){
 }
 function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
  const packed=parseGlbContainer(arrayBuffer);if(!packed||!packed.bin||!gltf?.parser?.associations)return 0;
- const json=packed.json,bin=packed.bin,associations=gltf.parser.associations;let attached=0;const visited=new Set();
+ const {json,bin}=packed,associations=gltf.parser.associations;let attached=0;const visited=new Set();
  const ext=m=>({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/ktx2':'ktx2'}[m]||'bin');
  gltf.scene?.traverse(object=>{
   const mats=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
   for(const material of mats){for(const value of Object.values(material||{})){
    if(!value?.isTexture||visited.has(value))continue;visited.add(value);
-   const association=associations.get(value),textureIndex=association?.textures;
+   const association=associations.get(value);const textureIndex=association?.textures;
    const textureDef=Number.isInteger(textureIndex)?json.textures?.[textureIndex]:null;
    const imageIndex=textureDef?.extensions?.KHR_texture_basisu?.source??textureDef?.source;
    const imageDef=Number.isInteger(imageIndex)?json.images?.[imageIndex]:null;if(!imageDef)continue;
@@ -586,6 +587,8 @@ function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
    if(Number.isInteger(imageDef.bufferView)&&json.bufferViews?.[imageDef.bufferView]){
     const bv=json.bufferViews[imageDef.bufferView],start=bv.byteOffset||0,end=start+bv.byteLength;
     if(start>=0&&end<=bin.byteLength)bytes=bin.slice(start,end);
+   }else if(typeof imageDef.uri==='string'&&/^data:/i.test(imageDef.uri)){
+    const match=imageDef.uri.match(/^data:([^;,]+);base64,(.+)$/s);if(match){const raw=atob(match[2]);bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0));imageDef.mimeType=imageDef.mimeType||match[1]}
    }
    if(bytes?.length){value.userData={...(value.userData||{}),content:bytes,mimeType:imageDef.mimeType||'application/octet-stream',fileName:'source_texture_'+imageIndex+'.'+ext(imageDef.mimeType),sourceImageIndex:imageIndex};attached++}
   }}
@@ -835,12 +838,13 @@ function findMotionBone(kind,side=''){const s=side.toLowerCase();const patterns=
 function setOffset(b,x=0,y=0,z=0){if(!b)return;const r=state.rest.get(b.uuid);if(!r)return;b.position.copy(r.position);b.quaternion.copy(r.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ')))}
 function generateMotionPreset(type){if(type==='punch'){generatePunchMotionPreset();return}if(!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}state.customMotionName='MotionForge_'+type;if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}clearIKTarget();stopCustomPlayback();updateTimelineLength(61);state.keyframes.clear();const L={arm:findMotionBone('upperArm','left'),fore:findMotionBone('foreArm','left'),hand:findMotionBone('hand','left'),thigh:findMotionBone('upperLeg','left'),knee:findMotionBone('lowerLeg','left'),foot:findMotionBone('foot','left')};const R={arm:findMotionBone('upperArm','right'),fore:findMotionBone('foreArm','right'),hand:findMotionBone('hand','right'),thigh:findMotionBone('upperLeg','right'),knee:findMotionBone('lowerLeg','right'),foot:findMotionBone('foot','right')};const hips=findMotionBone('hips'),spine=findMotionBone('spine'),head=findMotionBone('head');const frames=type==='jump'?[0,8,16,24,32,40,50,60]:[0,10,20,30,40,50,60];for(const f of frames){state.bones.forEach(b=>{const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}});const t=f/60*Math.PI*2;const swing=Math.sin(t);if(type==='walk'||type==='run'){const amp=type==='run'?.95:.58;const bend=type==='run'?1.15:.78;setOffset(L.thigh,swing*amp,0,0);setOffset(R.thigh,-swing*amp,0,0);setOffset(L.knee,Math.max(0,-swing)*bend,0,0);setOffset(R.knee,Math.max(0,swing)*bend,0,0);setOffset(L.arm,-swing*amp*.62,0,0);setOffset(R.arm,swing*amp*.62,0,0);setOffset(L.fore,.12+Math.max(0,swing)*.22,0,0);setOffset(R.fore,.12+Math.max(0,-swing)*.22,0,0);if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+Math.abs(Math.sin(t*2))*(type==='run'?.055:.025);setOffset(hips,0,swing*.035,0)}if(spine)setOffset(spine,0,0,swing*.025)}else if(type==='idle'){setOffset(L.arm,Math.sin(t)*.035,0,0);setOffset(R.arm,-Math.sin(t)*.035,0,0);if(hips)setOffset(hips,0,Math.sin(t)*.025,0);if(spine)setOffset(spine,0,0,Math.sin(t)*.018);if(head)setOffset(head,0,Math.sin(t*.5)*.025,0)}else if(type==='jump'){const lift=[0,.08,.35,.7,.72,.45,.12,0][frames.indexOf(f)]||0;const bend=[0,.12,.55,.85,.8,.48,.12,0][frames.indexOf(f)]||0;if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+lift*.45}setOffset(L.thigh,-bend,0,0);setOffset(R.thigh,-bend,0,0);setOffset(L.knee,bend*.9,0,0);setOffset(R.knee,bend*.9,0,0);setOffset(L.arm,0,0,1.05*lift/.72);setOffset(R.arm,0,0,-1.05*lift/.72)}else if(type==='wave'){setOffset(R.arm,0,0,-1.35);setOffset(R.fore,.2+Math.sin(t*2)*.55,0,0);setOffset(R.hand,0,Math.sin(t*2)*.3,0);setOffset(L.arm,.12,0,.08);if(spine)setOffset(spine,0,Math.sin(t)*.045,0)}state.keyframes.set(f,capturePose())}setFrame(0);renderTimeline();const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',wave:'手を振る'};toast(labels[type]+'モーションを生成したよ。キーを編集してね');setStatus('rigStatus','モーションプリセット「'+labels[type]+'」を生成。ボーンやキーフレームを自由に編集できます。',true)}
 
+
 function applyAIMotionData(input){
  if(!state.bones.length)throw new Error('先に標準モデルを読み込んでください');
  const data=typeof input==='string'?JSON.parse(input):input;
  if(!data||!Array.isArray(data.frames)||data.frames.length<2)throw new Error('framesには2つ以上のキーフレームが必要です');
  const frameCount=Math.max(2,Math.min(1800,Math.round(Number(data.frameCount)||90)));
- state.fps=30;state.customMotionName=String(data.name||'AI_Motion').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
+ const fps=30;state.fps=fps;state.customMotionName=String(data.name||'AI_Motion').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
  updateTimelineLength(frameCount);state.keyframes.clear();
  const byName=new Map(state.bones.map(b=>[b.name,b]));let used=0,unknown=new Set();
  const frames=[...data.frames].sort((a,b)=>Number(a.frame)-Number(b.frame));
@@ -848,7 +852,7 @@ function applyAIMotionData(input){
   for(const bone of state.bones){const rest=state.rest.get(bone.uuid);if(rest){bone.position.copy(rest.position);bone.quaternion.copy(rest.quaternion)}}
   const pose=key.bones||key.pose||{};
   for(const [name,raw] of Object.entries(pose)){const bone=byName.get(name);if(!bone){unknown.add(name);continue}const rest=state.rest.get(bone.uuid);if(!rest)continue;
-   const spec=Array.isArray(raw)?{rot:raw}:(raw||{}),rot=spec.rotDeg||spec.rotationDeg||spec.rot||spec.rotation||[0,0,0];
+   const spec=Array.isArray(raw)?{rot:raw}:(raw||{});const rot=spec.rotDeg||spec.rotationDeg||spec.rot||spec.rotation||[0,0,0];
    if(Array.isArray(rot)&&rot.length>=3){const euler=new THREE.Euler(THREE.MathUtils.degToRad(Number(rot[0])||0),THREE.MathUtils.degToRad(Number(rot[1])||0),THREE.MathUtils.degToRad(Number(rot[2])||0),'XYZ');bone.quaternion.copy(rest.quaternion).multiply(new THREE.Quaternion().setFromEuler(euler))}
    const pos=spec.posOffset||spec.positionOffset||spec.pos;if(Array.isArray(pos)&&pos.length>=3)bone.position.copy(rest.position).add(new THREE.Vector3(Number(pos[0])||0,Number(pos[1])||0,Number(pos[2])||0));
    used++;
@@ -858,7 +862,7 @@ function applyAIMotionData(input){
  if(!state.keyframes.has(0)){const first=state.keyframes.get(Math.min(...state.keyframes.keys()));state.keyframes.set(0,first)}
  if(!state.keyframes.has(frameCount-1)){const last=state.keyframes.get(Math.max(...state.keyframes.keys()));state.keyframes.set(frameCount-1,last)}
  state.frame=0;setFrame(0);renderTimeline();
- const message=state.customMotionName+'：'+state.keyframes.size+' keys / '+frameCount+' frames / 30 FPS'+(unknown.size?' · 未一致ボーン '+[...unknown].join(', '):'');
+ const message=`${state.customMotionName}：${state.keyframes.size} keys / ${frameCount} frames / 30 FPS`+(unknown.size?' · 未一致ボーン '+[...unknown].join(', '):'');
  $('aiMotionStatus').textContent=message;setStatus('rigStatus','AIモーションデータを適用しました。再生して確認できます。',true);toast('AIモーションデータを適用したよ');return {ok:true,name:state.customMotionName,frames:state.keyframes.size,unknownBones:[...unknown],usedBoneEntries:used};
 }
 function generatePunchMotionPreset(){
@@ -875,7 +879,7 @@ function generatePunchMotionPreset(){
  applyAIMotionData(data);
 }
 async function prepareFbxTexturePayloads(model,maxEdge=2048){
- const restoreItems=[],shared=new Map();let textureCount=0,originalBytes=0,exportBytes=0,optimizedImages=0;
+ const shared=new Map();let textureCount=0,originalBytes=0,exportBytes=0,optimizedImages=0;
  const toBytes=async(blob)=>new Uint8Array(await blob.arrayBuffer());
  const canvasBlob=(canvas,mime,quality)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('テクスチャ画像を圧縮できませんでした')),mime,quality));
  const tasks=[];
@@ -884,13 +888,12 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048){
   for(const material of materials)for(const texture of Object.values(material||{})){
    if(!texture?.isTexture||!texture.userData?.content)continue;
    const u=texture.userData;
-   if(!u._mfOriginalPayload){u._mfOriginalPayload={content:u.content,mimeType:u.mimeType,fileName:u.fileName}}
-   const original=u._mfOriginalPayload;
-   textureCount++;originalBytes+=original.content?.byteLength||0;
+   if(!u._mfOriginalPayload)u._mfOriginalPayload={content:u.content,mimeType:u.mimeType,fileName:u.fileName};
+   const original=u._mfOriginalPayload;textureCount++;originalBytes+=original.content?.byteLength||0;
    const image=texture.image||texture.source?.data;
    const width=image?.naturalWidth||image?.videoWidth||image?.width||0;
    const height=image?.naturalHeight||image?.videoHeight||image?.height||0;
-   if(!width||!height||Math.max(width,height)<=maxEdge){exportBytes+=original.content?.byteLength||0;continue}
+   if(!width||!height||Math.max(width,height)<=maxEdge){exportBytes+=original.content?.byteLength||0;continue;}
    const key=String(u.sourceImageIndex??(original.fileName+'|'+width+'x'+height));
    if(shared.has(key)){
     tasks.push(shared.get(key).then(result=>{u.content=result.bytes;u.mimeType=result.mimeType;u.fileName=result.fileName;exportBytes+=result.bytes.byteLength}));
@@ -902,8 +905,7 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048){
     const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw new Error('画像Canvasを初期化できません');
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h);
     const png=/png/i.test(original.mimeType||'');const mime=png?'image/png':'image/jpeg';
-    const blob=await canvasBlob(canvas,mime,png?undefined:0.88);const bytes=await toBytes(blob);
-    canvas.width=canvas.height=1;
+    const blob=await canvasBlob(canvas,mime,png?undefined:0.88),bytes=await toBytes(blob);canvas.width=canvas.height=1;
     return {bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),width:w,height:h};
    })();
    shared.set(key,task);
@@ -920,6 +922,7 @@ window.MOTION_FORGE_AI=Object.freeze({
  makePunch:generatePunchMotionPreset,
  exportFBX:()=>{if(!$('exportFBXBtn').disabled)$('exportFBXBtn').click()}
 });
+
 function showBones(show){state.showBones=show;if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(show&&state.model){const h=new THREE.SkeletonHelper(state.model);h.name='RigSkeletonHelper';h.material.depthTest=false;h.material.transparent=true;h.material.opacity=.95;scene.add(h);state.rigHelper=h}$('showBonesBtn').disabled=!state.rigged;$('hideBonesBtn').disabled=!state.rigged}
 function capturePose(){const pose={};for(const b of state.bones)pose[b.uuid]={p:b.position.toArray(),q:b.quaternion.toArray()};return pose}
 function addKey(){
@@ -1006,10 +1009,7 @@ $('exportFBXBtn').onclick=async()=>{
   stopCustomPlayback();btn.disabled=true;btn.textContent='FBX書き出し中…';setStatus('loadStatus','モーション・色・圧縮データをFBXへ変換中…');
   const customClip=makeCustomClip();
   if(!customClip)throw new Error('タイムラインに独自モーションがありません。AI Motion Bridgeまたはプリセットで動きを作ってから書き出してください。IdleだけのFBXは作成しません。');
-  if($('downsampleFbxTextures').checked){
-   const optimized=await prepareFbxTexturePayloads(state.model,2048);textureRestore=optimized.restore;
-   console.info('[MOTION FORGE FBX textures]',optimized);
-  }
+  if($('downsampleFbxTextures').checked){const optimized=await prepareFbxTexturePayloads(state.model,2048);textureRestore=optimized.restore;console.info('[MOTION FORGE FBX textures]',optimized)}
   const {exportCharacterFbx}=await import('three-js-fbx-exporter');
   let deflateSync=null;try{({deflateSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'))}catch(compressError){console.warn('[MOTION FORGE] fflate compression unavailable; exporting without array compression',compressError)}
   const clips=$('includeIdleFbx').checked?[...state.clips,customClip]:[customClip];
@@ -1020,8 +1020,7 @@ $('exportFBXBtn').onclick=async()=>{
   const base=($('modelName').value||'character').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
   downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_'+(state.customMotionName||'animation')+'.fbx');
   const mb=(bytes.byteLength/1024/1024).toFixed(2),textureCount=(()=>{let n=0;state.model.traverse(o=>{for(const m of (Array.isArray(o.material)?o.material:(o.material?[o.material]:[])))for(const v of Object.values(m||{}))if(v?.isTexture&&v.userData?.content)n++});return n})();
-  const warningText=warnings.length?' · '+warnings.length+' warnings':'';
-  const textureMode=$('downsampleFbxTextures').checked?'2K':'original';
+  const warningText=warnings.length?' · '+warnings.length+' warnings':'';const textureMode=$('downsampleFbxTextures').checked?'2K':'original';
   setStatus('loadStatus','FBX完了：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+' / '+textureMode+warningText,true);
   toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+(deflateSync?' · arrays compressed':''));
  }catch(e){console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)))}
