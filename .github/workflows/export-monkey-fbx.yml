@@ -1,4 +1,4 @@
-name: Export Monkey Deity Ascendant Combo FBX
+name: Export Monkey Deity Serpent Spell FBX
 
 on:
   push:
@@ -35,12 +35,12 @@ jobs:
       - name: Build animated FBX
         run: |
           cd /tmp/fbx-export
-          node export-monkey-fbx.mjs "$GITHUB_WORKSPACE/monkey-deity-3d-model-idle.glb" "$GITHUB_WORKSPACE/Monkey_Deity_Ascendant_Combo.fbx"
+          node export-monkey-fbx.mjs "$GITHUB_WORKSPACE/monkey-deity-3d-model-idle.glb" "$GITHUB_WORKSPACE/Monkey_Deity_Serpent_Spell.fbx"
 
       - name: Upload FBX artifact
         uses: actions/upload-artifact@v4
         with:
-          name: monkey-deity-ascendant-combo-fbx
-          path: Monkey_Deity_Ascendant_Combo.fbx
+          name: monkey-deity-serpent-spell-fbx
+          path: Monkey_Deity_Serpent_Spell.fbx
           if-no-files-found: error
           retention-days: 14
