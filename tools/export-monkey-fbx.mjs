@@ -504,6 +504,7 @@ async function main() {
     bytes: bytes.byteLength,
     megabytes: Number((bytes.byteLength / 1024 / 1024).toFixed(2)),
     animation: clip.name,
+    motionStyle: "Primate pounce, serpentine torso and neck lash, 360-degree aerial palm cyclone, heel drop, one-hand pivot landing, twin-palm ground breaker, serpentine recovery",
     durationSeconds: clip.duration,
     fps: 30,
     frames: 180,
