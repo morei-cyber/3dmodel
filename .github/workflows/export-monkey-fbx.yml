@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/export-monkey-fbx.mjs"
+      - "monkey-deity-3d-model-idle.glb"
   workflow_dispatch:
 
 permissions:
