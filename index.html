@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131b">
-<title>MOTION FORGE 2.9 — Integrated Rig Studio</title>
+<title>MOTION FORGE 3.0 — Simple Auto Rig Studio</title>
 <style>
 :root{--bg:#0d1017;--panel:#151a24;--panel2:#1b2230;--line:#2b3445;--text:#edf2fb;--muted:#8c98ac;--accent:#8b7cff;--cyan:#5ed8dc;--green:#75d6a1;--danger:#ff7878}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#202838;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(135deg,#7768ed,#5b81dd);border-color:#8174f5;color:white;font-weight:700}button.good{border-color:#2e7155;background:#18372e;color:#a5f0c5}button:disabled{opacity:.35;cursor:not-allowed}.app{height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr) 164px;min-height:0}.topbar{display:flex;align-items:center;gap:12px;padding:0 15px;background:#111621;border-bottom:1px solid var(--line);z-index:3}.brand{font-size:14px;font-weight:900;letter-spacing:1.4px;white-space:nowrap}.brand span{color:var(--accent)}.top-sub{color:var(--muted);font-size:11px;margin-left:2px}.top-actions{display:flex;gap:7px;align-items:center;margin-left:auto}.top-actions button{font-size:12px;padding:8px 11px}.main{min-height:0;display:grid;grid-template-columns:258px minmax(0,1fr) 270px}.panel{background:var(--panel);min-height:0;overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-section{padding:14px;border-bottom:1px solid var(--line)}.section-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#9ba8bf;margin-bottom:11px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label,.small-label{font-size:11px;color:var(--muted)}input[type=text],input[type=number],select{width:100%;background:#0f141e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;outline:none}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{display:block;width:100%;max-width:100%;font-size:11px;color:var(--muted);background:#0e131d;border:1px dashed #48536a;padding:10px;border-radius:9px}input[type=file]::file-selector-button{border:0;background:#34305c;color:#fff;padding:8px 10px;border-radius:7px;margin-right:8px;font-weight:700}.file-help{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#101621;border:1px solid var(--line);border-radius:9px;padding:9px}.stat b{font-size:15px;display:block}.stat span{font-size:10px;color:var(--muted)}.viewport{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,#222b3b 0%,#121824 50%,#0d1119 100%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.viewport-hud{position:absolute;left:14px;top:13px;display:flex;flex-direction:column;gap:5px;pointer-events:none}.hud-chip{background:#0b101ad9;border:1px solid #3b465b;padding:6px 9px;border-radius:7px;font-size:10px;color:#b6c3d8;backdrop-filter:blur(6px)}.viewport-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}.viewport-tools button{padding:7px 9px;font-size:11px;background:#111927dd}.empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.empty-card{max-width:360px;text-align:center;background:#101723d9;border:1px solid #364257;border-radius:18px;padding:25px;box-shadow:0 15px 60px #0005}.empty-icon{font-size:36px;color:var(--accent)}.empty-card h2{font-size:18px;margin:10px 0 7px}.empty-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.empty-card strong{color:#d8d2ff}.pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:10px;background:#27254a;color:#c7c0ff;margin:5px 2px 0}.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}.row button{flex:1}.notice{background:#252215;border:1px solid #594b26;color:#e9dba9;padding:9px;border-radius:8px;font-size:10px;line-height:1.55}.status{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}.status.ok{color:var(--green)}.bone-select{max-height:220px;overflow:auto}.bone-buttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bone-buttons button{font-size:10px;padding:6px 8px}.axis{display:grid;grid-template-columns:18px 1fr 48px;gap:6px;align-items:center;margin:9px 0}.axis b{font-size:11px;color:var(--muted)}.axis output{font-size:10px;color:#c7d2e4;text-align:right;font-variant-numeric:tabular-nums}.axis input{min-width:0}.bottom{background:#111621;border-top:1px solid var(--line);display:grid;grid-template-rows:48px 1fr;min-height:0}.timeline-head{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}.timeline-head strong{font-size:12px;letter-spacing:.5px}.timeline-head .spacer{flex:1}.timeline-head button{font-size:11px;padding:7px 10px}.transport{display:flex;gap:5px}.transport button{min-width:34px;padding:7px}.timeline-body{display:grid;grid-template-columns:185px minmax(0,1fr);min-height:0}.timeline-left{padding:12px 14px;border-right:1px solid var(--line)}.fps-readout{font-size:11px;color:var(--muted);margin-bottom:7px}.fps-readout b{color:var(--text)}.frame-readout{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.frame-readout small{font-size:10px;color:var(--muted);font-weight:500}.timeline-right{padding:12px 14px;min-width:0;overflow:hidden}.track-title{font-size:10px;color:var(--muted);margin-bottom:7px}.ruler{height:25px;position:relative;border-bottom:1px solid #455066;margin-bottom:7px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#354052 calc(10% - 1px),#354052 10%)}.ruler span{position:absolute;top:3px;transform:translateX(-50%);font-size:9px;color:#7f8ba0}.key-track{height:40px;position:relative;background:#171f2c;border:1px solid #303b50;border-radius:7px;overflow:hidden}.key-track .playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffcf6e;z-index:2;pointer-events:none}.key-dot{position:absolute;top:12px;width:12px;height:12px;background:#9a8dff;transform:translateX(-50%) rotate(45deg);border-radius:2px;border:1px solid #d8d2ff;z-index:1}.key-track input{position:absolute;inset:0;width:100%;height:100%;opacity:.01;cursor:ew-resize;margin:0}.timeline-foot{font-size:9px;color:#748198;margin-top:7px}.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#1d293a;border:1px solid #52627c;padding:10px 14px;border-radius:10px;font-size:11px;box-shadow:0 8px 24px #0008;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.tabbar{display:flex;gap:5px}.tabbar button{font-size:10px;padding:6px 8px;flex:1}.tabbar button.active{border-color:#7468dc;background:#2b2850}.divider{height:1px;background:var(--line);margin:12px 0}.mobile-panel-toggle{display:none}
@@ -226,6 +226,7 @@ input[type=range]{min-height:25px}
 .rig-studio-subtitle{font-size:10px;color:#9eabc0;margin-top:3px}
 .rig-studio-header button{white-space:nowrap;font-size:11px;padding:9px 12px}
 .rig-studio-reload{background:#202838}
+.rig-studio-open{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;background:#29264c;border:1px solid #6961b6;color:#eeeaff;border-radius:9px;padding:9px 11px;font-size:11px;font-weight:800}
 .rig-studio-close{background:#302b4c;border-color:#6258a6;color:#eeeaff;font-weight:800}
 .rig-studio-guide{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.3vw,14px);padding:8px 7px;background:#151b27;border-bottom:1px solid #2b3445;overflow:auto;white-space:nowrap}
 .guide-step{display:flex;align-items:center;gap:6px;font-size:11px;color:#dce5f4}
@@ -241,7 +242,7 @@ input[type=range]{min-height:25px}
 @media(max-width:680px){
  .rig-studio-header{min-height:56px;padding:6px 7px;gap:6px}
  .rig-studio-title{font-size:12px}.rig-studio-subtitle{font-size:9px}
- .rig-studio-header button{font-size:10px;padding:8px 9px}
+ .rig-studio-header button,.rig-studio-open{font-size:10px;padding:8px 7px}
  .rig-studio-guide{justify-content:flex-start;gap:8px;padding:7px}
  .guide-step{font-size:10px;gap:4px}.guide-step b{width:18px;height:18px}
  .rig-studio-footer{flex-direction:column;gap:2px;padding:6px 8px;font-size:9px}
@@ -256,7 +257,7 @@ input[type=range]{min-height:25px}
 <div class="app">
 <header class="topbar">
   <button class="mobile-panel-toggle" id="leftToggle">モデル</button>
-  <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & RIG STUDIO</div></div>
+  <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & AUTO RIG STUDIO</div></div>
   <div class="top-actions">
     <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
     <button id="newPoseBtn">＋ New Pose</button>
@@ -290,10 +291,10 @@ input[type=range]{min-height:25px}
     <div class="row"><button id="centerBtn">Center Model</button><button id="resetCameraBtn">Reset View</button></div>
   </section>
   <section class="panel-section">
-    <div class="section-title">自動リグ</div>
-    <div class="notice">Auto Rigは人型モデル向けの簡易自動リグ。未リグの人体モデルに骨と頂点ウェイトを推定して追加するよ。服・髪・複雑な形状では手直しが必要。</div>
-    <button class="primary" id="autoRigBtn" style="width:100%;margin-top:10px" disabled>✦ Auto Rig Humanoid</button>
-    <div class="status" id="rigStatus">モデルを読み込むとリグ状態を確認するよ。</div>
+    <div class="section-title">かんたん自動リグ</div>
+    <div class="notice">専用の自動リグで骨格と皮膚の動きを作ります。まずは人型（腕2本・脚2本）のTポーズ / Aポーズが対象です。</div>
+    <button class="primary" id="autoRigBtn" style="width:100%;margin-top:10px">✦ 自動リグを開く</button>
+    <div class="status" id="rigStatus">「自動リグを開く」からモデルを選べます。</div>
     <div class="row" style="margin-top:8px"><button id="showBonesBtn" disabled>Show Bones</button><button id="hideBonesBtn" disabled>Hide Bones</button></div>
   </section>
 
@@ -307,9 +308,9 @@ input[type=range]{min-height:25px}
   </section>
 </aside>
 <section class="viewport" id="viewport">
-  <div class="viewport-hud"><div class="hud-chip" id="viewportModelName">NO MODEL</div><div class="hud-chip" id="viewportRigState">RIG: NONE</div><div class="hud-chip workflow-hint">リグスタジオで関節を設定 → 自動リグ → GLBを書き出し → アニメーション編集</div></div>
+  <div class="viewport-hud"><div class="hud-chip" id="viewportModelName">NO MODEL</div><div class="hud-chip" id="viewportRigState">RIG: NONE</div><div class="hud-chip workflow-hint">人型モデルを自動リグ → GLBを戻す → アニメーション編集</div></div>
   <div class="viewport-tools"><button id="gridBtn">Grid: ON</button><button id="autoRotateBtn">Auto Rotate: OFF</button><button id="fitBtn">Fit Model</button></div>
-  <div class="empty-state" id="emptyState"><div class="empty-card"><div class="empty-icon">⬡</div><h2>モデルを読み込む</h2><p>まず上の「リグスタジオ」でキャラクターのリグを作成できます。完成したGLBをここに読み込むと、30FPSのアニメーション編集やFBX書き出しに進めます。</p><div><span class="pill">30 FPS</span><span class="pill">FBX / GLB</span></div><button class="primary" id="emptyImportBtn">モデルを読み込む</button></div></div>
+  <div class="empty-state" id="emptyState"><div class="empty-card"><div class="empty-icon">⬡</div><h2>キャラクターを読み込む</h2><p>「リグスタジオ」で人型モデルを自動リグし、完成したGLBをここに戻してください。骨格編集と30FPSアニメーション制作を続けられます。</p><div><span class="pill">30 FPS</span><span class="pill">FBX / GLB</span></div><button class="primary" id="emptyImportBtn">モデルを読み込む</button></div></div>
   <div class="toast" id="toast"></div>
 </section>
 <aside class="panel right-panel" id="rightPanel">
@@ -450,34 +451,35 @@ input[type=range]{min-height:25px}
 </footer>
 </div>
 
-<!-- Integrated rigging workspace: kept inside the same MOTION FORGE page. -->
+<!-- MOTION FORGE 3.0: simple humanoid auto-rig workspace. -->
 <section id="rigStudioOverlay" class="rig-studio-overlay" aria-hidden="true">
   <header class="rig-studio-header">
     <div class="rig-studio-title-wrap">
-      <div class="rig-studio-title">MOTION FORGE <span>／ リグスタジオ</span></div>
-      <div class="rig-studio-subtitle">人型キャラクター向け · かんたん5ステップ · タッチ操作対応</div>
+      <div class="rig-studio-title">MOTION FORGE <span>／ かんたん自動リグ</span></div>
+      <div class="rig-studio-subtitle">人型モデル向け · 関節を自動推定 · タッチ操作対応</div>
     </div>
+    <a id="openMarrowTabBtn" class="rig-studio-open" href="https://marrowrig.com/app/" target="_blank" rel="noopener">別タブで開く ↗</a>
     <button id="reloadRigStudioBtn" class="rig-studio-reload" type="button">再読み込み</button>
     <button id="closeRigStudioBtn" class="rig-studio-close" type="button">閉じる ✕</button>
   </header>
   <div class="rig-studio-guide">
-    <span class="guide-step"><b>1</b>モデル選択</span><span class="guide-arrow">›</span>
-    <span class="guide-step"><b>2</b>関節確認</span><span class="guide-arrow">›</span>
-    <span class="guide-step"><b>3</b>リグ作成</span><span class="guide-arrow">›</span>
-    <span class="guide-step"><b>4</b>動作確認</span><span class="guide-arrow">›</span>
-    <span class="guide-step"><b>5</b>書き出し</span>
+    <span class="guide-step"><b>1</b>モデルを選ぶ</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>2</b>自動リグ</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>3</b>GLB保存</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>4</b>このアプリへ戻す</span>
   </div>
   <div class="rig-studio-frame-wrap">
-    <iframe id="integratedRigFrame" title="MOTION FORGE 内蔵リグスタジオ" src="https://studio.ekza.io/autorig" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <iframe id="integratedRigFrame" title="MOTION FORGE かんたん自動リグ" src="https://marrowrig.com/app/" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div id="rigStudioLoading" class="rig-studio-loading">
       <div class="loading-mark">◆</div>
-      <b>リグスタジオを読み込んでいます</b>
-      <span>インターネット接続を確認してください。</span>
+      <b>自動リグを読み込んでいます</b>
+      <span>表示されないときは右上の「別タブで開く」を使ってください。</span>
     </div>
   </div>
   <footer class="rig-studio-footer">
-    <span>GLB / VRM対応。FBXは本体でGLBに変換してから、この画面内で読み込んでください。</span>
-    <span>書き出したGLBは「閉じる」→「モデルを選択」で本体に戻せます。</span>
+    <span>① FBX / GLBを選択 → ② 自動配置された関節を確認 → ③ Rig → ④ 完成したGLBを保存。</span>
+    <span>保存したGLBを閉じてから、左の「モデルを選択」で読み込むとアニメーション編集できます。</span>
+    <span>人型専用。新規リグは22ボーンで、指・顔の骨や四足動物・翼・尾には非対応です。</span>
   </footer>
 </section>
 <script type="module">
@@ -516,7 +518,7 @@ function makeLoadingManager(files){const map=new Map();for(const f of files){con
 function isModelFile(file){return /\.(glb|gltf|fbx)$/i.test(file.name||'')||['model/gltf-binary','model/gltf+json','application/x-fbx'].includes((file.type||'').toLowerCase())}
 async function loadModel(files){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=Array.from($('assetFiles')?.files||[]);clearModel();setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
  try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[]}
-  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。外部リグ用GLBを書き出して内蔵リグスタジオでリグを作成してください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。上のボタンで外部リグ用GLBを書き出し、内蔵リグスタジオでリグを作成してください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
+  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
  }catch(e){console.error(e);$('emptyState').style.display='flex';setStatus('loadStatus','読み込みエラー：'+(e?.message||String(e)));toast('読み込み失敗：'+(e?.message||'形式を確認してね'))}finally{$('modelFiles').disabled=false;$('modelFiles').value=''}}
 function normalizeModel(group){
  group.updateMatrixWorld(true);
@@ -753,7 +755,7 @@ function renderTimeline(){const dots=$('keyDots');dots.innerHTML='';for(const f 
 function stopCustomPlayback(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$('playBtn').textContent='▶'}
 function startPlayback(){if(!state.bones.length&&!state.clips.length){toast('再生するアニメーションがありません');return}if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}state.playing=true;$('playBtn').textContent='Ⅱ';state.lastTick=performance.now();const tick=now=>{if(!state.playing)return;const interval=1000/state.fps;if(now-state.lastTick>=interval){const steps=Math.floor((now-state.lastTick)/interval);state.lastTick+=steps*interval;let nf=state.frame+steps;if(nf>state.maxFrame){if(state.loop)nf=nf%(state.maxFrame+1);else{nf=state.maxFrame;stopCustomPlayback()}}setFrame(nf)}state.raf=requestAnimationFrame(tick)};state.raf=requestAnimationFrame(tick)}
 $('frameScrubber').addEventListener('input',e=>{stopCustomPlayback();setFrame(+e.target.value)});$('addKeyBtn').onclick=addKey;$('playBtn').onclick=()=>state.playing?stopCustomPlayback():startPlayback();$('firstFrameBtn').onclick=()=>setFrame(0);$('lastFrameBtn').onclick=()=>setFrame(state.maxFrame);$('prevFrameBtn').onclick=()=>setFrame(state.frame-1);$('nextFrameBtn').onclick=()=>setFrame(state.frame+1);$('loopBtn').onclick=()=>{state.loop=!state.loop;$('loopBtn').textContent='Loop: '+(state.loop?'ON':'OFF');$('loopBtn').classList.toggle('good',state.loop)};
-$('autoRigBtn').onclick=createAutoRig;$('showBonesBtn').onclick=()=>showBones(true);$('hideBonesBtn').onclick=()=>showBones(false);$('centerBtn').onclick=()=>{if(state.model){normalizeModel(state.model);fitCamera()}};$('resetCameraBtn').onclick=fitCamera;$('fitBtn').onclick=fitCamera;$('gridBtn').onclick=()=>{state.grid=!state.grid;gridHelper.visible=state.grid;$('gridBtn').textContent='Grid: '+(state.grid?'ON':'OFF')};$('autoRotateBtn').onclick=()=>{state.autoRotate=!state.autoRotate;$('autoRotateBtn').textContent='Auto Rotate: '+(state.autoRotate?'ON':'OFF')};
+$('autoRigBtn').onclick=openRigStudio;$('showBonesBtn').onclick=()=>showBones(true);$('hideBonesBtn').onclick=()=>showBones(false);$('centerBtn').onclick=()=>{if(state.model){normalizeModel(state.model);fitCamera()}};$('resetCameraBtn').onclick=fitCamera;$('fitBtn').onclick=fitCamera;$('gridBtn').onclick=()=>{state.grid=!state.grid;gridHelper.visible=state.grid;$('gridBtn').textContent='Grid: '+(state.grid?'ON':'OFF')};$('autoRotateBtn').onclick=()=>{state.autoRotate=!state.autoRotate;$('autoRotateBtn').textContent='Auto Rotate: '+(state.autoRotate?'ON':'OFF')};
 $('rotateModeBtn').onclick=()=>{transform.setMode('rotate');$('rotateModeBtn').classList.add('active');$('moveModeBtn').classList.remove('active')};$('moveModeBtn').onclick=()=>{transform.setMode('translate');$('moveModeBtn').classList.add('active');$('rotateModeBtn').classList.remove('active')};
 $('resetBoneBtn').onclick=()=>{const b=state.selectedBone,r=b&&state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion);syncBoneUI()}};$('resetPoseBtn').onclick=()=>{for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}syncBoneUI();if(state.ikHandle)resetIKTarget();toast('ポーズをリセット')};
 $('mirrorBtn').onclick=()=>{if(!state.bones.length)return;let count=0;const norm=n=>n.toLowerCase();for(const a of state.bones){const n=a.name||'';let target=n;if(/left/i.test(n))target=n.replace(/left/i,'RIGHT');else if(/right/i.test(n))target=n.replace(/right/i,'LEFT');else continue;const b=state.bones.find(x=>norm(x.name)===norm(target));if(!b)continue;const e=a.rotation;b.rotation.set(e.x,-e.y,-e.z);b.position.set(-a.position.x,a.position.y,a.position.z);count++}syncBoneUI();toast(count?'左右のポーズを反転':'左右ペアのボーン名を認識できません')};
@@ -846,7 +848,7 @@ function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('
 function closeRigStudio(){const panel=$('rigStudioOverlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 $('toolsToggle').onclick=openRigStudio;
 $('closeRigStudioBtn').onclick=closeRigStudio;
-$('reloadRigStudioBtn').onclick=()=>{const f=$('integratedRigFrame');f.src='https://studio.ekza.io/autorig';$('rigStudioLoading').style.display='flex';};
+$('reloadRigStudioBtn').onclick=()=>{const f=$('integratedRigFrame');f.src='https://marrowrig.com/app/';$('rigStudioLoading').style.display='flex';};
 $('integratedRigFrame').addEventListener('load',()=>{$('rigStudioLoading').style.display='none';});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rigStudioOverlay').classList.contains('open'))closeRigStudio();});
 // Rig structure editor interactions.
