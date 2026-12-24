@@ -269,6 +269,9 @@ input[type=range]{min-height:25px}
 .ai-motion-json{width:100%;min-height:92px;resize:vertical;background:#0e131d;color:#dfe8fb;border:1px solid #3a455b;border-radius:8px;padding:9px;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
 .ai-motion-status{font-size:10px;color:#8c98ac;line-height:1.5;margin-top:7px;min-height:15px}
 @media(max-width:680px){.fbx-option{font-size:8px;gap:3px}.ai-motion-json{min-height:80px}}
+/* Restore the motion panel. Desktop: visible; iPad/mobile: opened by the モーション tab. */
+#rightPanel{display:block!important}
+@media(min-width:901px){#rightPanel{transform:translateX(0)!important}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
