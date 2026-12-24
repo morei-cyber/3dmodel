@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10131b">
+<title>MOTION FORGE 2.9 — Integrated Rig Studio</title>
+<style>
+:root{--bg:#0d1017;--panel:#151a24;--panel2:#1b2230;--line:#2b3445;--text:#edf2fb;--muted:#8c98ac;--accent:#8b7cff;--cyan:#5ed8dc;--green:#75d6a1;--danger:#ff7878}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#202838;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(135deg,#7768ed,#5b81dd);border-color:#8174f5;color:white;font-weight:700}button.good{border-color:#2e7155;background:#18372e;color:#a5f0c5}button:disabled{opacity:.35;cursor:not-allowed}.app{height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr) 164px;min-height:0}.topbar{display:flex;align-items:center;gap:12px;padding:0 15px;background:#111621;border-bottom:1px solid var(--line);z-index:3}.brand{font-size:14px;font-weight:900;letter-spacing:1.4px;white-space:nowrap}.brand span{color:var(--accent)}.top-sub{color:var(--muted);font-size:11px;margin-left:2px}.top-actions{display:flex;gap:7px;align-items:center;margin-left:auto}.top-actions button{font-size:12px;padding:8px 11px}.main{min-height:0;display:grid;grid-template-columns:258px minmax(0,1fr) 270px}.panel{background:var(--panel);min-height:0;overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-section{padding:14px;border-bottom:1px solid var(--line)}.section-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#9ba8bf;margin-bottom:11px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label,.small-label{font-size:11px;color:var(--muted)}input[type=text],input[type=number],select{width:100%;background:#0f141e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;outline:none}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{display:block;width:100%;max-width:100%;font-size:11px;color:var(--muted);background:#0e131d;border:1px dashed #48536a;padding:10px;border-radius:9px}input[type=file]::file-selector-button{border:0;background:#34305c;color:#fff;padding:8px 10px;border-radius:7px;margin-right:8px;font-weight:700}.file-help{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#101621;border:1px solid var(--line);border-radius:9px;padding:9px}.stat b{font-size:15px;display:block}.stat span{font-size:10px;color:var(--muted)}.viewport{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,#222b3b 0%,#121824 50%,#0d1119 100%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.viewport-hud{position:absolute;left:14px;top:13px;display:flex;flex-direction:column;gap:5px;pointer-events:none}.hud-chip{background:#0b101ad9;border:1px solid #3b465b;padding:6px 9px;border-radius:7px;font-size:10px;color:#b6c3d8;backdrop-filter:blur(6px)}.viewport-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}.viewport-tools button{padding:7px 9px;font-size:11px;background:#111927dd}.empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.empty-card{max-width:360px;text-align:center;background:#101723d9;border:1px solid #364257;border-radius:18px;padding:25px;box-shadow:0 15px 60px #0005}.empty-icon{font-size:36px;color:var(--accent)}.empty-card h2{font-size:18px;margin:10px 0 7px}.empty-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.empty-card strong{color:#d8d2ff}.pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:10px;background:#27254a;color:#c7c0ff;margin:5px 2px 0}.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}.row button{flex:1}.notice{background:#252215;border:1px solid #594b26;color:#e9dba9;padding:9px;border-radius:8px;font-size:10px;line-height:1.55}.status{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}.status.ok{color:var(--green)}.bone-select{max-height:220px;overflow:auto}.bone-buttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bone-buttons button{font-size:10px;padding:6px 8px}.axis{display:grid;grid-template-columns:18px 1fr 48px;gap:6px;align-items:center;margin:9px 0}.axis b{font-size:11px;color:var(--muted)}.axis output{font-size:10px;color:#c7d2e4;text-align:right;font-variant-numeric:tabular-nums}.axis input{min-width:0}.bottom{background:#111621;border-top:1px solid var(--line);display:grid;grid-template-rows:48px 1fr;min-height:0}.timeline-head{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}.timeline-head strong{font-size:12px;letter-spacing:.5px}.timeline-head .spacer{flex:1}.timeline-head button{font-size:11px;padding:7px 10px}.transport{display:flex;gap:5px}.transport button{min-width:34px;padding:7px}.timeline-body{display:grid;grid-template-columns:185px minmax(0,1fr);min-height:0}.timeline-left{padding:12px 14px;border-right:1px solid var(--line)}.fps-readout{font-size:11px;color:var(--muted);margin-bottom:7px}.fps-readout b{color:var(--text)}.frame-readout{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.frame-readout small{font-size:10px;color:var(--muted);font-weight:500}.timeline-right{padding:12px 14px;min-width:0;overflow:hidden}.track-title{font-size:10px;color:var(--muted);margin-bottom:7px}.ruler{height:25px;position:relative;border-bottom:1px solid #455066;margin-bottom:7px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#354052 calc(10% - 1px),#354052 10%)}.ruler span{position:absolute;top:3px;transform:translateX(-50%);font-size:9px;color:#7f8ba0}.key-track{height:40px;position:relative;background:#171f2c;border:1px solid #303b50;border-radius:7px;overflow:hidden}.key-track .playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffcf6e;z-index:2;pointer-events:none}.key-dot{position:absolute;top:12px;width:12px;height:12px;background:#9a8dff;transform:translateX(-50%) rotate(45deg);border-radius:2px;border:1px solid #d8d2ff;z-index:1}.key-track input{position:absolute;inset:0;width:100%;height:100%;opacity:.01;cursor:ew-resize;margin:0}.timeline-foot{font-size:9px;color:#748198;margin-top:7px}.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#1d293a;border:1px solid #52627c;padding:10px 14px;border-radius:10px;font-size:11px;box-shadow:0 8px 24px #0008;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.tabbar{display:flex;gap:5px}.tabbar button{font-size:10px;padding:6px 8px;flex:1}.tabbar button.active{border-color:#7468dc;background:#2b2850}.divider{height:1px;background:var(--line);margin:12px 0}.mobile-panel-toggle{display:none}
+@media(max-width:900px){.app{grid-template-rows:54px minmax(0,1fr) 176px}.main{grid-template-columns:220px minmax(0,1fr) 230px}.top-sub{display:none}.topbar{padding:0 9px}.top-actions button{padding:7px 8px;font-size:10px}}
+@media(max-width:680px){.app{grid-template-rows:50px minmax(0,1fr) 190px}.main{grid-template-columns:minmax(0,1fr);position:relative}.panel{position:absolute;top:0;bottom:0;width:min(86vw,300px);z-index:4;box-shadow:0 0 35px #0008;transform:translateX(-105%);transition:transform .2s}.panel.open{transform:translateX(0)}.right-panel{right:0;left:auto;transform:translateX(105%)}.right-panel.open{transform:translateX(0)}.mobile-panel-toggle{display:inline-block;font-size:10px;padding:6px 8px}.brand{font-size:12px}.top-actions{gap:4px}.top-actions button{font-size:9px;padding:7px 6px}.timeline-body{grid-template-columns:118px minmax(0,1fr)}.timeline-left{padding:10px}.frame-readout{font-size:20px}.timeline-right{padding:10px 8px}.timeline-head{padding:0 8px;gap:5px}.timeline-head strong{font-size:10px}.timeline-head button{font-size:9px;padding:6px 7px}.transport button{min-width:28px;padding:6px}.viewport-hud{left:8px;top:8px}.viewport-tools{right:7px;top:7px}.hud-chip{font-size:9px;padding:5px 7px}}
+
+/* Motion Forge v2 tools */
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.tool-grid button{font-size:10px;padding:8px 6px}
+.tool-note{font-size:10px;color:var(--muted);line-height:1.55;margin-top:8px}
+.ik-status{margin-top:8px;padding:8px;border:1px solid #39475d;border-radius:8px;background:#101722;color:#b9c8df;font-size:10px;line-height:1.5}
+.ik-status.active{border-color:#39735c;color:#a7edc3}
+.timeline-foot{line-height:1.5}
+@media(max-width:680px){.tool-grid button{padding:9px 5px}.panel-section{padding:12px}}
+
+
+/* Clean import surface + compact iPad layout */
+.import-wrap{position:relative;margin-top:8px;min-height:78px;border:1px solid #3b4560;border-radius:12px;background:linear-gradient(135deg,#1b2232,#141a27);overflow:hidden}
+.import-wrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:.001;z-index:2;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
+.import-prompt{min-height:78px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:left;pointer-events:none}
+.import-plus{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#34305c;color:#e3dfff;font-size:22px;font-weight:500}
+.import-prompt b{display:block;font-size:13px;color:#f1f3ff}.import-prompt small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.import-wrap:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.empty-card button{pointer-events:auto;margin-top:15px;padding:10px 16px}
+@media(max-width:900px){
+ .app{grid-template-rows:52px minmax(0,1fr) 150px}
+ .main{grid-template-columns:minmax(0,1fr);position:relative}
+ .panel{position:absolute;top:0;bottom:0;width:min(84vw,310px);z-index:4;box-shadow:0 0 35px #0008;transform:translateX(-105%);transition:transform .2s}
+ .panel.open{transform:translateX(0)}
+ .right-panel{right:0;left:auto;transform:translateX(105%)}
+ .mobile-panel-toggle{display:inline-block;font-size:11px;padding:7px 9px}
+ .viewport{grid-column:1;min-width:0}
+ .timeline-body{grid-template-columns:110px minmax(0,1fr)}
+ .timeline-left{padding:9px 10px}.timeline-right{padding:9px 10px}
+}
+@media(max-width:680px){
+ .app{grid-template-rows:48px minmax(0,1fr) 144px}
+ .topbar{gap:7px;padding:0 7px}.brand{font-size:11px}.top-actions{gap:4px}
+ .top-actions button{font-size:9px;padding:6px 7px}
+ .timeline-head{padding:0 7px;gap:4px}.timeline-head strong{font-size:9px}.timeline-head button{font-size:9px;padding:5px 6px}
+ .transport button{min-width:25px;padding:5px}
+ .timeline-left{padding:8px}.timeline-right{padding:8px 6px}
+}
+
+
+/* Rig editor v2.4 */
+.rig-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.rig-editor-grid button{font-size:10px;padding:8px 6px}
+.rig-field-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rig-field-row .field{margin:7px 0}
+.rig-mini{font-size:10px;color:var(--muted);line-height:1.55}
+.rig-panel-input{background:#0f141e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}
+.rig-warning{font-size:10px;line-height:1.55;color:#e8d69a;background:#292516;border:1px solid #594b26;padding:8px;border-radius:8px;margin-top:8px}
+#weightPaintBtn.active{background:#3d2852;border-color:#b58aff;color:#ead8ff}
+
+
+
+/* MOTION FORGE 2.5 — SIMPLE MODE */
+.app{grid-template-rows:50px minmax(0,1fr) 142px}
+.main{grid-template-columns:238px minmax(0,1fr) 256px}
+.topbar{gap:9px;padding:0 10px}
+.top-sub{display:none}
+.top-actions button{font-size:11px;padding:8px 10px}
+#newPoseBtn,#saveProjectBtn{display:none}
+#exportFBXBtn{font-weight:700}
+#autoRotateBtn{display:none}
+.workflow-hint{max-width:min(70vw,330px);line-height:1.45;color:#c5cde0}
+/* The left panel contains only import and optional auto-rig. */
+#leftPanel .panel-section:nth-child(2),
+#leftPanel .panel-section:nth-child(4){display:none}
+#leftPanel .panel-section:first-child .small-label,
+#assetFiles{display:none}
+#leftPanel .panel-section:first-child .file-help{font-size:10px}
+#leftPanel .panel-section:nth-child(3) .notice{font-size:10px;line-height:1.5}
+#leftPanel .panel-section:nth-child(3) .status{margin-top:7px}
+/* The right panel is reduced to selecting/editing a bone and posing it. */
+#rightPanel .panel-section:nth-child(2),
+#rightPanel .panel-section:nth-child(5),
+#rightPanel .panel-section:nth-child(6){display:none}
+#rightPanel .panel-section:first-child .divider,
+#rightPanel .panel-section:first-child .small-label,
+#rightPanel .panel-section:first-child .rig-field-row,
+#rightPanel .panel-section:first-child .rig-mini,
+#rightPanel .panel-section:first-child .rig-warning,
+#rightPanel .panel-section:first-child #rigParentSelect,
+#rightPanel .panel-section:first-child #setBoneParentBtn,
+#rightPanel .panel-section:first-child #boneLengthRange{display:none}
+#rightPanel .panel-section:first-child #parentBoneField,
+#rightPanel .panel-section:first-child #boneLengthField{display:none}
+#rightPanel .panel-section:first-child .field{margin:7px 0}
+#rightPanel .panel-section:first-child .rig-editor-grid{margin-top:6px}
+#rightPanel .panel-section:nth-child(3) > .field,
+#rightPanel .panel-section:nth-child(3) .bone-buttons{display:none}
+#rightPanel .panel-section:nth-child(3) .axis{margin:7px 0}
+#rightPanel .panel-section:nth-child(3) .status{font-size:10px}
+#rightPanel .panel-section:nth-child(4) .field{display:none}
+#mirrorBtn{display:none}
+#rightPanel .panel-section:nth-child(4) .row{margin-top:7px}
+#rightPanel .panel-section{padding:12px}
+.section-title{font-size:11px;letter-spacing:.4px;margin-bottom:9px;color:#c0cbe0}
+.field{margin:8px 0}
+button{border-radius:8px}
+input[type=range]{min-height:25px}
+.bottom{grid-template-rows:43px 1fr}
+.timeline-head{padding:0 10px}
+.timeline-body{grid-template-columns:118px minmax(0,1fr)}
+.timeline-left{padding:8px 10px}
+.timeline-right{padding:8px 10px}
+.frame-readout{font-size:21px}
+.timeline-foot{font-size:9px}
+@media(max-width:900px){
+ .app{grid-template-rows:50px minmax(0,1fr) 142px}
+ .main{grid-template-columns:minmax(0,1fr);position:relative}
+ .panel{position:absolute;top:0;bottom:0;width:min(78vw,290px);z-index:4;box-shadow:0 0 30px #0009;transform:translateX(-105%);transition:transform .18s}
+ .panel.open{transform:translateX(0)}
+ .right-panel{right:0;left:auto;transform:translateX(105%)}
+ .mobile-panel-toggle{display:inline-block;padding:7px 9px;font-size:11px;font-weight:700}
+ .viewport{grid-column:1}
+}
+@media(max-width:680px){
+ .app{grid-template-rows:48px minmax(0,1fr) 138px}
+ .topbar{gap:5px;padding:0 6px}
+ .brand{font-size:11px}
+ .top-actions{gap:4px}
+ .top-actions button{font-size:9px;padding:6px 7px}
+ .timeline-head{padding:0 6px;gap:4px}
+ .timeline-head strong{font-size:10px}
+ .timeline-head button{font-size:9px;padding:5px 6px}
+ .transport button{min-width:25px;padding:5px}
+ .timeline-body{grid-template-columns:95px minmax(0,1fr)}
+ .timeline-left{padding:7px}
+ .timeline-right{padding:7px 6px}
+ .frame-readout{font-size:18px}
+ .workflow-hint{font-size:9px;max-width:65vw}
+}
+
+
+/* Simple joint-marker rig tool */
+.joint-tool-card{background:#101722;border:1px solid #34435a;border-radius:10px;padding:10px;margin-top:8px}
+.joint-tool-card p{font-size:10px;color:#a9b5c9;line-height:1.55;margin:0 0 9px}
+.joint-tool-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.joint-tool-actions button{font-size:10px;padding:8px 5px}
+.joint-point-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:110px;overflow:auto}
+.joint-point-chip{font-size:10px;padding:5px 7px;background:#1b2e31;border:1px solid #39736b;color:#b7f5e2;border-radius:20px}
+#jointPlaceModeBtn.active{background:#174b43;border-color:#4bc4a2;color:#c9ffed}
+#jointStatus{font-size:10px;line-height:1.55;color:#9eabc0;margin-top:8px}
+#jointStatus.ok{color:#9de9c0}
+.joint-point-select{margin-top:5px}
+
+
+
+/* MOTION FORGE 2.8 — professional external rig workflow */
+.external-rig-card{background:#101722;border:1px solid #3b4a63;border-radius:12px;padding:12px;margin-top:6px}
+.external-rig-card p{margin:0 0 9px;color:#c2cee0;font-size:11px;line-height:1.65}
+.external-rig-steps{display:grid;gap:8px;margin:10px 0}
+.external-rig-step{display:grid;grid-template-columns:25px 1fr;gap:8px;align-items:start;font-size:11px;line-height:1.55;color:#c5cfdf}
+.external-rig-step b{display:block;color:#f1f4fb;margin-bottom:2px}
+.external-rig-step .num{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#302d59;border:1px solid #7167c9;color:#e4dfff;font-weight:800}
+.external-rig-action{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #5e55ae;background:#29264c;color:#eeeaff;font-weight:800;border-radius:9px;padding:11px 10px;font-size:12px;margin-top:8px}
+.external-rig-action.secondary{background:#1c2635;border-color:#40506a;color:#d2deef}
+.external-rig-download{display:block;text-decoration:none;text-align:center;background:#193b30;border:1px solid #3b8c68;color:#b8f4d2;border-radius:9px;padding:11px;font-size:12px;font-weight:800;margin-top:8px}
+.external-rig-download[hidden]{display:none}
+.external-rig-status{font-size:10px;line-height:1.6;color:#9eabc0;margin-top:9px;overflow-wrap:anywhere}
+.external-rig-status.ok{color:#9de9c0}
+.external-rig-limit{background:#282416;border:1px solid #5c4d25;border-radius:8px;padding:9px;color:#e8d9a6;font-size:10px;line-height:1.6;margin-top:10px}
+#rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection){display:none!important}
+#externalRigSection{display:block!important;padding:14px!important}
+#jointRigToolSection{display:none!important}
+@media(max-width:680px){.external-rig-card{padding:10px}.external-rig-step{font-size:10px}.external-rig-action,.external-rig-download{padding:12px 9px}}
+
+/* MOTION FORGE 2.7 — focused joint rig tools */
+.main{grid-template-columns:238px minmax(0,1fr);position:relative;overflow:hidden}
+#leftPanel .panel-section:nth-child(3){display:none!important}
+.right-panel{position:absolute!important;top:0;right:0;bottom:0;width:min(88vw,330px);z-index:8;transform:translateX(105%);transition:transform .2s;box-shadow:0 0 35px #0009;border-left:1px solid var(--line);background:var(--panel)}
+.right-panel.open{transform:translateX(0)!important}
+#rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection){display:none!important}
+#externalRigSection{display:block!important;padding:14px!important}
+#jointRigToolSection{display:none!important;padding:14px!important}
+#jointManipulationSection{display:block!important;padding:14px!important}
+.tool-panel-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#111621;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.5px}
+.tool-panel-head button{font-size:18px;line-height:1;padding:4px 9px;background:#202838}
+.tools-open-btn{display:inline-flex!important;align-items:center;gap:6px;background:#29264c!important;border-color:#6961b6!important;color:#e3e0ff!important;font-weight:800!important}
+#jointRigToolSection .section-title{font-size:13px;color:#e0e7f5;letter-spacing:.2px}
+.joint-tool-card{margin-top:5px;padding:12px;background:#121b29;border-color:#3b4a63}
+.joint-tool-card p{font-size:11px;line-height:1.75;color:#c2cee0}
+#jointTypeSelect{font-size:13px;padding:11px}
+#jointPlaceModeBtn{font-size:13px!important;padding:12px!important}
+#generateJointRigBtn{font-size:14px!important;padding:13px!important}
+.joint-point-list{max-height:180px}
+.joint-point-chip{font-size:11px;padding:7px 9px}
+#jointStatus{font-size:11px;line-height:1.65}
+#jointManipulationSection .tabbar button{font-size:12px;padding:10px}
+#jointManipulationSection .tool-note{font-size:11px;line-height:1.65}
+.workflow-hint{max-width:min(72vw,390px)}
+@media(max-width:900px){
+ .main{grid-template-columns:minmax(0,1fr)!important}
+ .right-panel{width:min(88vw,330px)!important}
+ .tools-open-btn{font-size:10px!important;padding:7px 9px!important}
+}
+@media(max-width:680px){
+ .main{grid-template-columns:minmax(0,1fr)!important}
+ .topbar{gap:5px;padding:0 6px}
+ .brand{font-size:11px}
+ .top-actions{gap:4px}
+ .top-actions button{font-size:9px;padding:6px 7px}
+ .workflow-hint{font-size:9px;max-width:64vw}
+}
+
+
+
+/* MOTION FORGE 2.9 — embedded, beginner-friendly rig workspace */
+#rightPanel{display:none!important}
+.rig-studio-overlay{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#0d1017;color:#edf2fb}
+.rig-studio-overlay.open{display:flex}
+.rig-studio-header{flex:0 0 auto;min-height:62px;display:flex;align-items:center;gap:9px;padding:8px 12px;background:#111722;border-bottom:1px solid #2b3445}
+.rig-studio-title-wrap{min-width:0;flex:1}
+.rig-studio-title{font-size:14px;font-weight:900;letter-spacing:.5px}
+.rig-studio-title span{color:#b6adff}
+.rig-studio-subtitle{font-size:10px;color:#9eabc0;margin-top:3px}
+.rig-studio-header button{white-space:nowrap;font-size:11px;padding:9px 12px}
+.rig-studio-reload{background:#202838}
+.rig-studio-close{background:#302b4c;border-color:#6258a6;color:#eeeaff;font-weight:800}
+.rig-studio-guide{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.3vw,14px);padding:8px 7px;background:#151b27;border-bottom:1px solid #2b3445;overflow:auto;white-space:nowrap}
+.guide-step{display:flex;align-items:center;gap:6px;font-size:11px;color:#dce5f4}
+.guide-step b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#302c59;border:1px solid #7167c9;color:#e4dfff;font-size:10px}
+.guide-arrow{color:#68758a;font-size:17px}
+.rig-studio-frame-wrap{position:relative;flex:1 1 auto;min-height:0;background:#0b0f16}
+#integratedRigFrame{display:block;width:100%;height:100%;border:0;background:#fff}
+.rig-studio-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#101722;color:#e9effb;font-size:12px;text-align:center;pointer-events:none}
+.rig-studio-loading span{color:#9eabc0;font-size:10px}
+.loading-mark{font-size:28px;color:#a69bff;animation:rigPulse 1.2s ease-in-out infinite alternate}
+@keyframes rigPulse{to{transform:scale(1.18);opacity:.55}}
+.rig-studio-footer{flex:0 0 auto;display:flex;justify-content:space-between;gap:12px;padding:7px 12px;background:#111722;border-top:1px solid #2b3445;color:#9eabc0;font-size:10px;line-height:1.4}
+@media(max-width:680px){
+ .rig-studio-header{min-height:56px;padding:6px 7px;gap:6px}
+ .rig-studio-title{font-size:12px}.rig-studio-subtitle{font-size:9px}
+ .rig-studio-header button{font-size:10px;padding:8px 9px}
+ .rig-studio-guide{justify-content:flex-start;gap:8px;padding:7px}
+ .guide-step{font-size:10px;gap:4px}.guide-step b{width:18px;height:18px}
+ .rig-studio-footer{flex-direction:column;gap:2px;padding:6px 8px;font-size:9px}
+}
+
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
+</script>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <button class="mobile-panel-toggle" id="leftToggle">モデル</button>
+  <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & RIG STUDIO</div></div>
+  <div class="top-actions">
+    <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
+    <button id="newPoseBtn">＋ New Pose</button>
+    <button id="saveProjectBtn">Save Project</button>
+    <button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
+  </div>
+
+</header>
+<main class="main">
+<aside class="panel" id="leftPanel">
+  <section class="panel-section">
+    <div class="section-title">モデル</div>
+    <div class="import-wrap" id="importWrap">
+      <input id="modelFiles" type="file" accept="*/*" aria-label="3Dモデルファイルを選択">
+      <div class="import-prompt"><span class="import-plus">＋</span><span><b>モデルを選択</b><small>FBX / GLB / GLTF · タップして読み込み</small></span></div>
+    </div>
+    <div class="file-help">GLBはテクスチャ込みで読み込みやすい形式です。FBX・GLTFの外部テクスチャは下から追加できます。</div>
+    <div class="small-label" style="margin-top:12px">外部テクスチャ・関連ファイル（任意）</div>
+    <input id="assetFiles" type="file" accept="*/*" multiple aria-label="関連ファイルを選択" style="margin-top:6px">
+    <div class="status" id="loadStatus">モデル未読み込み</div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">02 / MODEL INFO</div>
+    <div class="stat-grid">
+      <div class="stat"><b id="meshCount">—</b><span>Meshes</span></div>
+      <div class="stat"><b id="vertexCount">—</b><span>Vertices</span></div>
+      <div class="stat"><b id="boneCount">—</b><span>Bones</span></div>
+      <div class="stat"><b id="animCount">—</b><span>Animations</span></div>
+    </div>
+    <div class="field"><label>モデル名</label><input id="modelName" type="text" value="No model loaded" readonly></div>
+    <div class="row"><button id="centerBtn">Center Model</button><button id="resetCameraBtn">Reset View</button></div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">自動リグ</div>
+    <div class="notice">Auto Rigは人型モデル向けの簡易自動リグ。未リグの人体モデルに骨と頂点ウェイトを推定して追加するよ。服・髪・複雑な形状では手直しが必要。</div>
+    <button class="primary" id="autoRigBtn" style="width:100%;margin-top:10px" disabled>✦ Auto Rig Humanoid</button>
+    <div class="status" id="rigStatus">モデルを読み込むとリグ状態を確認するよ。</div>
+    <div class="row" style="margin-top:8px"><button id="showBonesBtn" disabled>Show Bones</button><button id="hideBonesBtn" disabled>Hide Bones</button></div>
+  </section>
+
+  <section class="panel-section">
+    <div class="section-title">アニメーション素材</div>
+    <div class="field"><label>読み込み済みアニメーション</label><select id="clipSelect" disabled><option>アニメーションなし</option></select></div>
+    <div class="row"><button id="playImportedBtn" disabled>▶ Preview</button><button id="stopImportedBtn" disabled>■ Stop</button></div>
+    <div class="file-help">モデルに元から入っているアニメーションもここから確認できるよ。</div>
+    <div class="divider"></div><div class="small-label" style="margin-bottom:7px">PROJECT FILE · LOAD</div><input id="projectFile" type="file" accept=".json,application/json">
+    <div class="file-help">Save Projectで保存したポーズデータを、同じモデルに読み込めるよ。</div>
+  </section>
+</aside>
+<section class="viewport" id="viewport">
+  <div class="viewport-hud"><div class="hud-chip" id="viewportModelName">NO MODEL</div><div class="hud-chip" id="viewportRigState">RIG: NONE</div><div class="hud-chip workflow-hint">リグスタジオで関節を設定 → 自動リグ → GLBを書き出し → アニメーション編集</div></div>
+  <div class="viewport-tools"><button id="gridBtn">Grid: ON</button><button id="autoRotateBtn">Auto Rotate: OFF</button><button id="fitBtn">Fit Model</button></div>
+  <div class="empty-state" id="emptyState"><div class="empty-card"><div class="empty-icon">⬡</div><h2>モデルを読み込む</h2><p>まず上の「リグスタジオ」でキャラクターのリグを作成できます。完成したGLBをここに読み込むと、30FPSのアニメーション編集やFBX書き出しに進めます。</p><div><span class="pill">30 FPS</span><span class="pill">FBX / GLB</span></div><button class="primary" id="emptyImportBtn">モデルを読み込む</button></div></div>
+  <div class="toast" id="toast"></div>
+</section>
+<aside class="panel right-panel" id="rightPanel">
+  <div class="tool-panel-head"><b>ツール</b><button id="closeToolsBtn" aria-label="ツールを閉じる">×</button></div>
+  <section class="panel-section" id="externalRigSection">
+    <div class="section-title">本格リグ作成</div>
+    <div class="external-rig-card">
+      <p>高品質な骨格とスキンウェイトは、専門の自動リグツールに任せる方式に変更。ここでモデルをGLBにまとめ、外部ツールでリグを作り、完成したGLBをこのアプリへ戻します。</p>
+      <button class="primary" id="exportForExternalRigBtn" style="width:100%">1. 外部リグ用GLBを書き出す</button>
+      <a id="externalRigDownloadLink" class="external-rig-download" hidden download="character_for_rigging.glb">GLBを保存する</a>
+      <a class="external-rig-action" href="https://marrowrig.com/app/" target="_blank" rel="noopener">2. Marrow Auto Riggerを開く ↗</a>
+      <div class="external-rig-steps">
+        <div class="external-rig-step"><span class="num">3</span><span><b>Marrowへモデルを読み込む</b>上のGLB保存リンクから保存したモデルをアップロード。TポーズまたはAポーズに立たせ、表示される関節マーカーを確認します。</span></div>
+        <div class="external-rig-step"><span class="num">4</span><span><b>RigしてGLBをダウンロード</b>マーカー位置を整え、Rigを実行。完成したリグ付きGLBをダウンロードします。</span></div>
+        <div class="external-rig-step"><span class="num">5</span><span><b>このアプリに戻す</b>左上の「モデル」→「モデルを選択」から、完成したリグ付きGLBを読み込みます。既存ボーンを検出して、ポーズ編集・30FPSアニメーション・FBX/GLB出力に進めます。</span></div>
+      </div>
+      <div id="externalRigStatus" class="external-rig-status">モデルを読み込んでから、リグスタジオ内でモデルを選択してください。</div>
+      <div class="external-rig-limit"><b>対応範囲：</b>Marrowは人型のTポーズ/Aポーズ向け。公式案内では22ボーンで、指・顔のリグは未対応。四足動物や蛇などには適しません。すでにスケルトンがあるモデルは既存リグを保持するため、二重に作り直す用途には向きません。</div>
+      <a class="external-rig-action secondary" href="https://www.ekza.io/studio" target="_blank" rel="noopener">別候補：Ekza Studio ↗</a>
+      <p style="margin-top:7px;font-size:10px;color:#8996aa">EkzaはGLB/VRM中心で、公式案内ではChrome/Edge対応。iPad Safariでは動作保証が確認できないため、まずMarrowを試すのがおすすめです。</p>
+    </div>
+  </section>
+  <section class="panel-section" id="jointRigToolSection">
+    <div class="section-title">関節マーカーでリグ作成</div>
+    <div class="joint-tool-card">
+      <p>① 丸の担当を選ぶ　②「丸を追加」を押す　③ モデルの関節位置をタップ。必要な丸を置いたら「リグする」を押します。</p>
+      <label class="small-label" for="jointTypeSelect">この丸に担当させる場所</label>
+      <select id="jointTypeSelect" class="joint-point-select">
+        <option value="hips">腰 / Hips（必須）</option>
+        <option value="spine">背骨 / Spine</option>
+        <option value="chest">胸 / Chest</option>
+        <option value="neck">首 / Neck</option>
+        <option value="head">頭 / Head</option>
+        <option value="lShoulder">左肩 / Left Shoulder</option>
+        <option value="lElbow">左肘 / Left Elbow</option>
+        <option value="lWrist">左手首 / Left Wrist</option>
+        <option value="rShoulder">右肩 / Right Shoulder</option>
+        <option value="rElbow">右肘 / Right Elbow</option>
+        <option value="rWrist">右手首 / Right Wrist</option>
+        <option value="lHip">左股関節 / Left Hip</option>
+        <option value="lKnee">左膝 / Left Knee</option>
+        <option value="lAnkle">左足首 / Left Ankle</option>
+        <option value="rHip">右股関節 / Right Hip</option>
+        <option value="rKnee">右膝 / Right Knee</option>
+        <option value="rAnkle">右足首 / Right Ankle</option>
+      </select>
+      <button id="jointPlaceModeBtn" class="primary" style="width:100%;margin-top:8px" disabled>＋ 関節の丸を追加</button>
+      <div class="joint-tool-actions">
+        <button id="undoJointPointBtn" disabled>ひとつ戻す</button>
+        <button id="clearJointPointsBtn" disabled>全部消す</button>
+      </div>
+      <div class="small-label" style="margin-top:10px">配置した丸（タップで削除）</div><div class="joint-point-list" id="jointPointList"><span class="small-label">まだ丸がありません</span></div>
+      <button id="generateJointRigBtn" class="good" style="width:100%;margin-top:9px" disabled>リグする</button>
+      <div id="jointStatus">モデルを読み込んで、腰を含む3か所以上に丸を置いてください。</div>
+    </div>
+  </section>
+  <section class="panel-section" id="jointManipulationSection">
+    <div class="section-title">関節を動かす</div>
+    <div class="tabbar"><button class="active" id="rotateModeBtn">回転</button><button id="moveModeBtn">移動</button></div>
+    <div class="tool-note">リグ作成後、3D画面の丸をタップして関節を選びます。表示された操作ハンドルをドラッグして動かせます。</div>
+    <button class="good" id="addKeyBtn" style="width:100%;margin-top:10px">◆ キーを追加</button>
+    <div style="display:none"><button id="resetBoneBtn">Reset Bone</button><button id="mirrorBtn">Mirror Pose</button><button id="resetPoseBtn">Reset Pose</button><select id="interpSelect"><option value="smooth">Smooth</option><option value="step">Stepped</option></select></div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">ボーンの編集</div>
+    <div class="field"><label>編集するボーン</label><select id="rigBoneSelect" disabled><option>ボーンなし</option></select></div>
+    <div class="field"><label>ボーン名</label><input id="rigBoneName" type="text" placeholder="例: LeftHand" class="rig-panel-input"></div>
+    <div class="rig-editor-grid"><button id="renameBoneBtn" disabled>名前を変更</button><button id="deleteBoneBtn" disabled>ボーンを削除</button></div>
+    <div class="divider"></div>
+    <div class="small-label">子ボーンを追加</div>
+    <div class="field"><label>新しいボーン名</label><input id="newBoneName" type="text" value="NewBone" class="rig-panel-input"></div>
+    <div class="rig-field-row">
+      <div class="field"><label>位置 X</label><input id="newBoneX" type="number" step="0.01" value="0" class="rig-panel-input"></div>
+      <div class="field"><label>位置 Y</label><input id="newBoneY" type="number" step="0.01" value="-0.15" class="rig-panel-input"></div>
+    </div>
+    <div class="field"><label>位置 Z</label><input id="newBoneZ" type="number" step="0.01" value="0" class="rig-panel-input"></div>
+    <button class="primary" id="addChildBoneBtn" style="width:100%" disabled>＋ 子ボーンを追加</button>
+    <div class="divider"></div>
+    <div class="field" id="parentBoneField"><label>親ボーンを変更</label><select id="rigParentSelect" disabled><option value="__ROOT__">Model Root</option></select></div>
+    <button id="setBoneParentBtn" style="width:100%" disabled>親子関係を適用</button>
+    <div class="field" id="boneLengthField"><label>ボーンの長さ（最初の子まで） <output id="boneLengthVal">—</output></label><input id="boneLengthRange" type="range" min="10" max="250" value="100" disabled></div>
+    <div class="rig-mini">ギズモまたは既存の位置スライダーで関節位置を調整できます。長さ調整は選択ボーンの最初の子の距離を変更します。</div>
+    <div class="rig-warning">注意：ボーン削除時、子ボーンは親へ付け替え、削除したボーンのウェイトは最も近い親ボーンへ移します。複雑なリグは書き出し後にBlender等で確認してください。</div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">06 / SKIN WEIGHT PAINT</div>
+    <div class="field"><label>編集対象メッシュ</label><select id="weightMeshSelect" disabled><option>Skinned Meshなし</option></select></div>
+    <div class="field"><label>ブラシ半径 <output id="weightRadiusVal">0.18</output></label><input id="weightRadius" type="range" min="3" max="80" value="18"></div>
+    <div class="field"><label>強さ <output id="weightStrengthVal">0.25</output></label><input id="weightStrength" type="range" min="1" max="100" value="25"></div>
+    <button id="weightPaintBtn" class="primary" style="width:100%" disabled>ブラシ編集を開始</button>
+    <div id="weightStatus" class="status">対象メッシュとボーンを選択してください。</div>
+    <div class="rig-mini">選択中ボーンのウェイトを3Dモデル上で塗れます。色は青（弱い）→赤（強い）。モデル表面をタップ／クリックして塗布します。</div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">選択したボーンを動かす</div>
+    <div class="field"><label>選択中のボーン</label><select id="boneSelect" disabled><option>ボーンなし</option></select></div>
+    <div class="bone-buttons" id="quickBones"></div>
+    <div class="divider"></div>
+    <div class="small-label">回転</div>
+    <div class="axis"><b>X</b><input id="rotX" type="range" min="-180" max="180" value="0"><output id="rotXVal">0°</output></div>
+    <div class="axis"><b>Y</b><input id="rotY" type="range" min="-180" max="180" value="0"><output id="rotYVal">0°</output></div>
+    <div class="axis"><b>Z</b><input id="rotZ" type="range" min="-180" max="180" value="0"><output id="rotZVal">0°</output></div>
+    <div class="divider"></div>
+    <div class="small-label">位置</div>
+    <div class="axis"><b>X</b><input id="posX" type="range" min="-1" max="1" step="0.01" value="0"><output id="posXVal">0.00</output></div>
+    <div class="axis"><b>Y</b><input id="posY" type="range" min="-1" max="1" step="0.01" value="0"><output id="posYVal">0.00</output></div>
+    <div class="axis"><b>Z</b><input id="posZ" type="range" min="-1" max="1" step="0.01" value="0"><output id="posZVal">0.00</output></div>
+
+    <div class="status">ボーンを選び、スライダーまたは3D画面の矢印で動かします。ポーズができたら「キー追加」。</div>
+  </section>
+
+  <section class="panel-section">
+    <div class="section-title">09 / INVERSE KINEMATICS</div>
+    <div class="field"><label>操作する手足</label><select id="ikChainSelect"><option value="leftArm">左腕（手先）</option><option value="rightArm">右腕（手先）</option><option value="leftLeg">左脚（足先）</option><option value="rightLeg">右脚（足先）</option></select></div>
+    <div class="tool-grid"><button class="primary" id="ikEnableBtn">◎ IKターゲット表示</button><button id="ikResetBtn">ターゲットを戻す</button></div>
+    <div class="tool-note">ターゲットを表示したら、3D画面の矢印ギズモをドラッグ。手足が目標位置へ追従するよ。対応する名前のボーンが必要です。</div>
+    <div id="ikStatus" class="ik-status">IK未使用</div>
+  </section>
+  <section class="panel-section">
+    <div class="section-title">10 / POSE & MOTION LIBRARY</div>
+    <div class="field"><label>モーションプリセット</label><select id="motionPresetSelect"><option value="idle">待機 / Idle</option><option value="walk">歩行 / Walk</option><option value="run">走行 / Run</option><option value="jump">ジャンプ / Jump</option><option value="wave">手を振る / Wave</option></select></div>
+    <button class="primary" id="generateMotionBtn" style="width:100%">✦ モーションを生成</button>
+    <div class="tool-grid"><button id="copyPoseBtn">Copy Pose</button><button id="pastePoseBtn">Paste Pose</button><button id="deleteKeyBtn">Delete Key</button><button id="clearKeysBtn">Clear Keys</button></div>
+    <div class="tool-note">プリセットは既存ボーン名から関節を推定してキーを作る補助機能。生成後は自由にポーズを調整してね。Copy / Pasteはボーン名で対応付けます。</div>
+  </section>
+</aside>
+</main>
+<footer class="bottom">
+  <div class="timeline-head">
+    <strong>アニメーション</strong><span class="spacer"></span>
+    <div class="transport"><button id="firstFrameBtn" title="First frame">|◀</button><button id="prevFrameBtn" title="Previous frame">◀</button><button class="primary" id="playBtn" title="Play">▶</button><button id="nextFrameBtn" title="Next frame">▶</button><button id="lastFrameBtn" title="Last frame">▶|</button></div>
+    <button id="loopBtn" class="good">Loop: ON</button>
+  </div>
+  <div class="timeline-body">
+    <div class="timeline-left"><div class="fps-readout"><b>30 FPS</b> · 3秒</div><div class="frame-readout"><span id="frameNumber">000</span><small> / 090</small></div><div class="file-help">現在のフレームを移動してポーズを編集。</div></div>
+    <div class="timeline-right"><div class="track-title">キーフレーム</div><div class="ruler" id="ruler"></div><div class="key-track" id="keyTrack"><div class="playhead" id="playhead"></div><div id="keyDots"></div><input id="frameScrubber" type="range" min="0" max="90" value="0" aria-label="Timeline frame"></div><div class="timeline-foot">◆ キー　｜　黄色：現在位置　｜　30フレーム = 1秒</div></div>
+  </div>
+</footer>
+</div>
+
+<!-- Integrated rigging workspace: kept inside the same MOTION FORGE page. -->
+<section id="rigStudioOverlay" class="rig-studio-overlay" aria-hidden="true">
+  <header class="rig-studio-header">
+    <div class="rig-studio-title-wrap">
+      <div class="rig-studio-title">MOTION FORGE <span>／ リグスタジオ</span></div>
+      <div class="rig-studio-subtitle">人型キャラクター向け · かんたん5ステップ · タッチ操作対応</div>
+    </div>
+    <button id="reloadRigStudioBtn" class="rig-studio-reload" type="button">再読み込み</button>
+    <button id="closeRigStudioBtn" class="rig-studio-close" type="button">閉じる ✕</button>
+  </header>
+  <div class="rig-studio-guide">
+    <span class="guide-step"><b>1</b>モデル選択</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>2</b>関節確認</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>3</b>リグ作成</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>4</b>動作確認</span><span class="guide-arrow">›</span>
+    <span class="guide-step"><b>5</b>書き出し</span>
+  </div>
+  <div class="rig-studio-frame-wrap">
+    <iframe id="integratedRigFrame" title="MOTION FORGE 内蔵リグスタジオ" src="https://studio.ekza.io/autorig" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div id="rigStudioLoading" class="rig-studio-loading">
+      <div class="loading-mark">◆</div>
+      <b>リグスタジオを読み込んでいます</b>
+      <span>インターネット接続を確認してください。</span>
+    </div>
+  </div>
+  <footer class="rig-studio-footer">
+    <span>GLB / VRM対応。FBXは本体でGLBに変換してから、この画面内で読み込んでください。</span>
+    <span>書き出したGLBは「閉じる」→「モデルを選択」で本体に戻せます。</span>
+  </footer>
+</section>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const $=id=>document.getElementById(id);
+const state={model:null,mixer:null,clips:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:90,fps:30,playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
+let scene,camera,renderer,orbit,transform,gridHelper,axes,clock;
+
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2500)}
+function setStatus(id,msg,ok=false){$(id).textContent=msg;$(id).className='status'+(ok?' ok':'')}
+function init(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x111722);
+  camera=new THREE.PerspectiveCamera(45,1,.01,1000);camera.position.set(3.2,2.3,4.4);
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.domElement.addEventListener('click',handleViewportClick);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('viewport').prepend(renderer.domElement);
+  orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;orbit.dampingFactor=.07;orbit.target.set(0,1,0);orbit.maxDistance=30;
+  scene.add(new THREE.HemisphereLight(0xbacbff,0x30303a,2.0));const key=new THREE.DirectionalLight(0xfff1dc,3);key.position.set(4,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const fill=new THREE.DirectionalLight(0x7c8fff,1.2);fill.position.set(-4,3,-5);scene.add(fill);
+  gridHelper=new THREE.GridHelper(20,40,0x4a5973,0x263245);gridHelper.position.y=0;scene.add(gridHelper);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.position.y=-.012;floor.receiveShadow=true;scene.add(floor);
+  transform=new TransformControls(camera,renderer.domElement);transform.setSize(.8);transform.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);transform.addEventListener('objectChange',()=>{if(state.transformTarget==='ik')solveIK();else syncBoneUI()});scene.add(typeof transform.getHelper==='function'?transform.getHelper():transform);
+  clock=new THREE.Clock();window.addEventListener('resize',resize);resize();animate();makeRuler();
+}
+function resize(){const v=$('viewport');const w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+function animate(){requestAnimationFrame(animate);const dt=clock.getDelta();if(state.mixer)state.mixer.update(dt);updateBoneMarkerPositions();if(state.autoRotate&&state.model&&!state.playing)state.model.rotation.y+=dt*.35;orbit.update();renderer.render(scene,camera)}
+function makeRuler(){const r=$('ruler');r.innerHTML='';const step=Math.max(1,Math.round(state.maxFrame/9));for(let f=0;f<=state.maxFrame;f+=step){const s=document.createElement('span');s.textContent=(f/state.fps).toFixed(1)+'s';s.style.left=(f/state.maxFrame*100)+'%';r.appendChild(s)}}
+function updateTimelineLength(frames){state.maxFrame=Math.max(30,Math.round(frames));$('frameScrubber').max=state.maxFrame;$('frameNumber').nextElementSibling.textContent=' / '+String(state.maxFrame).padStart(3,'0');const read=$('frameScrubber').closest('.timeline-body').querySelector('.fps-readout');if(read)read.innerHTML='<b>'+state.fps+' FPS</b> · '+(state.maxFrame/state.fps).toFixed(1)+' sec';makeRuler();setFrame(Math.min(state.frame,state.maxFrame))}
+function disposeObject(obj){obj.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
+function clearModel(){stopCustomPlayback();if(state.weightPaintMode)setWeightPaintMode(false);clearIKTarget();clearJointGuideGroup();clearBoneMarkers();state.jointPlacementMode=false;state.jointPoints.clear();updateJointToolUI();if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(state.importedAction){state.importedAction.stop();state.importedAction=null}if(state.model){scene.remove(state.model);disposeObject(state.model)}transform.detach();state.transformTarget='bone';state.model=null;state.mixer=null;state.clips=[];state.bones=[];state.boneMap.clear();state.rest.clear();state.keyframes.clear();state.selectedBone=null;state.rigged=false;state.customRigRoot=null;state.skinnedMeshes=[];state.selectedMesh=null;state.weightPaintMode=false;state.weightOriginals.clear();state.frame=0;renderTimeline();if($('weightPaintBtn'))$('weightPaintBtn').classList.remove('active');}
+function basename(s){return s.split(/[\\/]/).pop().toLowerCase()}
+function makeLoadingManager(files){const map=new Map();for(const f of files){const u=URL.createObjectURL(f);map.set(f.name.toLowerCase(),u);map.set(basename(f.name),u)}const manager=new THREE.LoadingManager();manager.setURLModifier(url=>{let clean=url;try{clean=decodeURIComponent(url.split('?')[0])}catch(_){}const name=basename(clean);return map.get(name.toLowerCase())||map.get(name)||url});manager.onLoad=()=>setTimeout(()=>map.forEach(u=>URL.revokeObjectURL(u)),60000);return manager}
+function isModelFile(file){return /\.(glb|gltf|fbx)$/i.test(file.name||'')||['model/gltf-binary','model/gltf+json','application/x-fbx'].includes((file.type||'').toLowerCase())}
+async function loadModel(files){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=Array.from($('assetFiles')?.files||[]);clearModel();setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
+ try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[]}
+  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。外部リグ用GLBを書き出して内蔵リグスタジオでリグを作成してください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。上のボタンで外部リグ用GLBを書き出し、内蔵リグスタジオでリグを作成してください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
+ }catch(e){console.error(e);$('emptyState').style.display='flex';setStatus('loadStatus','読み込みエラー：'+(e?.message||String(e)));toast('読み込み失敗：'+(e?.message||'形式を確認してね'))}finally{$('modelFiles').disabled=false;$('modelFiles').value=''}}
+function normalizeModel(group){
+ group.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(group);
+ if(!Number.isFinite(box.min.y)||!Number.isFinite(box.max.y))return;
+ const size=box.getSize(new THREE.Vector3());
+ const height=Math.max(size.y,0.0001);
+ // Normalize imported characters to a comfortable editing size (about 1.7 units tall).
+ const targetHeight=1.7;
+ const uniformScale=THREE.MathUtils.clamp(targetHeight/height,0.0001,10000);
+ group.scale.multiplyScalar(uniformScale);
+ group.updateMatrixWorld(true);
+ const scaledBox=new THREE.Box3().setFromObject(group);
+ const center=scaledBox.getCenter(new THREE.Vector3());
+ group.position.x-=center.x;
+ group.position.z-=center.z;
+ group.position.y-=scaledBox.min.y;
+ group.updateMatrixWorld(true);
+}
+function fitCamera(){
+ if(!state.model)return;
+ state.model.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(state.model);
+ const size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
+ const radius=Math.max(size.length()*0.5,0.5);
+ // Extra framing margin keeps the full character visible while editing.
+ const distance=(radius/Math.sin(THREE.MathUtils.degToRad(camera.fov*0.5)))*1.75;
+ orbit.target.copy(center);
+ camera.position.copy(center).add(new THREE.Vector3(distance*0.55,distance*0.28,distance));
+ camera.near=Math.max(0.001,distance/2000);
+ camera.far=Math.max(100,distance*30);
+ camera.updateProjectionMatrix();
+ orbit.minDistance=Math.max(0.2,radius*0.65);
+ orbit.maxDistance=Math.max(30,distance*8);
+ orbit.update();
+}
+function updateModelInfo(name){let meshes=0,verts=0;state.model.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){meshes++;verts+=o.geometry?.attributes?.position?.count||0}});$('meshCount').textContent=meshes;$('vertexCount').textContent=verts.toLocaleString();$('modelName').value=name;$('animCount').textContent=state.clips.length}
+function collectSkeleton(){
+ state.bones=[];state.boneMap.clear();state.skinnedMeshes=[];if(!state.model)return;
+ state.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){state.skinnedMeshes.push(o);for(const b of o.skeleton.bones)if(!state.boneMap.has(b.uuid)){state.bones.push(b);state.boneMap.set(b.uuid,b)}}});
+ if(!state.bones.length){state.model.traverse(o=>{if(o.isBone&&!state.boneMap.has(o.uuid)){state.bones.push(o);state.boneMap.set(o.uuid,o)}})}
+ state.rigged=state.bones.length>0;$('boneCount').textContent=state.bones.length;$('boneSelect').innerHTML='';
+ $('showBonesBtn').disabled=!state.rigged;$('hideBonesBtn').disabled=!state.rigged;
+ if(!state.bones.length){clearBoneMarkers();$('boneSelect').add(new Option('ボーンなし',''));$('boneSelect').disabled=true;refreshRigEditor();return}
+ state.bones.forEach((b,i)=>$('boneSelect').add(new Option(b.name||('Bone '+i),b.uuid)));$('boneSelect').disabled=false;
+ state.bones.forEach(b=>{if(!state.rest.has(b.uuid))state.rest.set(b.uuid,{position:b.position.clone(),quaternion:b.quaternion.clone()})});
+ selectBone(state.bones[0]);updateBoneButtons();refreshRigEditor();refreshWeightMeshSelect();createBoneMarkers();
+}
+function updateBoneButtons(){const wrap=$('quickBones');wrap.innerHTML='';const preferred=['Hips','Spine','Chest','Neck','Head','LeftArm','LeftForeArm','RightArm','RightForeArm','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg'];const matching=preferred.map(n=>state.bones.find(b=>b.name.toLowerCase().includes(n.toLowerCase()))).filter(Boolean);(matching.length?matching:state.bones.slice(0,12)).forEach(b=>{const btn=document.createElement('button');btn.textContent=b.name;btn.onclick=()=>selectBone(b);wrap.appendChild(btn)})}
+function selectBone(b){if(!b)return;state.selectedBone=b;$('boneSelect').value=b.uuid;state.transformTarget='bone';transform.detach();transform.attach(b);syncBoneUI();if(typeof refreshRigEditor==='function')refreshRigEditor();if(typeof updateWeightPreview==='function'&&state.weightPaintMode)updateWeightPreview();updateBoneMarkerColors();const name=$('ikStatus');if(name&&state.ikHandle)name.textContent='IKターゲットは保持中。IKターゲット表示を押すと再操作できます。'}
+function syncBoneUI(){const b=state.selectedBone;if(!b)return;const e=b.rotation;[['rotX',e.x*180/Math.PI],['rotY',e.y*180/Math.PI],['rotZ',e.z*180/Math.PI]].forEach(([id,v])=>{$(id).value=Math.max(-180,Math.min(180,v));$(id+'Val').textContent=Math.round(v)+'°'});[['posX',b.position.x],['posY',b.position.y],['posZ',b.position.z]].forEach(([id,v])=>{$(id).value=Math.max(-1,Math.min(1,v));$(id+'Val').textContent=v.toFixed(2)})}
+function readBoneUI(){const b=state.selectedBone;if(!b)return;b.rotation.set(+$('rotX').value*Math.PI/180,+$('rotY').value*Math.PI/180,+$('rotZ').value*Math.PI/180);b.position.set(+$('posX').value,+$('posY').value,+$('posZ').value);syncBoneUI()}
+
+function isBoneDescendant(parent,candidate){let p=candidate;while(p){if(p===parent)return true;p=p.parent}return false}
+function refreshRigEditor(){
+ const list=$('rigBoneSelect'),parentSel=$('rigParentSelect');if(!list||!parentSel)return;
+ list.innerHTML='';parentSel.innerHTML='';parentSel.add(new Option('Model Root','__ROOT__'));
+ state.bones.forEach((b,i)=>{list.add(new Option(b.name||('Bone '+i),b.uuid));if(b!==state.selectedBone&&!isBoneDescendant(state.selectedBone,b))parentSel.add(new Option(b.name||('Bone '+i),b.uuid))});
+ const has=!!state.selectedBone;list.disabled=!has;$('renameBoneBtn').disabled=!has;$('deleteBoneBtn').disabled=!has;$('addChildBoneBtn').disabled=!has;$('setBoneParentBtn').disabled=!has;$('rigParentSelect').disabled=!has;
+ if(has){list.value=state.selectedBone.uuid;$('rigBoneName').value=state.selectedBone.name||'';let par=state.selectedBone.parent;parentSel.value=par?.isBone&&state.boneMap.has(par.uuid)?par.uuid:'__ROOT__';
+  const child=state.selectedBone.children.find(c=>c.isBone);const len=child?child.position.length():0;$('boneLengthRange').disabled=!child;$('boneLengthRange').value=child?Math.max(10,Math.min(250,Math.round(len/Math.max(.001,child.userData._rigBaseLength||len)*100))):100;$('boneLengthVal').textContent=child?len.toFixed(3)+'u':'子ボーンなし';
+ }else{$('rigBoneName').value='';$('boneLengthRange').disabled=true;$('boneLengthVal').textContent='—'}
+ if(list.value!==state.selectedBone?.uuid&&has)list.value=state.selectedBone.uuid;
+}
+function refreshWeightMeshSelect(){const sel=$('weightMeshSelect');if(!sel)return;sel.innerHTML='';if(!state.skinnedMeshes.length){sel.add(new Option('Skinned Meshなし',''));sel.disabled=true;state.selectedMesh=null}else{state.skinnedMeshes.forEach((m,i)=>sel.add(new Option(m.name||('SkinnedMesh '+(i+1)),m.uuid)));sel.disabled=false;if(!state.selectedMesh||!state.skinnedMeshes.includes(state.selectedMesh))state.selectedMesh=state.skinnedMeshes[0];sel.value=state.selectedMesh.uuid}$('weightPaintBtn').disabled=!state.selectedMesh||!state.selectedBone}
+function refreshRigAfterStructureChange(){
+ state.model?.updateMatrixWorld(true);collectSkeleton();if(state.rigHelper)showBones(true);$('viewportRigState').textContent='RIG: '+(state.rigged?'EDITED':'NONE');
+}
+function renameSelectedBone(){const b=state.selectedBone;if(!b)return;const old=b.name,newName=$('rigBoneName').value.trim();if(!newName){toast('ボーン名を入力してね');return}if(state.bones.some(x=>x!==b&&x.name===newName)){toast('同じ名前のボーンが存在します');return}b.name=newName;for(const clip of state.clips){for(const track of clip.tracks){if(track.name.startsWith(old+'.'))track.name=newName+track.name.slice(old.length)}}refreshRigEditor();updateBoneButtons();toast('ボーン名を変更したよ')}
+function addChildBone(){const parent=state.selectedBone;if(!parent)return;const name=$('newBoneName').value.trim()||'NewBone';if(state.bones.some(b=>b.name===name)){toast('同じ名前のボーンがあります');return}const bone=new THREE.Bone();bone.name=name;bone.position.set(+$('newBoneX').value||0,+$('newBoneY').value||0,+$('newBoneZ').value||0);if(bone.position.length()<.0001)bone.position.y=-.1;parent.add(bone);state.model.updateMatrixWorld(true);
+ const seen=new Set();for(const mesh of state.skinnedMeshes){const sk=mesh.skeleton;if(seen.has(sk))continue;seen.add(sk);sk.bones.push(bone);sk.boneInverses.push(bone.matrixWorld.clone().invert());sk.init();sk.update()}
+ state.rest.set(bone.uuid,{position:bone.position.clone(),quaternion:bone.quaternion.clone()});refreshRigAfterStructureChange();selectBone(bone);showBones(true);toast('子ボーン「'+name+'」を追加したよ。新規ボーンの初期ウェイトは0です')}
+function changeBoneParent(){const bone=state.selectedBone;if(!bone||!state.model)return;const newParentId=$('rigParentSelect').value;let newParent=newParentId==='__ROOT__'?state.model:state.boneMap.get(newParentId);if(!newParent){toast('親ボーンを選択してください');return}if(newParent===bone||isBoneDescendant(bone,newParent)){toast('循環する親子関係には変更できません');return}state.model.updateMatrixWorld(true);newParent.attach(bone);state.model.updateMatrixWorld(true);state.rest.set(bone.uuid,{position:bone.position.clone(),quaternion:bone.quaternion.clone()});refreshRigEditor();toast('親子関係を変更したよ')}
+function deleteSelectedBone(){const bone=state.selectedBone;if(state.bones.length<=1){toast('最後のボーンは削除できません');return}if(!bone||!bone.parent){toast('このボーンは削除できません');return}if(!confirm('「'+bone.name+'」を削除しますか？ 子ボーンは親へ移動し、ウェイトは最も近い親ボーンへ移します。'))return;const oldParent=bone.parent;let transfer=oldParent;while(transfer&&!state.bones.includes(transfer))transfer=transfer.parent;state.model.updateMatrixWorld(true);
+ // Preserve child world transforms while removing the selected joint from the hierarchy.
+ const children=[...bone.children];for(const child of children)oldParent.attach(child);
+ const skeletons=new Set(state.skinnedMeshes.map(m=>m.skeleton));
+ for(const sk of skeletons){const index=sk.bones.indexOf(bone);if(index<0)continue;let transferIndex=transfer?sk.bones.indexOf(transfer):-1;if(transferIndex<0)transferIndex=0;const finalTransfer=transferIndex>index?transferIndex-1:transferIndex;
+  for(const mesh of state.skinnedMeshes){if(mesh.skeleton!==sk)continue;const si=mesh.geometry.getAttribute('skinIndex');const sw=mesh.geometry.getAttribute('skinWeight');if(!si||!sw)continue;for(let i=0;i<si.count;i++){const ids=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)];const ws=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];for(let k=0;k<4;k++){if(ids[k]===index)ids[k]=finalTransfer;else if(ids[k]>index)ids[k]--}let total=ws.reduce((a,v)=>a+v,0);if(total>0)for(let k=0;k<4;k++)ws[k]/=total;si.setXYZW(i,...ids);sw.setXYZW(i,...ws)}si.needsUpdate=true;sw.needsUpdate=true}
+  sk.bones.splice(index,1);sk.boneInverses.splice(index,1);sk.init();sk.update();
+ }
+ oldParent.remove(bone);state.rest.delete(bone.uuid);for(const pose of state.keyframes.values())delete pose[bone.uuid];state.selectedBone=transfer?.isBone?transfer:(state.bones.find(b=>b!==bone)||null);transform.detach();
+ refreshRigAfterStructureChange();if(state.selectedBone)selectBone(state.selectedBone);showBones(true);toast('ボーンを削除したよ')}
+function changeSelectedBoneLength(){const b=state.selectedBone;if(!b)return;const child=b.children.find(c=>c.isBone);if(!child)return;const pct=+$('boneLengthRange').value/100;const base=child.userData._rigBaseLength||child.position.length();if(!child.userData._rigBaseLength)child.userData._rigBaseLength=base;const len=Math.max(.001,base*pct);child.position.setLength(len);state.model.updateMatrixWorld(true);$('boneLengthVal').textContent=len.toFixed(3)+'u'}
+function selectRigBone(){const b=state.bones.find(x=>x.uuid===$('rigBoneSelect').value);if(b)selectBone(b)}
+function selectWeightMesh(){state.selectedMesh=state.skinnedMeshes.find(m=>m.uuid===$('weightMeshSelect').value)||null;updateWeightPreview();}
+function setupWeightPreview(mesh){if(mesh.userData._weightOriginalGeometry)return;mesh.userData._weightOriginalGeometry=mesh.geometry;mesh.geometry=mesh.geometry.clone();mesh.userData._weightOriginalColor=mesh.geometry.getAttribute('color')?.clone()||null;const original=mesh.material;mesh.userData._weightOriginalMaterial=original;mesh.material=Array.isArray(original)?original.map(m=>{const c=m.clone();c.vertexColors=true;return c}):original.clone();if(!Array.isArray(mesh.material))mesh.material.vertexColors=true}
+function restoreWeightPreview(mesh){if(!mesh?.userData._weightOriginalGeometry)return;/* Keep the edited geometry: skinIndex / skinWeight changes must survive leaving paint mode and be included in export. */if(mesh.userData._weightOriginalColor)mesh.geometry.setAttribute('color',mesh.userData._weightOriginalColor);else mesh.geometry.deleteAttribute('color');const m=mesh.userData._weightOriginalMaterial;if(Array.isArray(mesh.material))mesh.material.forEach(x=>x.dispose());else mesh.material.dispose();mesh.material=m;delete mesh.userData._weightOriginalGeometry;delete mesh.userData._weightOriginalMaterial;delete mesh.userData._weightOriginalColor}
+function updateWeightPreview(){const mesh=state.selectedMesh,bone=state.selectedBone;if(!state.weightPaintMode||!mesh||!bone)return;for(const m of state.skinnedMeshes)if(m!==mesh)restoreWeightPreview(m);setupWeightPreview(mesh);const geo=mesh.geometry,si=geo.getAttribute('skinIndex'),sw=geo.getAttribute('skinWeight');if(!si||!sw)return;const idx=mesh.skeleton.bones.indexOf(bone);if(idx<0){$('weightStatus').textContent='このメッシュのSkeletonに選択ボーンがありません';return}const colors=new Float32Array(si.count*3);const col=new THREE.Color();for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if([si.getX(i),si.getY(i),si.getZ(i),si.getW(i)][k]===idx)w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)][k];col.setHSL((1-w)*.66,.95,.5);colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b}geo.setAttribute('color',new THREE.BufferAttribute(colors,3));$('weightStatus').textContent='塗布対象：'+bone.name+' / '+mesh.name+' — モデル表面をタップして塗布';}
+function setWeightPaintMode(on){state.weightPaintMode=!!on;if(on){if(!state.selectedMesh||!state.selectedBone){toast('メッシュとボーンを選択してください');state.weightPaintMode=false;return}stopCustomPlayback();updateWeightPreview();$('weightPaintBtn').textContent='✓ ブラシ編集 ON';$('weightPaintBtn').classList.add('active');$('weightStatus').textContent='ペイント中：モデル表面をタップ／クリック'}else{for(const m of state.skinnedMeshes)restoreWeightPreview(m);$('weightPaintBtn').textContent='ブラシ編集を開始';$('weightPaintBtn').classList.remove('active');$('weightStatus').textContent='ブラシ編集を終了しました'} }
+function paintWeightsAt(event){if(!state.weightPaintMode||!state.selectedMesh||!state.selectedBone||transform.dragging)return;const mesh=state.selectedMesh,sk=mesh.skeleton,boneIndex=sk.bones.indexOf(state.selectedBone);if(boneIndex<0){toast('選択ボーンはこのメッシュのリグに含まれていません');return}const rect=renderer.domElement.getBoundingClientRect();const pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(mesh,false)[0];if(!hit)return;const geo=mesh.geometry,si=geo.getAttribute('skinIndex'),sw=geo.getAttribute('skinWeight');if(!si||!sw){toast('このメッシュにskinIndex / skinWeightがありません');return}const radius=(+$('weightRadius').value)/100;const strength=(+$('weightStrength').value)/100;const center=hit.point;const v=new THREE.Vector3();let touched=0;
+ for(let i=0;i<si.count;i++){mesh.getVertexPosition(i,v);mesh.localToWorld(v);const d=v.distanceTo(center);if(d>radius)continue;const falloff=1-d/radius;const amount=strength*falloff;let ids=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)],ws=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];let slot=ids.indexOf(boneIndex);if(slot<0){slot=ws.indexOf(Math.min(...ws));const old=ws[slot];ids[slot]=boneIndex;ws[slot]=old+amount*(1-old)}else ws[slot]=ws[slot]+amount*(1-ws[slot]);const total=ws.reduce((a,x)=>a+x,0)||1;ws=ws.map(x=>x/total);si.setXYZW(i,...ids);sw.setXYZW(i,...ws);touched++}
+ si.needsUpdate=true;sw.needsUpdate=true;updateWeightPreview();$('weightStatus').textContent='塗布済み：'+touched+' vertices / '+state.selectedBone.name;}
+['rotX','rotY','rotZ','posX','posY','posZ'].forEach(id=>$(id).addEventListener('input',readBoneUI));$('boneSelect').addEventListener('change',()=>selectBone(state.bones.find(b=>b.uuid===$('boneSelect').value)));
+function createAutoRig(){if(!state.model)return;if(state.rigged){toast('すでにスケルトンがあります');return}const meshes=[];state.model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(state.model);const size=box.getSize(new THREE.Vector3());if(size.y<=0){toast('モデルのサイズを取得できません');return}if(size.y/Math.max(size.x,size.z,.001)<1.15&&!confirm('縦長の人型モデルとして認識しにくい形です。簡易リグを作成しますか？'))return;
+ const inv=state.model.matrixWorld.clone().invert();const localBox=new THREE.Box3();state.model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.geometry?.attributes?.position){meshes.push(o);const p=o.geometry.attributes.position;const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);o.localToWorld(v);state.model.worldToLocal(v);localBox.expandByPoint(v)}}});if(!meshes.length){toast('リグ対象のメッシュが見つかりません');return}
+ const min=localBox.min,max=localBox.max,h=max.y-min.y,cx=(min.x+max.x)/2,cz=(min.z+max.z)/2,w=max.x-min.x;const sx=Math.max(w*.15,h*.045,.025);const z=cz;
+ const P={hips:new THREE.Vector3(cx,min.y+h*.53,z),spine:new THREE.Vector3(cx,min.y+h*.62,z),chest:new THREE.Vector3(cx,min.y+h*.72,z),neck:new THREE.Vector3(cx,min.y+h*.84,z),head:new THREE.Vector3(cx,min.y+h*.94,z),
+  lShoulder:new THREE.Vector3(cx-sx*.75,min.y+h*.75,z),lArm:new THREE.Vector3(cx-sx*1.75,min.y+h*.72,z),lFore:new THREE.Vector3(cx-sx*2.55,min.y+h*.61,z),lHand:new THREE.Vector3(cx-sx*2.9,min.y+h*.57,z),rShoulder:new THREE.Vector3(cx+sx*.75,min.y+h*.75,z),rArm:new THREE.Vector3(cx+sx*1.75,min.y+h*.72,z),rFore:new THREE.Vector3(cx+sx*2.55,min.y+h*.61,z),rHand:new THREE.Vector3(cx+sx*2.9,min.y+h*.57,z),
+  lUp:new THREE.Vector3(cx-sx*.58,min.y+h*.50,z),lLeg:new THREE.Vector3(cx-sx*.62,min.y+h*.27,z),lFoot:new THREE.Vector3(cx-sx*.62,min.y+h*.055,z+sx*.45),rUp:new THREE.Vector3(cx+sx*.58,min.y+h*.50,z),rLeg:new THREE.Vector3(cx+sx*.62,min.y+h*.27,z),rFoot:new THREE.Vector3(cx+sx*.62,min.y+h*.055,z+sx*.45)};
+ const root=new THREE.Bone();root.name='Hips';root.position.copy(P.hips);const all=[root];const add=(name,parent,key)=>{const b=new THREE.Bone();b.name=name;b.position.copy(P[key]).sub(P[parent.userData.key]);b.userData.key=key;parent.add(b);all.push(b);return b};root.userData.key='hips';
+ const spine=add('Spine',root,'spine'),chest=add('Chest',spine,'chest'),neck=add('Neck',chest,'neck'),head=add('Head',neck,'head');
+ const ls=add('LeftShoulder',chest,'lShoulder'),la=add('LeftArm',ls,'lArm'),lf=add('LeftForeArm',la,'lFore');add('LeftHand',lf,'lHand');
+ const rs=add('RightShoulder',chest,'rShoulder'),ra=add('RightArm',rs,'rArm'),rf=add('RightForeArm',ra,'rFore');add('RightHand',rf,'rHand');
+ const lu=add('LeftUpLeg',root,'lUp'),ll=add('LeftLeg',lu,'lLeg');add('LeftFoot',ll,'lFoot');const ru=add('RightUpLeg',root,'rUp'),rl=add('RightLeg',ru,'rLeg');add('RightFoot',rl,'rFoot');
+ const rigRoot=new THREE.Group();rigRoot.name='AutoRig';rigRoot.add(root);state.model.add(rigRoot);state.model.updateMatrixWorld(true);const skeleton=new THREE.Skeleton(all);skeleton.calculateInverses();
+ const bindBones=all.map(b=>{const start=b.getWorldPosition(new THREE.Vector3());const child=b.children.find(c=>c.isBone);const end=child?child.getWorldPosition(new THREE.Vector3()):(b.parent?.isBone?b.parent.getWorldPosition(new THREE.Vector3()):start.clone());return {start,end,segment:end.clone().sub(start)}});
+ for(const mesh of meshes){const old=mesh;const geo=old.geometry.clone();const pos=geo.attributes.position;const idx=new Uint16Array(pos.count*4),wei=new Float32Array(pos.count*4);const localV=new THREE.Vector3(),worldV=new THREE.Vector3(),closest=new THREE.Vector3(),relative=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){localV.fromBufferAttribute(pos,i);old.localToWorld(worldV.copy(localV));state.model.worldToLocal(worldV);const candidates=[];for(let j=0;j<bindBones.length;j++){const seg=bindBones[j].segment;const denom=seg.lengthSq();relative.subVectors(worldV,bindBones[j].start);const t=denom>1e-8?THREE.MathUtils.clamp(relative.dot(seg)/denom,0,1):0;closest.copy(bindBones[j].start).addScaledVector(seg,t);const d=worldV.distanceToSquared(closest);candidates.push([d,j])}candidates.sort((a,b)=>a[0]-b[0]);let sum=0;for(let k=0;k<4;k++){const d=Math.max(candidates[k][0],.00001);const weight=1/Math.pow(d,.72);idx[i*4+k]=candidates[k][1];wei[i*4+k]=weight;sum+=weight}for(let k=0;k<4;k++)wei[i*4+k]/=sum;
+  }
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(idx,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(wei,4));const skinned=new THREE.SkinnedMesh(geo,old.material);skinned.name=old.name||'AutoRigMesh';skinned.position.copy(old.position);skinned.quaternion.copy(old.quaternion);skinned.scale.copy(old.scale);skinned.matrix.copy(old.matrix);skinned.matrixAutoUpdate=old.matrixAutoUpdate;skinned.castShadow=true;skinned.receiveShadow=true;old.parent.add(skinned);state.model.updateMatrixWorld(true);skinned.updateMatrixWorld(true);skinned.bind(skeleton,skinned.matrixWorld);old.parent.remove(old);if(old.geometry!==geo){} }
+ state.customRigRoot=rigRoot;state.rigged=true;collectSkeleton();state.bones=all;state.boneMap=new Map(all.map(b=>[b.uuid,b]));$('boneCount').textContent=all.length;$('viewportRigState').textContent='RIG: AUTO';setStatus('rigStatus','簡易ヒューマノイドリグを作成：'+all.length+' bones。関節位置やウェイトは必要に応じて調整してね。',true);$('showBonesBtn').disabled=false;$('hideBonesBtn').disabled=false;refreshRigEditor();refreshWeightMeshSelect();showBones(true);fitCamera();toast('Auto Rigを作成したよ')}
+const JOINT_DEFS=[
+ {id:'hips',label:'腰 / Hips',bone:'Hips',parents:[]},
+ {id:'spine',label:'背骨 / Spine',bone:'Spine',parents:['hips']},
+ {id:'chest',label:'胸 / Chest',bone:'Chest',parents:['spine','hips']},
+ {id:'neck',label:'首 / Neck',bone:'Neck',parents:['chest','spine','hips']},
+ {id:'head',label:'頭 / Head',bone:'Head',parents:['neck','chest','spine','hips']},
+ {id:'lShoulder',label:'左肩',bone:'LeftArm',parents:['chest','spine','hips']},
+ {id:'lElbow',label:'左肘',bone:'LeftForeArm',parents:['lShoulder','chest','spine','hips']},
+ {id:'lWrist',label:'左手首',bone:'LeftHand',parents:['lElbow','lShoulder','chest','spine','hips']},
+ {id:'rShoulder',label:'右肩',bone:'RightArm',parents:['chest','spine','hips']},
+ {id:'rElbow',label:'右肘',bone:'RightForeArm',parents:['rShoulder','chest','spine','hips']},
+ {id:'rWrist',label:'右手首',bone:'RightHand',parents:['rElbow','rShoulder','chest','spine','hips']},
+ {id:'lHip',label:'左股関節',bone:'LeftUpLeg',parents:['hips']},
+ {id:'lKnee',label:'左膝',bone:'LeftLeg',parents:['lHip','hips']},
+ {id:'lAnkle',label:'左足首',bone:'LeftFoot',parents:['lKnee','lHip','hips']},
+ {id:'rHip',label:'右股関節',bone:'RightUpLeg',parents:['hips']},
+ {id:'rKnee',label:'右膝',bone:'RightLeg',parents:['rHip','hips']},
+ {id:'rAnkle',label:'右足首',bone:'RightFoot',parents:['rKnee','rHip','hips']}
+];
+function jointDef(id){return JOINT_DEFS.find(x=>x.id===id)}
+function setJointToolStatusForExistingRig(){
+ state.jointPlacementMode=false;
+ $('jointPlaceModeBtn').disabled=true;$('jointPlaceModeBtn').textContent='リグ作成済み';
+ $('generateJointRigBtn').disabled=true;
+ $('jointStatus').textContent='このモデルにはリグがあります。3D画面上の関節の丸をタップすると、その関節を選択して動かせます。';
+}
+function updateJointToolUI(){
+ const list=$('jointPointList');if(!list)return;
+ list.innerHTML='';
+ for(const [id] of state.jointPoints){const d=jointDef(id);const chip=document.createElement('button');chip.className='joint-point-chip';chip.type='button';chip.textContent='● '+(d?.label||id)+' ×';chip.title='タップしてこの関節を削除';chip.onclick=()=>{state.jointPoints.delete(id);refreshJointGuideVisuals();updateJointToolUI()};list.appendChild(chip)}
+ if(!state.jointPoints.size)list.innerHTML='<span class="small-label">まだ関節がありません</span>';
+ const enough=state.jointPoints.has('hips')&&state.jointPoints.size>=3;
+ $('jointPlaceModeBtn').disabled=!state.model||state.rigged;$('jointPlaceModeBtn').textContent=state.rigged?'リグ作成済み':(state.jointPlacementMode?'配置モードを終了':'＋ 関節の丸を追加');
+ $('undoJointPointBtn').disabled=!state.jointPoints.size;
+ $('clearJointPointsBtn').disabled=!state.jointPoints.size;
+ $('generateJointRigBtn').disabled=!enough||state.rigged;
+ if(!state.rigged){$('jointStatus').textContent=state.jointPlacementMode?'配置モード中：3Dモデル上をタップして「'+(jointDef($('jointTypeSelect').value)?.label||'関節')+'」を置いてください。':('配置済み '+state.jointPoints.size+'か所。腰(Hips)と、ほか2か所以上でリグを作れます。')}
+}
+function clearJointGuideGroup(){if(!state.jointGuideGroup)return;scene.remove(state.jointGuideGroup);state.jointGuideGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});state.jointGuideGroup=null}
+function refreshJointGuideVisuals(){
+ clearJointGuideGroup();if(!state.model||!state.jointPoints.size)return;
+ const group=new THREE.Group();group.name='JointPlacementGuides';
+ const worldPos=new Map();for(const [id,point] of state.jointPoints){worldPos.set(id,state.model.localToWorld(point.position.clone()))}
+ for(const def of JOINT_DEFS){const pos=worldPos.get(def.id);if(!pos)continue;const material=new THREE.MeshBasicMaterial({color:def.id==='hips'?0xffd166:0x5ed8dc,depthTest:false});const sphere=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),material);sphere.position.copy(pos);sphere.renderOrder=20;sphere.userData.jointId=def.id;group.add(sphere);
+  const parentId=def.parents.find(id=>worldPos.has(id));if(parentId){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([worldPos.get(parentId),pos]),new THREE.LineBasicMaterial({color:0x77d8c0,depthTest:false,transparent:true,opacity:.85}));line.renderOrder=19;group.add(line)}
+ }
+ scene.add(group);state.jointGuideGroup=group;
+}
+function placeJointFromPointer(event){
+ if(!state.model||!state.jointPlacementMode)return;
+ const rect=renderer.domElement.getBoundingClientRect();const pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);const raycaster=new THREE.Raycaster();raycaster.setFromCamera(pointer,camera);
+ const meshes=[];state.model.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData._mfGuide)meshes.push(o)});
+ const hits=raycaster.intersectObjects(meshes,false);if(!hits.length){toast('モデルの表面をタップしてね');return}
+ state.model.updateMatrixWorld(true);const local=state.model.worldToLocal(hits[0].point.clone());
+ const id=$('jointTypeSelect').value;state.jointPoints.set(id,{position:local,createdAt:Date.now()});refreshJointGuideVisuals();updateJointToolUI();toast((jointDef(id)?.label||id)+'を配置したよ');
+}
+function clearBoneMarkers(){if(state.boneMarkerGroup){scene.remove(state.boneMarkerGroup);state.boneMarkerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});state.boneMarkerGroup=null}state.boneMarkers=[]}
+function createBoneMarkers(){
+ clearBoneMarkers();if(!state.bones.length)return;
+ const group=new THREE.Group();group.name='SelectableJointMarkers';
+ for(const bone of state.bones){const mat=new THREE.MeshBasicMaterial({color:bone===state.selectedBone?0xffd166:0x66d9e8,depthTest:false,transparent:true,opacity:.95});const dot=new THREE.Mesh(new THREE.SphereGeometry(.032,12,10),mat);dot.userData.bone=bone;dot.renderOrder=30;group.add(dot);state.boneMarkers.push(dot)}
+ scene.add(group);state.boneMarkerGroup=group;updateBoneMarkerPositions();
+}
+function updateBoneMarkerPositions(){if(!state.boneMarkers.length)return;if(state.model)state.model.updateMatrixWorld(true);for(const marker of state.boneMarkers){const bone=marker.userData.bone;if(bone){bone.getWorldPosition(marker.position);marker.visible=bone.visible!==false}}updateBoneMarkerColors()}
+function updateBoneMarkerColors(){for(const marker of state.boneMarkers){const selected=marker.userData.bone===state.selectedBone;marker.material.color.setHex(selected?0xffd166:0x66d9e8);marker.scale.setScalar(selected?1.28:1)}}
+function handleViewportClick(event){
+ if(state.jointPlacementMode){placeJointFromPointer(event);return}
+ if(state.boneMarkers.length&&!transform.dragging){const rect=renderer.domElement.getBoundingClientRect();const p=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(p,camera);const hit=ray.intersectObjects(state.boneMarkers,false)[0];if(hit?.object?.userData?.bone){selectBone(hit.object.userData.bone);return}}
+ if(state.weightPaintMode)paintWeightsAt(event);
+}
+function generateRigFromJointPoints(){
+ if(!state.model||state.rigged){toast('未リグのモデルを読み込んでください');return}
+ if(!state.jointPoints.has('hips')||state.jointPoints.size<3){toast('腰と、ほか2か所以上の関節を置いてね');return}
+ const meshes=[];state.model.updateMatrixWorld(true);state.model.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.geometry?.attributes?.position)meshes.push(o)});
+ if(!meshes.length){toast('リグを付けるメッシュがありません');return}
+ const rigRoot=new THREE.Group();rigRoot.name='MarkerRig';state.model.add(rigRoot);
+ const bonesById=new Map(),all=[],pointPositions=new Map([...state.jointPoints].map(([id,v])=>[id,v.position.clone()]));
+ for(const def of JOINT_DEFS){const point=pointPositions.get(def.id);if(!point)continue;let parentId=def.parents.find(id=>bonesById.has(id));const parentBone=parentId?bonesById.get(parentId):null;const bone=new THREE.Bone();bone.name=def.bone;bone.userData.jointPointId=def.id;bone.position.copy(point);
+  if(parentBone){bone.position.sub(pointPositions.get(parentId));parentBone.add(bone)}else rigRoot.add(bone);
+  bonesById.set(def.id,bone);all.push(bone);
+ }
+ state.model.updateMatrixWorld(true);
+ const skeleton=new THREE.Skeleton(all);skeleton.calculateInverses();
+ const segmentData=all.map(bone=>{const id=bone.userData.jointPointId;const def=jointDef(id);const childDef=JOINT_DEFS.find(d=>d.parents.includes(id)&&bonesById.has(d.id));const start=pointPositions.get(id).clone();const end=childDef?pointPositions.get(childDef.id).clone():start.clone();return {start,end,segment:end.clone().sub(start)}});
+ for(const old of meshes){
+  const geo=old.geometry.clone(),pos=geo.attributes.position;const idx=new Uint16Array(pos.count*4),wei=new Float32Array(pos.count*4);const localV=new THREE.Vector3(),worldV=new THREE.Vector3(),closest=new THREE.Vector3(),relative=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+   localV.fromBufferAttribute(pos,i);old.localToWorld(worldV.copy(localV));state.model.worldToLocal(worldV);const candidates=[];
+   for(let j=0;j<segmentData.length;j++){const seg=segmentData[j].segment;const denom=seg.lengthSq();relative.subVectors(worldV,segmentData[j].start);const t=denom>1e-8?THREE.MathUtils.clamp(relative.dot(seg)/denom,0,1):0;closest.copy(segmentData[j].start).addScaledVector(seg,t);candidates.push([worldV.distanceToSquared(closest),j])}
+   candidates.sort((a,b)=>a[0]-b[0]);let sum=0;for(let k=0;k<Math.min(4,candidates.length);k++){const d=Math.max(candidates[k][0],.00001);const w=1/Math.pow(d,.72);idx[i*4+k]=candidates[k][1];wei[i*4+k]=w;sum+=w}if(sum>0)for(let k=0;k<4;k++)wei[i*4+k]/=sum;
+  }
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(idx,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(wei,4));
+  const skinned=new THREE.SkinnedMesh(geo,old.material);skinned.name=old.name||'JointRigMesh';skinned.position.copy(old.position);skinned.quaternion.copy(old.quaternion);skinned.scale.copy(old.scale);skinned.matrix.copy(old.matrix);skinned.matrixAutoUpdate=old.matrixAutoUpdate;skinned.castShadow=true;skinned.receiveShadow=true;old.parent.add(skinned);state.model.updateMatrixWorld(true);skinned.updateMatrixWorld(true);skinned.bind(skeleton,skinned.matrixWorld);old.parent.remove(old);
+ }
+ state.customRigRoot=rigRoot;state.rigged=true;state.jointPlacementMode=false;$('jointPlaceModeBtn').classList.remove('active');$('jointPlaceModeBtn').textContent='リグ作成済み';clearJointGuideGroup();
+ collectSkeleton();$('viewportRigState').textContent='RIG: JOINT MARKERS';setStatus('rigStatus','配置した関節 '+all.length+'か所からリグを作成しました。黄色や水色の丸をタップして関節を選べます。',true);
+ $('autoRigBtn').disabled=true;showBones(true);updateJointToolUI();setJointToolStatusForExistingRig();toast('関節ポイントからリグを作成したよ');
+}
+
+function findBoneByTokens(tokens){const list=tokens.map(x=>x.toLowerCase());return state.bones.find(b=>{const n=(b.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');return list.some(t=>n.includes(t))})||null}
+function getIKChain(key){const side=key.startsWith('left')?'left':'right',short=side==='left'?'l':'r';if(key.endsWith('Arm')){const upper=findBoneByTokens([side+'upperarm',side+'arm','upperarm'+short,'arm_'+short]);const lower=findBoneByTokens([side+'forearm',side+'lowerarm','forearm'+short,'forearm_'+short]);const end=findBoneByTokens([side+'hand','hand'+short,'hand_'+short]);return upper&&lower&&end?{upper,lower,end,label:(side==='left'?'左':'右')+'腕'}:null}const upper=findBoneByTokens([side+'upleg',side+'thigh','thigh'+short,'thigh_'+short]);const lower=findBoneByTokens([side+'leg',side+'calf','calf'+short,'calf_'+short]);const end=findBoneByTokens([side+'foot','foot'+short,'foot_'+short]);return upper&&lower&&end?{upper,lower,end,label:(side==='left'?'左':'右')+'脚'}:null}
+function clearIKTarget(){if(state.ikHandle){if(state.transformTarget==='ik'){transform.detach();state.transformTarget='bone';if(state.selectedBone)transform.attach(state.selectedBone)}scene.remove(state.ikHandle);state.ikHandle.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});state.ikHandle=null}state.ikChain=null;if($('ikStatus')){$('ikStatus').textContent='IK未使用';$('ikStatus').classList.remove('active')}}
+function createIKTarget(){if(!state.model||!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}const chain=getIKChain($('ikChainSelect').value);if(!chain){$('ikStatus').textContent='対応するボーンが見つかりません。Mixamo形式など、UpperArm / ForeArm / Hand または UpLeg / Leg / Foot の名前が必要です。';$('ikStatus').classList.remove('active');toast('この手足のボーン構成を認識できません');return}clearIKTarget();state.ikChain=chain;state.model.updateMatrixWorld(true);const endPos=chain.end.getWorldPosition(new THREE.Vector3());const handle=new THREE.Group();handle.name='IK_Target_'+$('ikChainSelect').value;handle.position.copy(endPos);const sphere=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshBasicMaterial({color:0x5ed8dc,depthTest:false}));sphere.renderOrder=10;handle.add(sphere);const ring=new THREE.Mesh(new THREE.TorusGeometry(.09,.008,8,32),new THREE.MeshBasicMaterial({color:0xc4ffff,depthTest:false}));ring.rotation.x=Math.PI/2;ring.renderOrder=10;handle.add(ring);scene.add(handle);state.ikHandle=handle;state.transformTarget='ik';transform.detach();transform.setMode('translate');transform.attach(handle);$('moveModeBtn').classList.add('active');$('rotateModeBtn').classList.remove('active');$('ikStatus').textContent=chain.label+'のIKターゲットを表示中。3D画面の矢印をドラッグして位置を調整。';$('ikStatus').classList.add('active');solveIK();toast(chain.label+'のIKを有効にしたよ')}
+function rotateJointToward(joint,effector,goal){const jp=joint.getWorldPosition(new THREE.Vector3());const ep=effector.getWorldPosition(new THREE.Vector3());const a=ep.sub(jp),b=goal.clone().sub(jp);if(a.lengthSq()<1e-8||b.lengthSq()<1e-8)return;a.normalize();b.normalize();const delta=new THREE.Quaternion().setFromUnitVectors(a,b);const worldQ=joint.getWorldQuaternion(new THREE.Quaternion());const parentQ=joint.parent?joint.parent.getWorldQuaternion(new THREE.Quaternion()):new THREE.Quaternion();const desired=delta.multiply(worldQ);joint.quaternion.copy(parentQ.invert().multiply(desired));state.model.updateMatrixWorld(true)}
+function solveIK(){if(!state.ikHandle||!state.ikChain||!state.model)return;const {upper,lower,end}=state.ikChain;const goal=state.ikHandle.getWorldPosition(new THREE.Vector3());for(let pass=0;pass<18;pass++){rotateJointToward(lower,end,goal);rotateJointToward(upper,end,goal);const p=end.getWorldPosition(new THREE.Vector3());if(p.distanceTo(goal)<.002)break}syncBoneUI()}
+function resetIKTarget(){if(!state.ikChain||!state.ikHandle)return;state.model.updateMatrixWorld(true);state.ikHandle.position.copy(state.ikChain.end.getWorldPosition(new THREE.Vector3()));solveIK();toast('IKターゲットを手足の位置に戻したよ')}
+function copyCurrentPose(){if(!state.bones.length){toast('先にボーンを読み込んでね');return}state.poseClipboard={};state.bones.forEach(b=>state.poseClipboard[b.name]={p:b.position.toArray(),q:b.quaternion.toArray()});toast('現在のポーズをコピーしたよ')}
+function pasteCurrentPose(){if(!state.poseClipboard){toast('先にCopy Poseを押してね');return}let count=0;state.bones.forEach(b=>{const p=state.poseClipboard[b.name];if(p){b.position.fromArray(p.p);b.quaternion.fromArray(p.q);count++}});syncBoneUI();if(state.ikHandle)resetIKTarget();toast(count+'本のボーンにポーズを貼り付けたよ')}
+function deleteCurrentKey(){if(state.keyframes.delete(state.frame)){renderTimeline();toast('Frame '+state.frame+' のキーを削除')}else toast('このフレームにキーはありません')}
+function clearAllKeys(){if(!state.keyframes.size){toast('削除するキーがありません');return}if(!confirm('すべてのキーフレームを削除しますか？'))return;state.keyframes.clear();renderTimeline();toast('すべてのキーを削除したよ')}
+function findMotionBone(kind,side=''){const s=side.toLowerCase();const patterns={hips:['hips','pelvis'],spine:['spine2','chest','spine1','spine'],head:['head'],upperArm:[s+'upperarm',s+'arm'],foreArm:[s+'forearm',s+'lowerarm'],hand:[s+'hand'],upperLeg:[s+'upleg',s+'thigh'],lowerLeg:[s+'leg'],foot:[s+'foot']};return findBoneByTokens(patterns[kind]||[])}
+function setOffset(b,x=0,y=0,z=0){if(!b)return;const r=state.rest.get(b.uuid);if(!r)return;b.position.copy(r.position);b.quaternion.copy(r.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ')))}
+function generateMotionPreset(type){if(!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}clearIKTarget();stopCustomPlayback();updateTimelineLength(60);state.keyframes.clear();const L={arm:findMotionBone('upperArm','left'),fore:findMotionBone('foreArm','left'),hand:findMotionBone('hand','left'),thigh:findMotionBone('upperLeg','left'),knee:findMotionBone('lowerLeg','left'),foot:findMotionBone('foot','left')};const R={arm:findMotionBone('upperArm','right'),fore:findMotionBone('foreArm','right'),hand:findMotionBone('hand','right'),thigh:findMotionBone('upperLeg','right'),knee:findMotionBone('lowerLeg','right'),foot:findMotionBone('foot','right')};const hips=findMotionBone('hips'),spine=findMotionBone('spine'),head=findMotionBone('head');const frames=type==='jump'?[0,8,16,24,32,40,50,60]:[0,10,20,30,40,50,60];for(const f of frames){state.bones.forEach(b=>{const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}});const t=f/60*Math.PI*2;const swing=Math.sin(t);if(type==='walk'||type==='run'){const amp=type==='run'?.95:.58;const bend=type==='run'?1.15:.78;setOffset(L.thigh,swing*amp,0,0);setOffset(R.thigh,-swing*amp,0,0);setOffset(L.knee,Math.max(0,-swing)*bend,0,0);setOffset(R.knee,Math.max(0,swing)*bend,0,0);setOffset(L.arm,-swing*amp*.62,0,0);setOffset(R.arm,swing*amp*.62,0,0);setOffset(L.fore,.12+Math.max(0,swing)*.22,0,0);setOffset(R.fore,.12+Math.max(0,-swing)*.22,0,0);if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+Math.abs(Math.sin(t*2))*(type==='run'?.055:.025);setOffset(hips,0,swing*.035,0)}if(spine)setOffset(spine,0,0,swing*.025)}else if(type==='idle'){setOffset(L.arm,Math.sin(t)*.035,0,0);setOffset(R.arm,-Math.sin(t)*.035,0,0);if(hips)setOffset(hips,0,Math.sin(t)*.025,0);if(spine)setOffset(spine,0,0,Math.sin(t)*.018);if(head)setOffset(head,0,Math.sin(t*.5)*.025,0)}else if(type==='jump'){const lift=[0,.08,.35,.7,.72,.45,.12,0][frames.indexOf(f)]||0;const bend=[0,.12,.55,.85,.8,.48,.12,0][frames.indexOf(f)]||0;if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+lift*.45}setOffset(L.thigh,-bend,0,0);setOffset(R.thigh,-bend,0,0);setOffset(L.knee,bend*.9,0,0);setOffset(R.knee,bend*.9,0,0);setOffset(L.arm,0,0,1.05*lift/.72);setOffset(R.arm,0,0,-1.05*lift/.72)}else if(type==='wave'){setOffset(R.arm,0,0,-1.35);setOffset(R.fore,.2+Math.sin(t*2)*.55,0,0);setOffset(R.hand,0,Math.sin(t*2)*.3,0);setOffset(L.arm,.12,0,.08);if(spine)setOffset(spine,0,Math.sin(t)*.045,0)}state.keyframes.set(f,capturePose())}setFrame(0);renderTimeline();const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',wave:'手を振る'};toast(labels[type]+'モーションを生成したよ。キーを編集してね');setStatus('rigStatus','モーションプリセット「'+labels[type]+'」を生成。ボーンやキーフレームを自由に編集できます。',true)}
+
+function showBones(show){state.showBones=show;if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(show&&state.model){const h=new THREE.SkeletonHelper(state.model);h.name='RigSkeletonHelper';h.material.depthTest=false;h.material.transparent=true;h.material.opacity=.95;scene.add(h);state.rigHelper=h}$('showBonesBtn').disabled=!state.rigged;$('hideBonesBtn').disabled=!state.rigged}
+function capturePose(){const pose={};for(const b of state.bones)pose[b.uuid]={p:b.position.toArray(),q:b.quaternion.toArray()};return pose}
+function addKey(){if(!state.bones.length){toast('先にリグを用意してね');return}state.keyframes.set(state.frame,capturePose());renderTimeline();toast('Frame '+state.frame+' にキーを追加')}
+function applyFrame(frame){if(!state.bones.length)return;const frames=[...state.keyframes.keys()].sort((a,b)=>a-b);if(!frames.length)return;let before=frames.filter(f=>f<=frame).pop(),after=frames.find(f=>f>=frame);if(before===undefined)before=frames[0];if(after===undefined)after=frames[frames.length-1];const a=state.keyframes.get(before),b=state.keyframes.get(after);const t=before===after?0:(frame-before)/(after-before);for(const bone of state.bones){const rest=state.rest.get(bone.uuid);const av=a?.[bone.uuid],bv=b?.[bone.uuid];if(!av&&!bv){if(rest){bone.position.copy(rest.position);bone.quaternion.copy(rest.quaternion)}continue}const pa=new THREE.Vector3(...(av?.p||bv.p)),pb=new THREE.Vector3(...(bv?.p||av.p)),qa=new THREE.Quaternion(...(av?.q||bv.q)),qb=new THREE.Quaternion(...(bv?.q||av.q));if($('interpSelect').value==='step'){bone.position.copy(t<1?pa:pb);bone.quaternion.copy(t<1?qa:qb)}else{bone.position.lerpVectors(pa,pb,t);bone.quaternion.copy(qa).slerp(qb,t)}}syncBoneUI()}
+function setFrame(f){state.frame=Math.max(0,Math.min(state.maxFrame,Math.round(f)));$('frameScrubber').value=state.frame;$('frameNumber').textContent=String(state.frame).padStart(3,'0');const pct=state.frame/state.maxFrame*100;$('playhead').style.left=pct+'%';applyFrame(state.frame)}
+function renderTimeline(){const dots=$('keyDots');dots.innerHTML='';for(const f of [...state.keyframes.keys()].sort((a,b)=>a-b)){const d=document.createElement('div');d.className='key-dot';d.style.left=(f/state.maxFrame*100)+'%';d.title='Frame '+f;dots.appendChild(d)}setFrame(state.frame)}
+function stopCustomPlayback(){state.playing=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;$('playBtn').textContent='▶'}
+function startPlayback(){if(!state.bones.length&&!state.clips.length){toast('再生するアニメーションがありません');return}if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}state.playing=true;$('playBtn').textContent='Ⅱ';state.lastTick=performance.now();const tick=now=>{if(!state.playing)return;const interval=1000/state.fps;if(now-state.lastTick>=interval){const steps=Math.floor((now-state.lastTick)/interval);state.lastTick+=steps*interval;let nf=state.frame+steps;if(nf>state.maxFrame){if(state.loop)nf=nf%(state.maxFrame+1);else{nf=state.maxFrame;stopCustomPlayback()}}setFrame(nf)}state.raf=requestAnimationFrame(tick)};state.raf=requestAnimationFrame(tick)}
+$('frameScrubber').addEventListener('input',e=>{stopCustomPlayback();setFrame(+e.target.value)});$('addKeyBtn').onclick=addKey;$('playBtn').onclick=()=>state.playing?stopCustomPlayback():startPlayback();$('firstFrameBtn').onclick=()=>setFrame(0);$('lastFrameBtn').onclick=()=>setFrame(state.maxFrame);$('prevFrameBtn').onclick=()=>setFrame(state.frame-1);$('nextFrameBtn').onclick=()=>setFrame(state.frame+1);$('loopBtn').onclick=()=>{state.loop=!state.loop;$('loopBtn').textContent='Loop: '+(state.loop?'ON':'OFF');$('loopBtn').classList.toggle('good',state.loop)};
+$('autoRigBtn').onclick=createAutoRig;$('showBonesBtn').onclick=()=>showBones(true);$('hideBonesBtn').onclick=()=>showBones(false);$('centerBtn').onclick=()=>{if(state.model){normalizeModel(state.model);fitCamera()}};$('resetCameraBtn').onclick=fitCamera;$('fitBtn').onclick=fitCamera;$('gridBtn').onclick=()=>{state.grid=!state.grid;gridHelper.visible=state.grid;$('gridBtn').textContent='Grid: '+(state.grid?'ON':'OFF')};$('autoRotateBtn').onclick=()=>{state.autoRotate=!state.autoRotate;$('autoRotateBtn').textContent='Auto Rotate: '+(state.autoRotate?'ON':'OFF')};
+$('rotateModeBtn').onclick=()=>{transform.setMode('rotate');$('rotateModeBtn').classList.add('active');$('moveModeBtn').classList.remove('active')};$('moveModeBtn').onclick=()=>{transform.setMode('translate');$('moveModeBtn').classList.add('active');$('rotateModeBtn').classList.remove('active')};
+$('resetBoneBtn').onclick=()=>{const b=state.selectedBone,r=b&&state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion);syncBoneUI()}};$('resetPoseBtn').onclick=()=>{for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}syncBoneUI();if(state.ikHandle)resetIKTarget();toast('ポーズをリセット')};
+$('mirrorBtn').onclick=()=>{if(!state.bones.length)return;let count=0;const norm=n=>n.toLowerCase();for(const a of state.bones){const n=a.name||'';let target=n;if(/left/i.test(n))target=n.replace(/left/i,'RIGHT');else if(/right/i.test(n))target=n.replace(/right/i,'LEFT');else continue;const b=state.bones.find(x=>norm(x.name)===norm(target));if(!b)continue;const e=a.rotation;b.rotation.set(e.x,-e.y,-e.z);b.position.set(-a.position.x,a.position.y,a.position.z);count++}syncBoneUI();toast(count?'左右のポーズを反転':'左右ペアのボーン名を認識できません')};
+$('modelFiles').addEventListener('change',e=>{const picked=Array.from(e.currentTarget.files||[]);if(picked.length)loadModel(picked)});$('emptyImportBtn').addEventListener('click',()=>$('modelFiles').click());
+function populateClipSelect(){const sel=$('clipSelect');sel.innerHTML='';if(!state.clips.length){sel.add(new Option('アニメーションなし',''));sel.disabled=true;$('playImportedBtn').disabled=true;$('stopImportedBtn').disabled=true;return}state.clips.forEach((c,i)=>sel.add(new Option(c.name||('Animation '+(i+1)),String(i))));sel.disabled=false;$('playImportedBtn').disabled=false;$('stopImportedBtn').disabled=false}
+$('playImportedBtn').onclick=()=>{if(!state.mixer||!state.clips.length)return;if(state.importedAction)state.importedAction.stop();const clip=state.clips[+$('clipSelect').value]||state.clips[0];state.importedAction=state.mixer.clipAction(clip);state.importedAction.reset().play();state.playing=false;$('playBtn').textContent='▶';toast('元のアニメーションを再生中')};$('stopImportedBtn').onclick=()=>{if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}};
+$('ikEnableBtn').onclick=()=>state.ikHandle? (state.transformTarget='ik',transform.detach(),transform.setMode('translate'),transform.attach(state.ikHandle),toast('IKターゲットを再選択')):createIKTarget();$('ikResetBtn').onclick=resetIKTarget;$('ikChainSelect').addEventListener('change',()=>{if(state.ikHandle)createIKTarget()});$('generateMotionBtn').onclick=()=>generateMotionPreset($('motionPresetSelect').value);$('copyPoseBtn').onclick=copyCurrentPose;$('pastePoseBtn').onclick=pasteCurrentPose;$('deleteKeyBtn').onclick=deleteCurrentKey;$('clearKeysBtn').onclick=clearAllKeys;
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+let externalRigObjectUrl=null;
+async function exportForExternalRig(){
+ if(!state.model){toast('先にFBX / GLBモデルを読み込んでね');return}
+ const btn=$('exportForExternalRigBtn'),link=$('externalRigDownloadLink'),status=$('externalRigStatus');
+ btn.disabled=true;btn.textContent='GLBを作成中…';status.className='external-rig-status';status.textContent='モデルとテクスチャをGLBにまとめています…';link.hidden=true;
+ try{
+  state.model.updateMatrixWorld(true);
+  const exporter=new GLTFExporter();
+  const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,{
+   binary:true,onlyVisible:true,trs:false,animations:[],embedImages:true
+  }));
+  if(!(result instanceof ArrayBuffer)||result.byteLength<20)throw new Error('GLBを生成できませんでした。モデルのマテリアルやテクスチャを確認してください。');
+  if(externalRigObjectUrl)URL.revokeObjectURL(externalRigObjectUrl);
+  externalRigObjectUrl=URL.createObjectURL(new Blob([result],{type:'model/gltf-binary'}));
+  const base=($('modelName').value||'character').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
+  link.href=externalRigObjectUrl;link.download=base+'_for_autorig.glb';link.textContent='GLBを保存する（タップ）';link.hidden=false;
+  status.className='external-rig-status ok';
+  status.textContent='準備完了：'+(result.byteLength/1024/1024).toFixed(2)+' MB。上の「GLBを保存する」をタップしてファイルに保存し、Marrowへアップロードしてください。iPadでは共有メニューから「ファイルに保存」を選ぶ場合があります。';
+  toast('外部リグ用GLBを用意したよ');
+ }catch(err){
+  console.error('[MOTION FORGE external rig export]',err);
+  status.className='external-rig-status';status.textContent='書き出しエラー：'+(err?.message||String(err));
+  toast('GLB書き出しに失敗しました');
+ }finally{btn.disabled=false;btn.textContent='1. 外部リグ用GLBを書き出す'}
+}
+$('exportForExternalRigBtn').addEventListener('click',exportForExternalRig);
+window.addEventListener('beforeunload',()=>{if(externalRigObjectUrl)URL.revokeObjectURL(externalRigObjectUrl)});
+$('saveProjectBtn').onclick=()=>{const data={format:'MOTION_FORGE_PROJECT',version:2,fps:state.fps,maxFrame:state.maxFrame,bones:state.bones.map(b=>b.name),keyframes:Object.fromEntries([...state.keyframes.entries()].map(([f,p])=>[f,Object.fromEntries(state.bones.map((b,i)=>[String(i),p[b.uuid]]).filter(x=>x[1]))])),sourceModel:$('modelName').value};downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'motion_forge_project.json');toast('アニメーションプロジェクトを保存したよ')};
+function makeCustomClip(){
+ if(!state.keyframes.size||!state.bones.length)return null;
+ // Bake the complete timeline at the editor's frame rate, including in-between poses.
+ const originalFrame=state.frame;
+ const originalTransforms=state.bones.map(b=>({bone:b,position:b.position.clone(),quaternion:b.quaternion.clone(),scale:b.scale.clone()}));
+ const tracks=[];
+ try{
+  const times=Array.from({length:state.maxFrame+1},(_,f)=>f/state.fps);
+  const samples=new Map(state.bones.map(b=>[b,{p:[],q:[]} ]));
+  for(let f=0;f<=state.maxFrame;f++){
+   setFrame(f);
+   for(const b of state.bones){const sample=samples.get(b);sample.p.push(b.position.x,b.position.y,b.position.z);sample.q.push(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w)}
+  }
+  for(const b of state.bones){const sample=samples.get(b);if(sample.p.length){tracks.push(new THREE.VectorKeyframeTrack(b.name+'.position',times,sample.p));tracks.push(new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,sample.q))}}
+ }finally{
+  for(const item of originalTransforms){item.bone.position.copy(item.position);item.bone.quaternion.copy(item.quaternion);item.bone.scale.copy(item.scale)}
+  state.frame=originalFrame;$('frameScrubber').value=originalFrame;$('frameNumber').textContent=String(originalFrame).padStart(3,'0');$('playhead').style.left=(originalFrame/state.maxFrame*100)+'%';syncBoneUI();
+ }
+ return tracks.length?new THREE.AnimationClip('MotionForge_Animation',state.maxFrame/state.fps,tracks):null;
+}
+
+$('exportFBXBtn').onclick=async()=>{
+ if(!state.model){toast('先にモデルを読み込んでね');return}
+ const btn=$('exportFBXBtn');
+ try{
+  stopCustomPlayback();
+  btn.disabled=true;btn.textContent='FBX書き出し中…';
+  setStatus('loadStatus','FBXを生成中…');
+  // Load only when needed so a temporary CDN failure cannot prevent the editor from opening.
+  const {exportCharacterFbx}=await import('three-js-fbx-exporter');
+  const customClip=makeCustomClip();
+  const allClips=[...state.clips];
+  if(customClip)allClips.push(customClip);
+  const warnings=[];
+  const bytes=exportCharacterFbx({object3D:state.model,animations:allClips,frameRate:state.fps},{
+   target:'blender',format:'binary',bakeAnimations:true,embedTextures:true,frameRate:state.fps,warnings,
+   onWarning:w=>{console.warn('[MOTION FORGE FBX]',w)}
+  });
+  if(!(bytes instanceof Uint8Array)||bytes.length<32)throw new Error('FBXデータを生成できませんでした');
+  const base=($('modelName').value||'character').replace(/\.[^.]+$/,'');
+  downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_animation.fbx');
+  const warningText=warnings.length?'（注意 '+warnings.length+' 件。詳細はコンソール）':'';
+  setStatus('loadStatus','FBX書き出し完了：'+allClips.length+' animation clip'+warningText,true);
+  toast('アニメーション付きFBXを書き出したよ'+warningText);
+ }catch(e){
+  console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)));
+ }finally{btn.disabled=false;btn.textContent='Export FBX'}
+};
+$('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const options={binary:true,onlyVisible:false,trs:false,animations:clip?[clip]:[]};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('GLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
+$('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
+$('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='MOTION_FORGE_PROJECT')throw new Error('未対応のプロジェクトファイルです');if(!state.bones.length)throw new Error('先に対応するモデルを読み込んでね');state.keyframes.clear();for(const [frame,pose] of Object.entries(data.keyframes||{})){const mapped={};state.bones.forEach((b,i)=>{const saved=pose[String(i)];if(saved)mapped[b.uuid]=saved});state.keyframes.set(+frame,mapped)}if(data.maxFrame)updateTimelineLength(data.maxFrame);state.frame=0;renderTimeline();toast('プロジェクトを読み込んだよ');}catch(err){toast(err.message||'プロジェクトを読み込めません')}e.target.value=''});
+$('leftToggle').onclick=()=>$('leftPanel').classList.toggle('open');
+function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeRigStudio(){const panel=$('rigStudioOverlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+$('toolsToggle').onclick=openRigStudio;
+$('closeRigStudioBtn').onclick=closeRigStudio;
+$('reloadRigStudioBtn').onclick=()=>{const f=$('integratedRigFrame');f.src='https://studio.ekza.io/autorig';$('rigStudioLoading').style.display='flex';};
+$('integratedRigFrame').addEventListener('load',()=>{$('rigStudioLoading').style.display='none';});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rigStudioOverlay').classList.contains('open'))closeRigStudio();});
+// Rig structure editor interactions.
+$('rigBoneSelect').addEventListener('change',selectRigBone);
+$('renameBoneBtn').onclick=renameSelectedBone;
+$('addChildBoneBtn').onclick=addChildBone;
+$('setBoneParentBtn').onclick=changeBoneParent;
+$('deleteBoneBtn').onclick=deleteSelectedBone;
+$('boneLengthRange').addEventListener('input',changeSelectedBoneLength);
+$('weightMeshSelect').addEventListener('change',selectWeightMesh);
+$('weightRadius').addEventListener('input',()=>{$('weightRadiusVal').textContent=(+$('weightRadius').value/100).toFixed(2)});
+$('weightStrength').addEventListener('input',()=>{$('weightStrengthVal').textContent=(+$('weightStrength').value/100).toFixed(2)});
+$('weightPaintBtn').onclick=()=>setWeightPaintMode(!state.weightPaintMode);
+$('jointPlaceModeBtn').onclick=()=>{if(!state.model||state.rigged)return;state.jointPlacementMode=!state.jointPlacementMode;$('jointPlaceModeBtn').classList.toggle('active',state.jointPlacementMode);$('jointPlaceModeBtn').textContent=state.jointPlacementMode?'配置モードを終了':'＋ 関節の丸を追加';updateJointToolUI();if(state.jointPlacementMode)toast('丸の担当を選んで、モデル上をタップしてね')};
+$('undoJointPointBtn').onclick=()=>{const last=[...state.jointPoints.keys()].pop();if(last){state.jointPoints.delete(last);refreshJointGuideVisuals();updateJointToolUI()}};
+$('clearJointPointsBtn').onclick=()=>{state.jointPoints.clear();refreshJointGuideVisuals();updateJointToolUI()};
+$('generateJointRigBtn').onclick=generateRigFromJointPoints;
+$('jointTypeSelect').addEventListener('change',()=>{if(state.jointPlacementMode)updateJointToolUI()});
+init();
+</script>
+</body>
+</html>
