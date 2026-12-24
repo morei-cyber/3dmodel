@@ -277,7 +277,7 @@ input[type=range]{min-height:25px}
 <body>
 <div class="app">
 <header class="topbar">
-  <button class="mobile-panel-toggle" id="leftToggle">モデル</button>
+  <button class="mobile-panel-toggle" id="leftToggle">モデル</button><button class="mobile-panel-toggle" id="motionToggle">モーション</button>
   <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & AUTO RIG STUDIO</div></div>
   <div class="top-actions">
     <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
@@ -977,7 +977,7 @@ $('exportFBXBtn').onclick=async()=>{
 $('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const clips=[...state.clips];if(clip)clips.push(clip);const options={binary:true,onlyVisible:false,trs:false,animations:clips};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('元のアニメーションと新しいモーションを含むGLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
 $('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}state.customMotionName='MotionForge_Custom';updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
 $('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='MOTION_FORGE_PROJECT')throw new Error('未対応のプロジェクトファイルです');if(!state.bones.length)throw new Error('先に対応するモデルを読み込んでね');state.keyframes.clear();for(const [frame,pose] of Object.entries(data.keyframes||{})){const mapped={};state.bones.forEach((b,i)=>{const saved=pose[String(i)];if(saved)mapped[b.uuid]=saved});state.keyframes.set(+frame,mapped)}if(data.frameCount)updateTimelineLength(data.frameCount);else if(data.maxFrame!=null)updateTimelineLength(data.maxFrame+1);state.frame=0;renderTimeline();toast('プロジェクトを読み込んだよ');}catch(err){toast(err.message||'プロジェクトを読み込めません')}e.target.value=''});
-$('leftToggle').onclick=()=>$('leftPanel').classList.toggle('open');
+$('leftToggle').onclick=()=>{$('leftPanel').classList.toggle('open');$('rightPanel').classList.remove('open')};$('motionToggle').onclick=()=>{$('rightPanel').classList.toggle('open');$('leftPanel').classList.remove('open')};
 function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeRigStudio(){const panel=$('rigStudioOverlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 $('toolsToggle').onclick=openRigStudio;
