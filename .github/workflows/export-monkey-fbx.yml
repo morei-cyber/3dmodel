@@ -1,0 +1,44 @@
+name: Export Monkey Deity Fighting FBX
+
+on:
+  push:
+    paths:
+      - "tools/export-monkey-fbx.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-fbx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install exporter
+        run: |
+          mkdir -p /tmp/fbx-export
+          cd /tmp/fbx-export
+          npm init -y
+          npm install --no-audit --no-fund three@0.176.0 three-js-fbx-exporter@0.1.3 fflate@0.8.2 sharp@0.33.5
+          cp "$GITHUB_WORKSPACE/tools/export-monkey-fbx.mjs" .
+
+      - name: Build animated FBX
+        run: |
+          cd /tmp/fbx-export
+          node export-monkey-fbx.mjs "$GITHUB_WORKSPACE/monkey-deity-3d-model-idle.glb" "$GITHUB_WORKSPACE/Monkey_Deity_Fighting.fbx"
+
+      - name: Upload FBX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monkey-deity-fighting-fbx
+          path: Monkey_Deity_Fighting.fbx
+          if-no-files-found: error
+          retention-days: 14
