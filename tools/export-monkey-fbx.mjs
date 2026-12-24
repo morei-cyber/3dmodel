@@ -63,7 +63,7 @@ async function optimizeImage(bytes, mimeType) {
   if (!width || !height) throw new Error("Cannot read source texture dimensions.");
   return {
     bytes: Buffer.from(bytes),
-    mimeType: mimeType || metadata.format === "png" ? "image/png" : "image/jpeg",
+    mimeType: mimeType || (metadata.format === "png" ? "image/png" : "image/jpeg"),
     width,
     height
   };
