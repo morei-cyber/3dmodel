@@ -3,7 +3,7 @@ import path from "node:path";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { exportCharacterFbx, validateFbxBinary } from "three-js-fbx-exporter";
-import { deflateSync } from "fflate";
+import { zlibSync } from "fflate";
 import sharp from "sharp";
 
 class NodeProgressEvent extends Event {
@@ -56,21 +56,17 @@ function imageBytesFromGlb(parsed, imageDef) {
 }
 
 async function optimizeImage(bytes, mimeType) {
+  // Preserve the original embedded GLB image bytes and full resolution.
+  // Only inspect dimensions; do not resize or recompress the source textures.
   const metadata = await sharp(bytes, { failOn: "error" }).metadata();
   const width = metadata.width || 0, height = metadata.height || 0;
   if (!width || !height) throw new Error("Cannot read source texture dimensions.");
-  const resized = sharp(bytes).resize({
-    width: 2048, height: 2048, fit: "inside",
-    withoutEnlargement: true, kernel: "lanczos3"
-  });
-  if (mimeType === "image/png") {
-    const output = await resized.png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
-    const m = await sharp(output).metadata();
-    return { bytes: output, mimeType: "image/png", width: m.width, height: m.height };
-  }
-  const output = await resized.jpeg({ quality: 88, mozjpeg: true, chromaSubsampling: "4:2:0" }).toBuffer();
-  const m = await sharp(output).metadata();
-  return { bytes: output, mimeType: "image/jpeg", width: m.width, height: m.height };
+  return {
+    bytes: Buffer.from(bytes),
+    mimeType: mimeType || metadata.format === "png" ? "image/png" : "image/jpeg",
+    width,
+    height
+  };
 }
 
 function textureIndexFor(associations, texture) {
@@ -256,7 +252,7 @@ async function main() {
     embedTextures: true,
     textureTransformMode: "blender",
     frameRate: 30,
-    compressArrayBytes: (array) => deflateSync(array, { level: 7 }),
+    compressArrayBytes: (array) => zlibSync(array, { level: 7 }),
     warnings,
     onWarning: (warning) => console.warn("[FBX warning]", warning)
   });
@@ -281,7 +277,7 @@ async function main() {
     bones: boneNames.length,
     textureBindings: textures.length,
     textures,
-    compression: "FBX arrays deflate level 7",
+    compression: "FBX arrays zlib level 7; original full-resolution GLB texture bytes preserved",
     warnings,
     validation
   };
