@@ -126,284 +126,118 @@ async function attachOptimizedTexturePayloads(gltf, parsed) {
   return attached;
 }
 
-const combatBase = {
-  Hips:{rot:[18,0,0],posOffset:[0,-0.04,0]},
-  Spine:{rot:[-6,0,0]}, Chest:{rot:[0,0,0]}, UpperChest:{rot:[0,0,0]},
+const castingBase = {
+  // Keep the snake half grounded: no leg/foot keyframes are authored.
+  // Only a restrained hip/spine sway gives the coil a living, breathing quality.
+  Hips:{rot:[2,0,0],posOffset:[0,0,0]},
+  Spine:{rot:[-2,0,0]}, Chest:{rot:[0,0,0]}, UpperChest:{rot:[0,0,0]},
   Neck:{rot:[0,0,0]}, Head:{rot:[0,0,0]},
-  LeftShoulder:{rot:[0,0,0]}, LeftUpperArm:{rot:[0,-42,-18]},
-  LeftLowerArm:{rot:[-78,0,0]}, LeftHand:{rot:[0,0,-10]},
-  RightShoulder:{rot:[0,0,0]}, RightUpperArm:{rot:[0,42,18]},
-  RightLowerArm:{rot:[-78,0,0]}, RightHand:{rot:[0,0,10]},
-  LeftUpperLeg:{rot:[-22,0,9]}, LeftLowerLeg:{rot:[-48,0,0]},
-  LeftFoot:{rot:[16,0,0]}, LeftToes:{rot:[0,0,0]},
-  RightUpperLeg:{rot:[-22,0,-9]}, RightLowerLeg:{rot:[-48,0,0]},
-  RightFoot:{rot:[16,0,0]}, RightToes:{rot:[0,0,0]}
+  LeftShoulder:{rot:[0,0,0]}, LeftUpperArm:{rot:[0,-28,-10]},
+  LeftLowerArm:{rot:[-28,0,0]}, LeftHand:{rot:[0,0,0]},
+  RightShoulder:{rot:[0,0,0]}, RightUpperArm:{rot:[0,28,10]},
+  RightLowerArm:{rot:[-28,0,0]}, RightHand:{rot:[0,0,0]}
 };
 const P = (frame, overrides = {}, snap = false) => ({
-  frame, snap, bones:{...combatBase, ...overrides}
+  frame, snap, bones:{...castingBase, ...overrides}
 });
 
-// Monkey–serpent chimera signature combo:
-// low quadrupedal coil -> explosive pounce -> serpentine neck/body lash ->
-// full aerial spiral with alternating palm sweeps -> heel drop -> one-hand
-// landing pivot -> twin-palm ground breaker -> serpentine recovery.
+// Serpent-bodied spellcaster choreography:
+// The coiled lower body remains planted. The hips and spine make only a
+// restrained serpentine breathing sway while the upper body gathers, shapes,
+// compresses and releases magic with deliberate two-hand gestures.
 const punchKeys = [
   P(0, {
-    Hips:{rot:[22,0,0],posOffset:[0,-0.055,0]},
-    Spine:{rot:[-10,0,-3]}, Chest:{rot:[-2,0,0]},
-    Neck:{rot:[4,0,0]}, Head:{rot:[-3,0,0]},
-    LeftUpperArm:{rot:[-8,-48,-24]}, LeftLowerArm:{rot:[-92,0,0]},
-    RightUpperArm:{rot:[-8,48,24]}, RightLowerArm:{rot:[-92,0,0]},
-    LeftUpperLeg:{rot:[-32,0,12]}, LeftLowerLeg:{rot:[-72,0,0]},
-    RightUpperLeg:{rot:[-32,0,-12]}, RightLowerLeg:{rot:[-72,0,0]}
+    Hips:{rot:[2,0,0]}, Spine:{rot:[-2,0,0]}, Neck:{rot:[0,0,0]},
+    LeftUpperArm:{rot:[0,-28,-10]}, LeftLowerArm:{rot:[-28,0,0]},
+    RightUpperArm:{rot:[0,28,10]}, RightLowerArm:{rot:[-28,0,0]}
   }),
-  P(8, {
-    Hips:{rot:[38,-12,8],posOffset:[0,-0.14,0]},
-    Spine:{rot:[22,-18,-12]}, Chest:{rot:[-8,-15,-8]},
-    UpperChest:{rot:[-6,-8,-4]}, Neck:{rot:[-24,-22,12]}, Head:{rot:[12,28,-10]},
-    LeftShoulder:{rot:[0,0,-12]}, LeftUpperArm:{rot:[-32,-68,-34]}, LeftLowerArm:{rot:[-112,0,0]},
-    RightShoulder:{rot:[0,0,12]}, RightUpperArm:{rot:[-34,58,36]}, RightLowerArm:{rot:[-108,0,0]},
-    LeftUpperLeg:{rot:[-58,0,20]}, LeftLowerLeg:{rot:[-104,0,0]},
-    RightUpperLeg:{rot:[-52,0,-18]}, RightLowerLeg:{rot:[-98,0,0]}
+  P(18, {
+    Hips:{rot:[4,-2,1]}, Spine:{rot:[-4,-2,1]}, Chest:{rot:[0,-3,0]},
+    Neck:{rot:[-3,-2,0]}, Head:{rot:[-2,-3,0]},
+    LeftShoulder:{rot:[0,0,-4]}, LeftUpperArm:{rot:[-8,-38,-18]},
+    LeftLowerArm:{rot:[-58,0,0]}, LeftHand:{rot:[0,0,-8]},
+    RightShoulder:{rot:[0,0,4]}, RightUpperArm:{rot:[-8,38,18]},
+    RightLowerArm:{rot:[-58,0,0]}, RightHand:{rot:[0,0,8]}
   }),
-  P(16, {
-    Hips:{rot:[42,-30,10],posOffset:[0,-0.18,0]},
-    Spine:{rot:[10,-25,-15]}, Chest:{rot:[-4,-18,-10]},
-    UpperChest:{rot:[4,-10,-6]}, Neck:{rot:[10,30,16]}, Head:{rot:[8,30,-14]},
-    LeftUpperArm:{rot:[-42,-78,-48]}, LeftLowerArm:{rot:[-68,0,0]},
-    RightUpperArm:{rot:[-46,76,48]}, RightLowerArm:{rot:[-70,0,0]},
-    LeftUpperLeg:{rot:[-74,0,22]}, LeftLowerLeg:{rot:[-112,0,0]},
-    RightUpperLeg:{rot:[-68,0,-20]}, RightLowerLeg:{rot:[-108,0,0]}
+  P(38, {
+    Hips:{rot:[3,2,-1]}, Spine:{rot:[-2,4,-2]}, Chest:{rot:[2,5,-2]},
+    UpperChest:{rot:[1,3,-1]}, Neck:{rot:[-5,4,-2]}, Head:{rot:[-3,6,-2]},
+    LeftUpperArm:{rot:[-12,-30,-24]}, LeftLowerArm:{rot:[-88,0,0]},
+    LeftHand:{rot:[0,0,-18]},
+    RightUpperArm:{rot:[-12,30,24]}, RightLowerArm:{rot:[-88,0,0]},
+    RightHand:{rot:[0,0,18]}
   }),
-  P(22, {
-    Hips:{rot:[-22,0,0],posOffset:[0,0.14,0]}, Spine:{rot:[-30,8,8]},
-    Chest:{rot:[-18,18,5]}, UpperChest:{rot:[-10,12,2]},
-    Neck:{rot:[14,-15,-4]}, Head:{rot:[6,-12,0]},
-    LeftUpperArm:{rot:[24,-82,-22]}, LeftLowerArm:{rot:[-28,0,0]},
-    RightUpperArm:{rot:[28,82,22]}, RightLowerArm:{rot:[-28,0,0]},
-    LeftUpperLeg:{rot:[40,0,22]}, LeftLowerLeg:{rot:[-25,0,0]},
-    RightUpperLeg:{rot:[48,0,-22]}, RightLowerLeg:{rot:[-32,0,0]}
-  }, true),
-  P(29, {
-    Hips:{rot:[8,20,0],posOffset:[0,0.42,0]}, Spine:{rot:[14,26,12]},
-    Chest:{rot:[8,20,7]}, UpperChest:{rot:[2,12,3]},
-    Neck:{rot:[-10,-12,0]}, Head:{rot:[-4,-18,0]},
-    LeftUpperArm:{rot:[16,-62,-42]}, LeftLowerArm:{rot:[-104,0,0]},
-    RightUpperArm:{rot:[18,62,42]}, RightLowerArm:{rot:[-100,0,0]},
-    LeftUpperLeg:{rot:[-92,0,22]}, LeftLowerLeg:{rot:[-108,0,0]},
-    RightUpperLeg:{rot:[-84,0,-22]}, RightLowerLeg:{rot:[-102,0,0]}
+  P(58, {
+    Hips:{rot:[5,-3,2]}, Spine:{rot:[-3,-5,3]}, Chest:{rot:[0,-5,3]},
+    UpperChest:{rot:[0,-3,2]}, Neck:{rot:[4,-5,3]}, Head:{rot:[2,-7,3]},
+    LeftShoulder:{rot:[0,0,-6]}, LeftUpperArm:{rot:[-4,-24,-30]},
+    LeftLowerArm:{rot:[-104,0,0]}, LeftHand:{rot:[0,0,-28]},
+    RightShoulder:{rot:[0,0,6]}, RightUpperArm:{rot:[-4,24,30]},
+    RightLowerArm:{rot:[-104,0,0]}, RightHand:{rot:[0,0,28]}
   }),
-  P(36, {
-    Hips:{rot:[4,38,6],posOffset:[0,0.34,0]}, Spine:{rot:[20,32,12]},
-    Chest:{rot:[-10,42,10]}, UpperChest:{rot:[-18,30,6]},
-    Neck:{rot:[-42,54,22]}, Head:{rot:[-28,66,24]},
-    LeftUpperArm:{rot:[22,-72,-42]}, LeftLowerArm:{rot:[-90,0,0]},
-    RightUpperArm:{rot:[-2,88,12]}, RightLowerArm:{rot:[-24,0,0]},
-    RightHand:{rot:[0,0,24]}, LeftUpperLeg:{rot:[-82,0,24]},
-    LeftLowerLeg:{rot:[-100,0,0]}, RightUpperLeg:{rot:[-40,0,-18]},
-    RightLowerLeg:{rot:[-72,0,0]}
-  }, true),
-  P(40, {
-    Hips:{rot:[-8,46,4],posOffset:[0,0.30,0]}, Spine:{rot:[6,28,4]},
-    Chest:{rot:[-4,26,2]}, UpperChest:{rot:[-8,18,1]},
-    Neck:{rot:[22,14,4]}, Head:{rot:[12,6,0]},
-    RightShoulder:{rot:[0,0,14]}, RightUpperArm:{rot:[0,112,2]},
-    RightLowerArm:{rot:[-5,0,0]}, RightHand:{rot:[0,0,22]},
-    LeftUpperArm:{rot:[24,-58,-38]}, LeftLowerArm:{rot:[-100,0,0]},
-    LeftUpperLeg:{rot:[-66,0,18]}, LeftLowerLeg:{rot:[-84,0,0]},
-    RightUpperLeg:{rot:[-20,0,-18]}, RightLowerLeg:{rot:[-50,0,0]}
-  }, true),
-  P(45, {
-    Hips:{rot:[6,18,-8],posOffset:[0,0.22,0]}, Spine:{rot:[-10,-18,-16]},
-    Chest:{rot:[-4,-12,-9]}, UpperChest:{rot:[2,-8,-4]},
-    Neck:{rot:[24,-22,-14]}, Head:{rot:[12,-32,-16]},
-    RightUpperArm:{rot:[12,68,36]}, RightLowerArm:{rot:[-46,0,0]},
-    RightHand:{rot:[0,0,-18]}, LeftUpperArm:{rot:[-8,-78,-52]},
-    LeftLowerArm:{rot:[-62,0,0]}, LeftUpperLeg:{rot:[-48,0,18]},
-    LeftLowerLeg:{rot:[-92,0,0]}, RightUpperLeg:{rot:[-34,0,-18]},
-    RightLowerLeg:{rot:[-72,0,0]}
-  }),
-  P(51, {
-    Hips:{rot:[0,0,0],posOffset:[0,0.28,0]}, Spine:{rot:[0,12,12]},
-    Chest:{rot:[0,18,8]}, UpperChest:{rot:[0,8,3]},
-    Neck:{rot:[0,-16,-8]}, Head:{rot:[0,-18,-8]},
-    LeftUpperArm:{rot:[-16,-70,-58]}, LeftLowerArm:{rot:[-38,0,0]},
-    RightUpperArm:{rot:[-12,70,58]}, RightLowerArm:{rot:[-34,0,0]},
-    LeftUpperLeg:{rot:[-64,0,22]}, LeftLowerLeg:{rot:[-88,0,0]},
-    RightUpperLeg:{rot:[-34,0,-20]}, RightLowerLeg:{rot:[-72,0,0]}
-  }),
-  P(57, {
-    Hips:{rot:[0,90,0],posOffset:[0,0.32,0]}, Spine:{rot:[0,58,12]},
-    Chest:{rot:[0,34,8]}, UpperChest:{rot:[0,18,3]},
-    Neck:{rot:[0,-18,-10]}, Head:{rot:[0,-24,-10]},
-    LeftUpperArm:{rot:[-10,-92,-48]}, LeftLowerArm:{rot:[-24,0,0]},
-    RightUpperArm:{rot:[-6,92,48]}, RightLowerArm:{rot:[-22,0,0]},
-    LeftUpperLeg:{rot:[-76,0,30]}, LeftLowerLeg:{rot:[-96,0,0]},
-    RightUpperLeg:{rot:[-22,0,-28]}, RightLowerLeg:{rot:[-62,0,0]}
-  }),
-  P(63, {
-    Hips:{rot:[0,180,0],posOffset:[0,0.35,0]}, Spine:{rot:[0,82,14]},
-    Chest:{rot:[0,46,9]}, UpperChest:{rot:[0,24,4]},
-    Neck:{rot:[0,-16,-12]}, Head:{rot:[0,-20,-12]},
-    LeftUpperArm:{rot:[-4,-118,-12]}, LeftLowerArm:{rot:[-18,0,0]},
-    RightUpperArm:{rot:[-4,118,12]}, RightLowerArm:{rot:[-16,0,0]},
-    LeftUpperLeg:{rot:[-38,0,36]}, LeftLowerLeg:{rot:[-70,0,0]},
-    RightUpperLeg:{rot:[-78,0,-32]}, RightLowerLeg:{rot:[-102,0,0]}
-  }),
-  P(69, {
-    Hips:{rot:[0,270,0],posOffset:[0,0.32,0]}, Spine:{rot:[0,62,-8]},
-    Chest:{rot:[0,30,-8]}, UpperChest:{rot:[0,12,-2]},
-    Neck:{rot:[0,16,10]}, Head:{rot:[0,22,12]},
-    LeftUpperArm:{rot:[-4,-92,48]}, LeftLowerArm:{rot:[-22,0,0]},
-    RightUpperArm:{rot:[-8,92,-48]}, RightLowerArm:{rot:[-24,0,0]},
-    LeftUpperLeg:{rot:[-78,0,30]}, LeftLowerLeg:{rot:[-100,0,0]},
-    RightUpperLeg:{rot:[-30,0,-28]}, RightLowerLeg:{rot:[-66,0,0]}
-  }),
-  P(75, {
-    Hips:{rot:[0,360,0],posOffset:[0,0.38,0]}, Spine:{rot:[0,24,-12]},
-    Chest:{rot:[0,12,-7]}, UpperChest:{rot:[0,4,-2]},
-    Neck:{rot:[0,26,16]}, Head:{rot:[0,34,18]},
-    LeftUpperArm:{rot:[-12,-58,62]}, LeftLowerArm:{rot:[-44,0,0]},
-    RightUpperArm:{rot:[-12,58,-62]}, RightLowerArm:{rot:[-42,0,0]},
-    LeftUpperLeg:{rot:[-80,0,24]}, LeftLowerLeg:{rot:[-104,0,0]},
-    RightUpperLeg:{rot:[-24,0,-22]}, RightLowerLeg:{rot:[-62,0,0]}
-  }),
-  P(81, {
-    Hips:{rot:[8,-10,8],posOffset:[0,0.32,0]}, Spine:{rot:[0,-22,-12]},
-    Chest:{rot:[8,-30,-10]}, UpperChest:{rot:[8,-18,-6]},
-    Neck:{rot:[10,18,8]}, Head:{rot:[2,22,10]},
-    LeftUpperArm:{rot:[-20,-70,-60]}, LeftLowerArm:{rot:[-28,0,0]},
-    RightUpperArm:{rot:[8,82,36]}, RightLowerArm:{rot:[-18,0,0]},
-    RightHand:{rot:[-10,0,18]}, LeftUpperLeg:{rot:[-72,0,24]},
-    LeftLowerLeg:{rot:[-100,0,0]}, RightUpperLeg:{rot:[72,0,-30]},
-    RightLowerLeg:{rot:[-8,0,0]}, RightFoot:{rot:[-34,0,0]}
-  }, true),
-  P(86, {
-    Hips:{rot:[14,-18,10],posOffset:[0,0.18,0]}, Spine:{rot:[16,-30,-14]},
-    Chest:{rot:[12,-24,-10]}, UpperChest:{rot:[6,-16,-6]},
-    Neck:{rot:[-14,12,8]}, Head:{rot:[-10,18,10]},
-    LeftUpperArm:{rot:[-28,-82,-54]}, LeftLowerArm:{rot:[-20,0,0]},
-    RightUpperArm:{rot:[18,88,42]}, RightLowerArm:{rot:[-12,0,0]},
-    LeftUpperLeg:{rot:[-62,0,25]}, LeftLowerLeg:{rot:[-92,0,0]},
-    RightUpperLeg:{rot:[78,0,-36]}, RightLowerLeg:{rot:[-6,0,0]},
-    RightFoot:{rot:[-42,0,0]}
-  }),
-  P(92, {
-    Hips:{rot:[20,0,0],posOffset:[0,0.04,0]}, Spine:{rot:[12,0,12]},
-    Chest:{rot:[10,0,8]}, UpperChest:{rot:[4,0,4]},
-    Neck:{rot:[10,0,-8]}, Head:{rot:[8,0,-8]},
-    LeftUpperArm:{rot:[-20,-54,-38]}, LeftLowerArm:{rot:[-96,0,0]},
-    RightUpperArm:{rot:[-18,54,38]}, RightLowerArm:{rot:[-94,0,0]},
-    LeftUpperLeg:{rot:[-92,0,22]}, LeftLowerLeg:{rot:[-112,0,0]},
-    RightUpperLeg:{rot:[-84,0,-22]}, RightLowerLeg:{rot:[-108,0,0]}
+  P(78, {
+    Hips:{rot:[3,4,-2]}, Spine:{rot:[0,8,-3]}, Chest:{rot:[2,10,-4]},
+    UpperChest:{rot:[2,6,-2]}, Neck:{rot:[-3,8,-4]}, Head:{rot:[-2,10,-5]},
+    LeftUpperArm:{rot:[10,-52,-12]}, LeftLowerArm:{rot:[-72,0,0]},
+    LeftHand:{rot:[0,0,-16]},
+    RightUpperArm:{rot:[-18,26,34]}, RightLowerArm:{rot:[-92,0,0]},
+    RightHand:{rot:[0,0,22]}
   }),
   P(98, {
-    Hips:{rot:[44,0,12],posOffset:[0,-0.15,0]}, Spine:{rot:[20,0,12]},
-    Chest:{rot:[-8,0,5]}, UpperChest:{rot:[-4,0,2]},
-    Neck:{rot:[-14,12,8]}, Head:{rot:[8,-10,8]},
-    LeftShoulder:{rot:[0,0,-18]}, LeftUpperArm:{rot:[84,-62,-68]},
-    LeftLowerArm:{rot:[-8,0,0]}, LeftHand:{rot:[0,0,-22]},
-    RightUpperArm:{rot:[-22,52,42]}, RightLowerArm:{rot:[-72,0,0]},
-    LeftUpperLeg:{rot:[-72,0,28]}, LeftLowerLeg:{rot:[-110,0,0]},
-    RightUpperLeg:{rot:[-28,0,-18]}, RightLowerLeg:{rot:[-76,0,0]}
-  }, true),
-  P(104, {
-    Hips:{rot:[30,-38,18],posOffset:[0,-0.14,0]}, Spine:{rot:[12,-48,18]},
-    Chest:{rot:[0,-26,10]}, UpperChest:{rot:[0,-14,4]},
-    Neck:{rot:[-4,22,14]}, Head:{rot:[0,28,12]},
-    LeftUpperArm:{rot:[82,-68,-76]}, LeftLowerArm:{rot:[-6,0,0]},
-    RightUpperArm:{rot:[26,82,54]}, RightLowerArm:{rot:[-28,0,0]},
-    LeftUpperLeg:{rot:[-42,0,38]}, LeftLowerLeg:{rot:[-88,0,0]},
-    RightUpperLeg:{rot:[-72,0,-22]}, RightLowerLeg:{rot:[-104,0,0]}
-  }),
-  P(110, {
-    Hips:{rot:[22,0,-8],posOffset:[0,-0.08,0]}, Spine:{rot:[-8,22,-10]},
-    Chest:{rot:[-2,12,-6]}, UpperChest:{rot:[0,8,-3]},
-    Neck:{rot:[-18,28,-16]}, Head:{rot:[4,34,-14]},
-    LeftUpperArm:{rot:[8,-76,-52]}, LeftLowerArm:{rot:[-62,0,0]},
-    RightUpperArm:{rot:[-10,74,52]}, RightLowerArm:{rot:[-60,0,0]},
-    LeftUpperLeg:{rot:[-50,0,26]}, LeftLowerLeg:{rot:[-84,0,0]},
-    RightUpperLeg:{rot:[-54,0,-24]}, RightLowerLeg:{rot:[-86,0,0]}
+    Hips:{rot:[-2,-4,2]}, Spine:{rot:[4,-8,4]}, Chest:{rot:[4,-10,5]},
+    UpperChest:{rot:[2,-6,3]}, Neck:{rot:[4,-9,5]}, Head:{rot:[2,-11,6]},
+    LeftUpperArm:{rot:[-18,-24,-34]}, LeftLowerArm:{rot:[-98,0,0]},
+    LeftHand:{rot:[0,0,-24]},
+    RightUpperArm:{rot:[12,48,14]}, RightLowerArm:{rot:[-76,0,0]},
+    RightHand:{rot:[0,0,14]}
   }),
   P(116, {
-    Hips:{rot:[52,0,0],posOffset:[0,-0.20,0]}, Spine:{rot:[34,0,0]},
-    Chest:{rot:[24,0,0]}, UpperChest:{rot:[10,0,0]},
-    Neck:{rot:[-28,0,0]}, Head:{rot:[-18,0,0]},
-    LeftShoulder:{rot:[0,0,-14]}, LeftUpperArm:{rot:[78,-42,-48]},
-    LeftLowerArm:{rot:[-12,0,0]}, LeftHand:{rot:[-24,0,-10]},
-    RightShoulder:{rot:[0,0,14]}, RightUpperArm:{rot:[78,42,48]},
-    RightLowerArm:{rot:[-12,0,0]}, RightHand:{rot:[-24,0,10]},
-    LeftUpperLeg:{rot:[-62,0,32]}, LeftLowerLeg:{rot:[-106,0,0]},
-    RightUpperLeg:{rot:[-58,0,-32]}, RightLowerLeg:{rot:[-102,0,0]}
-  }, true),
-  P(119, {
-    Hips:{rot:[60,0,0],posOffset:[0,-0.24,0]}, Spine:{rot:[42,0,0]},
-    Chest:{rot:[30,0,0]}, UpperChest:{rot:[14,0,0]},
-    Neck:{rot:[-34,0,0]}, Head:{rot:[-24,0,0]},
-    LeftUpperArm:{rot:[88,-44,-50]}, LeftLowerArm:{rot:[-8,0,0]},
-    RightUpperArm:{rot:[88,44,50]}, RightLowerArm:{rot:[-8,0,0]},
-    LeftUpperLeg:{rot:[-66,0,34]}, LeftLowerLeg:{rot:[-108,0,0]},
-    RightUpperLeg:{rot:[-62,0,-34]}, RightLowerLeg:{rot:[-106,0,0]}
-  }, true),
-  P(123, {
-    Hips:{rot:[-18,0,0],posOffset:[0,0.05,0]}, Spine:{rot:[-26,0,0]},
-    Chest:{rot:[-14,0,0]}, UpperChest:{rot:[-4,0,0]},
-    Neck:{rot:[18,0,0]}, Head:{rot:[22,0,0]},
-    LeftUpperArm:{rot:[-28,-88,-58]}, LeftLowerArm:{rot:[-42,0,0]},
-    RightUpperArm:{rot:[-24,88,58]}, RightLowerArm:{rot:[-40,0,0]},
-    LeftUpperLeg:{rot:[-26,0,30]}, LeftLowerLeg:{rot:[-68,0,0]},
-    RightUpperLeg:{rot:[-28,0,-30]}, RightLowerLeg:{rot:[-70,0,0]}
-  }, true),
+    Hips:{rot:[2,4,-2]}, Spine:{rot:[-8,9,-4]}, Chest:{rot:[-4,12,-5]},
+    UpperChest:{rot:[-2,8,-3]}, Neck:{rot:[-8,10,-4]}, Head:{rot:[-5,12,-5]},
+    LeftUpperArm:{rot:[-22,-48,-22]}, LeftLowerArm:{rot:[-92,0,0]},
+    LeftHand:{rot:[0,0,-16]},
+    RightUpperArm:{rot:[-22,48,22]}, RightLowerArm:{rot:[-92,0,0]},
+    RightHand:{rot:[0,0,16]}
+  }),
   P(132, {
-    Hips:{rot:[24,0,0],posOffset:[0,-0.04,0]}, Spine:{rot:[-8,0,-4]},
-    Chest:{rot:[-4,0,-2]}, Neck:{rot:[-4,0,0]}, Head:{rot:[0,0,0]},
-    LeftUpperArm:{rot:[-8,-54,-24]}, LeftLowerArm:{rot:[-84,0,0]},
-    RightUpperArm:{rot:[-8,54,24]}, RightLowerArm:{rot:[-82,0,0]},
-    LeftUpperLeg:{rot:[-36,0,12]}, LeftLowerLeg:{rot:[-72,0,0]},
-    RightUpperLeg:{rot:[-34,0,-12]}, RightLowerLeg:{rot:[-70,0,0]}
+    Hips:{rot:[4,2,-1]}, Spine:{rot:[-5,5,-2]}, Chest:{rot:[-2,8,-2]},
+    UpperChest:{rot:[-1,5,-1]}, Neck:{rot:[-6,4,-2]}, Head:{rot:[-3,5,-2]},
+    LeftShoulder:{rot:[0,0,-8]}, LeftUpperArm:{rot:[-8,-38,-18]},
+    LeftLowerArm:{rot:[-84,0,0]}, LeftHand:{rot:[0,0,-12]},
+    RightShoulder:{rot:[0,0,8]}, RightUpperArm:{rot:[-8,60,18]},
+    RightLowerArm:{rot:[-22,0,0]}, RightHand:{rot:[0,0,8]}
   }),
-  P(142, {
-    Hips:{rot:[20,-26,12],posOffset:[0,-0.05,0]}, Spine:{rot:[-4,24,-22]},
-    Chest:{rot:[0,18,-14]}, UpperChest:{rot:[0,12,-8]},
-    Neck:{rot:[-14,40,-26]}, Head:{rot:[0,48,-24]},
-    LeftUpperArm:{rot:[4,-76,-56]}, LeftLowerArm:{rot:[-64,0,0]},
-    RightUpperArm:{rot:[-10,48,28]}, RightLowerArm:{rot:[-92,0,0]},
-    LeftUpperLeg:{rot:[-32,0,18]}, LeftLowerLeg:{rot:[-72,0,0]},
-    RightUpperLeg:{rot:[-42,0,-12]}, RightLowerLeg:{rot:[-84,0,0]}
-  }),
+  P(143, {
+    Hips:{rot:[6,0,0]}, Spine:{rot:[-12,2,0]}, Chest:{rot:[-10,4,0]},
+    UpperChest:{rot:[-6,3,0]}, Neck:{rot:[-10,4,0]}, Head:{rot:[-7,6,0]},
+    LeftUpperArm:{rot:[-12,-32,-18]}, LeftLowerArm:{rot:[-78,0,0]},
+    LeftHand:{rot:[0,0,-12]},
+    RightShoulder:{rot:[0,0,10]}, RightUpperArm:{rot:[-4,78,8]},
+    RightLowerArm:{rot:[-8,0,0]}, RightHand:{rot:[0,0,4]}
+  }, true),
   P(151, {
-    Hips:{rot:[20,26,-12],posOffset:[0,-0.05,0]}, Spine:{rot:[4,-24,22]},
-    Chest:{rot:[0,-18,14]}, UpperChest:{rot:[0,-12,8]},
-    Neck:{rot:[14,-40,26]}, Head:{rot:[0,-48,24]},
-    LeftUpperArm:{rot:[-10,-48,-28]}, LeftLowerArm:{rot:[-92,0,0]},
-    RightUpperArm:{rot:[4,76,56]}, RightLowerArm:{rot:[-64,0,0]},
-    LeftUpperLeg:{rot:[-42,0,12]}, LeftLowerLeg:{rot:[-84,0,0]},
-    RightUpperLeg:{rot:[-32,0,-18]}, RightLowerLeg:{rot:[-72,0,0]}
-  }),
-  P(160, {
-    Hips:{rot:[14,0,0],posOffset:[0,0,0]}, Spine:{rot:[-8,0,-5]},
-    Chest:{rot:[-2,0,-2]}, UpperChest:{rot:[0,0,0]},
-    Neck:{rot:[0,0,0]}, Head:{rot:[0,0,0]},
-    LeftUpperArm:{rot:[-8,-48,-24]}, LeftLowerArm:{rot:[-88,0,0]},
-    RightUpperArm:{rot:[-8,48,24]}, RightLowerArm:{rot:[-88,0,0]},
-    LeftUpperLeg:{rot:[-28,0,10]}, LeftLowerLeg:{rot:[-60,0,0]},
-    RightUpperLeg:{rot:[-28,0,-10]}, RightLowerLeg:{rot:[-60,0,0]}
-  }),
-  P(170, {
-    Hips:{rot:[22,-8,4],posOffset:[0,-0.03,0]}, Spine:{rot:[-10,-8,-5]},
-    Chest:{rot:[-2,-4,-2]}, Neck:{rot:[4,6,2]}, Head:{rot:[-2,8,0]},
-    LeftUpperArm:{rot:[-14,-64,-30]}, LeftLowerArm:{rot:[-98,0,0]},
-    RightUpperArm:{rot:[-2,52,34]}, RightLowerArm:{rot:[-78,0,0]},
-    LeftUpperLeg:{rot:[-38,0,14]}, LeftLowerLeg:{rot:[-78,0,0]},
-    RightUpperLeg:{rot:[-30,0,-10]}, RightLowerLeg:{rot:[-64,0,0]}
+    Hips:{rot:[4,-1,0]}, Spine:{rot:[-8,0,0]}, Chest:{rot:[-6,2,0]},
+    UpperChest:{rot:[-4,1,0]}, Neck:{rot:[-6,2,0]}, Head:{rot:[-4,3,0]},
+    LeftUpperArm:{rot:[-10,-30,-16]}, LeftLowerArm:{rot:[-76,0,0]},
+    LeftHand:{rot:[0,0,-10]},
+    RightUpperArm:{rot:[-2,82,6]}, RightLowerArm:{rot:[-6,0,0]},
+    RightHand:{rot:[0,0,2]}
+  }, true),
+  P(163, {
+    Hips:{rot:[1,2,-1]}, Spine:{rot:[-2,4,-2]}, Chest:{rot:[0,4,-2]},
+    UpperChest:{rot:[0,2,-1]}, Neck:{rot:[2,3,-1]}, Head:{rot:[1,4,-1]},
+    LeftUpperArm:{rot:[-8,-34,-14]}, LeftLowerArm:{rot:[-64,0,0]},
+    LeftHand:{rot:[0,0,-8]},
+    RightUpperArm:{rot:[-4,52,12]}, RightLowerArm:{rot:[-32,0,0]},
+    RightHand:{rot:[0,0,4]}
   }),
   P(179, {
-    Hips:{rot:[22,-8,4],posOffset:[0,-0.04,0]}, Spine:{rot:[-10,-8,-5]},
-    Chest:{rot:[-2,-4,-2]}, Neck:{rot:[4,6,2]}, Head:{rot:[-2,8,0]},
-    LeftUpperArm:{rot:[-14,-64,-30]}, LeftLowerArm:{rot:[-98,0,0]},
-    RightUpperArm:{rot:[-2,52,34]}, RightLowerArm:{rot:[-78,0,0]},
-    LeftUpperLeg:{rot:[-38,0,14]}, LeftLowerLeg:{rot:[-78,0,0]},
-    RightUpperLeg:{rot:[-30,0,-10]}, RightLowerLeg:{rot:[-64,0,0]}
+    Hips:{rot:[2,0,0]}, Spine:{rot:[-2,0,0]}, Chest:{rot:[0,0,0]},
+    UpperChest:{rot:[0,0,0]}, Neck:{rot:[0,0,0]}, Head:{rot:[0,0,0]},
+    LeftUpperArm:{rot:[0,-28,-10]}, LeftLowerArm:{rot:[-28,0,0]},
+    LeftHand:{rot:[0,0,0]},
+    RightUpperArm:{rot:[0,28,10]}, RightLowerArm:{rot:[-28,0,0]},
+    RightHand:{rot:[0,0,0]}
   })
 ];
 
@@ -452,12 +286,12 @@ function makePunchClip(root, fps = 30, frameCount = 180) {
       tracks.push(new THREE.VectorKeyframeTrack(name + ".position", times, pValues));
     }
   }
-  return new THREE.AnimationClip("Monkey_Serpent_Ascendant_Combo_6s", frameCount / fps, tracks);
+  return new THREE.AnimationClip("Serpent_Spirit_Cast_6s", frameCount / fps, tracks);
 }
 
 async function main() {
   const input = path.resolve(process.argv[2] || "monkey-deity-3d-model-idle.glb");
-  const output = path.resolve(process.argv[3] || "Monkey_Deity_Ascendant_Combo.fbx");
+  const output = path.resolve(process.argv[3] || "Monkey_Deity_Serpent_Spell.fbx");
   if (!fs.existsSync(input)) throw new Error("Source GLB not found: " + input);
   const sourceBytes = fs.readFileSync(input);
   const parsed = parseGlb(sourceBytes);
@@ -504,7 +338,7 @@ async function main() {
     bytes: bytes.byteLength,
     megabytes: Number((bytes.byteLength / 1024 / 1024).toFixed(2)),
     animation: clip.name,
-    motionStyle: "Primate pounce, serpentine torso and neck lash, 360-degree aerial palm cyclone, heel drop, one-hand pivot landing, twin-palm ground breaker, serpentine recovery",
+    motionStyle: "Grounded serpent coil, upper-body breathing sway, two-hand mana gathering, controlled orb shaping, focused one-hand spell release, calm recovery. Snake lower body remains planted.",
     durationSeconds: clip.duration,
     fps: 30,
     frames: 180,
