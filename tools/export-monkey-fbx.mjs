@@ -126,6 +126,7 @@ async function attachOptimizedTexturePayloads(gltf, parsed) {
   return attached;
 }
 
+// Serpent-body spell casting: the lower coil stays grounded throughout.
 const castingBase = {
   // Keep the snake half grounded: no leg/foot keyframes are authored.
   // Only a restrained hip/spine sway gives the coil a living, breathing quality.
