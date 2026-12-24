@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131b">
-<title>MOTION FORGE 3.2 — Frame Animation Studio</title>
+<title>MOTION FORGE 3.3 — AI Motion Studio</title>
 <style>
 :root{--bg:#0d1017;--panel:#151a24;--panel2:#1b2230;--line:#2b3445;--text:#edf2fb;--muted:#8c98ac;--accent:#8b7cff;--cyan:#5ed8dc;--green:#75d6a1;--danger:#ff7878}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#202838;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(135deg,#7768ed,#5b81dd);border-color:#8174f5;color:white;font-weight:700}button.good{border-color:#2e7155;background:#18372e;color:#a5f0c5}button:disabled{opacity:.35;cursor:not-allowed}.app{height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr) 164px;min-height:0}.topbar{display:flex;align-items:center;gap:12px;padding:0 15px;background:#111621;border-bottom:1px solid var(--line);z-index:3}.brand{font-size:14px;font-weight:900;letter-spacing:1.4px;white-space:nowrap}.brand span{color:var(--accent)}.top-sub{color:var(--muted);font-size:11px;margin-left:2px}.top-actions{display:flex;gap:7px;align-items:center;margin-left:auto}.top-actions button{font-size:12px;padding:8px 11px}.main{min-height:0;display:grid;grid-template-columns:258px minmax(0,1fr) 270px}.panel{background:var(--panel);min-height:0;overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-section{padding:14px;border-bottom:1px solid var(--line)}.section-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#9ba8bf;margin-bottom:11px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label,.small-label{font-size:11px;color:var(--muted)}input[type=text],input[type=number],select{width:100%;background:#0f141e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;outline:none}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{display:block;width:100%;max-width:100%;font-size:11px;color:var(--muted);background:#0e131d;border:1px dashed #48536a;padding:10px;border-radius:9px}input[type=file]::file-selector-button{border:0;background:#34305c;color:#fff;padding:8px 10px;border-radius:7px;margin-right:8px;font-weight:700}.file-help{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#101621;border:1px solid var(--line);border-radius:9px;padding:9px}.stat b{font-size:15px;display:block}.stat span{font-size:10px;color:var(--muted)}.viewport{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,#222b3b 0%,#121824 50%,#0d1119 100%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.viewport-hud{position:absolute;left:14px;top:13px;display:flex;flex-direction:column;gap:5px;pointer-events:none}.hud-chip{background:#0b101ad9;border:1px solid #3b465b;padding:6px 9px;border-radius:7px;font-size:10px;color:#b6c3d8;backdrop-filter:blur(6px)}.viewport-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}.viewport-tools button{padding:7px 9px;font-size:11px;background:#111927dd}.empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.empty-card{max-width:360px;text-align:center;background:#101723d9;border:1px solid #364257;border-radius:18px;padding:25px;box-shadow:0 15px 60px #0005}.empty-icon{font-size:36px;color:var(--accent)}.empty-card h2{font-size:18px;margin:10px 0 7px}.empty-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.empty-card strong{color:#d8d2ff}.pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:10px;background:#27254a;color:#c7c0ff;margin:5px 2px 0}.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}.row button{flex:1}.notice{background:#252215;border:1px solid #594b26;color:#e9dba9;padding:9px;border-radius:8px;font-size:10px;line-height:1.55}.status{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}.status.ok{color:var(--green)}.bone-select{max-height:220px;overflow:auto}.bone-buttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bone-buttons button{font-size:10px;padding:6px 8px}.axis{display:grid;grid-template-columns:18px 1fr 48px;gap:6px;align-items:center;margin:9px 0}.axis b{font-size:11px;color:var(--muted)}.axis output{font-size:10px;color:#c7d2e4;text-align:right;font-variant-numeric:tabular-nums}.axis input{min-width:0}.bottom{background:#111621;border-top:1px solid var(--line);display:grid;grid-template-rows:48px 1fr;min-height:0}.timeline-head{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}.timeline-head strong{font-size:12px;letter-spacing:.5px}.timeline-head .spacer{flex:1}.timeline-head button{font-size:11px;padding:7px 10px}.transport{display:flex;gap:5px}.transport button{min-width:34px;padding:7px}.timeline-body{display:grid;grid-template-columns:185px minmax(0,1fr);min-height:0}.timeline-left{padding:12px 14px;border-right:1px solid var(--line)}.fps-readout{font-size:11px;color:var(--muted);margin-bottom:7px}.fps-readout b{color:var(--text)}.frame-readout{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.frame-readout small{font-size:10px;color:var(--muted);font-weight:500}.timeline-right{padding:12px 14px;min-width:0;overflow:hidden}.track-title{font-size:10px;color:var(--muted);margin-bottom:7px}.ruler{height:25px;position:relative;border-bottom:1px solid #455066;margin-bottom:7px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#354052 calc(10% - 1px),#354052 10%)}.ruler span{position:absolute;top:3px;transform:translateX(-50%);font-size:9px;color:#7f8ba0}.key-track{height:40px;position:relative;background:#171f2c;border:1px solid #303b50;border-radius:7px;overflow:hidden}.key-track .playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffcf6e;z-index:2;pointer-events:none}.key-dot{position:absolute;top:12px;width:12px;height:12px;background:#9a8dff;transform:translateX(-50%) rotate(45deg);border-radius:2px;border:1px solid #d8d2ff;z-index:1}.key-track input{position:absolute;inset:0;width:100%;height:100%;opacity:.01;cursor:ew-resize;margin:0}.timeline-foot{font-size:9px;color:#748198;margin-top:7px}.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#1d293a;border:1px solid #52627c;padding:10px 14px;border-radius:10px;font-size:11px;box-shadow:0 8px 24px #0008;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.tabbar{display:flex;gap:5px}.tabbar button{font-size:10px;padding:6px 8px;flex:1}.tabbar button.active{border-color:#7468dc;background:#2b2850}.divider{height:1px;background:var(--line);margin:12px 0}.mobile-panel-toggle{display:none}
@@ -262,6 +262,13 @@ input[type=range]{min-height:25px}
 @media(max-width:900px){.duration-control{font-size:9px;gap:3px}.duration-control input{width:46px!important}.frame-count-control input{width:48px!important}.record-btn{font-size:9px!important;padding:6px 7px!important}}
 @media(max-width:680px){.timeline-head{flex-wrap:nowrap;overflow:hidden}.duration-control{gap:2px}.duration-control input{width:40px!important;padding:4px 2px!important}.frame-count-control input{width:43px!important}.record-btn{font-size:8px!important;padding:6px 5px!important}.record-count{display:none}.timeline-head .transport{gap:2px}}
 
+
+/* MOTION FORGE 3.3: repo model source + assistant bridge + compact FBX */
+.fbx-option{display:flex;align-items:center;gap:5px;color:#aebbd0;font-size:10px;white-space:nowrap;padding:0 3px}
+.fbx-option input{accent-color:#8b7cff}
+.ai-motion-json{width:100%;min-height:92px;resize:vertical;background:#0e131d;color:#dfe8fb;border:1px solid #3a455b;border-radius:8px;padding:9px;font:10px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ai-motion-status{font-size:10px;color:#8c98ac;line-height:1.5;margin-top:7px;min-height:15px}
+@media(max-width:680px){.fbx-option{font-size:8px;gap:3px}.ai-motion-json{min-height:80px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
@@ -276,7 +283,7 @@ input[type=range]{min-height:25px}
     <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
     <button id="newPoseBtn">＋ New Pose</button>
     <button id="saveProjectBtn">Save Project</button>
-    <button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
+    <label class="fbx-option" title="元のIdleアニメーションも一緒にFBXへ含めます"><input id="includeIdleFbx" type="checkbox">Idleも含む</label><button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
   </div>
 
 </header>
@@ -445,10 +452,17 @@ input[type=range]{min-height:25px}
   </section>
   <section class="panel-section">
     <div class="section-title">10 / POSE & MOTION LIBRARY</div>
-    <div class="field"><label>モーションプリセット</label><select id="motionPresetSelect"><option value="idle">待機 / Idle</option><option value="walk">歩行 / Walk</option><option value="run">走行 / Run</option><option value="jump">ジャンプ / Jump</option><option value="wave">手を振る / Wave</option></select></div>
+    <div class="field"><label>モーションプリセット</label><select id="motionPresetSelect"><option value="idle">待機 / Idle</option><option value="walk">歩行 / Walk</option><option value="run">走行 / Run</option><option value="jump">ジャンプ / Jump</option><option value="wave">手を振る / Wave</option><option value="punch">格闘 / Punch</option></select></div>
     <button class="primary" id="generateMotionBtn" style="width:100%">✦ モーションを生成</button>
     <div class="tool-grid"><button id="copyPoseBtn">Copy Pose</button><button id="pastePoseBtn">Paste Pose</button><button id="deleteKeyBtn">Delete Key</button><button id="clearKeysBtn">Clear Keys</button></div>
     <div class="tool-note">プリセットは既存ボーン名から関節を推定してキーを作る補助機能。生成後は自由にポーズを調整してね。Copy / Pasteはボーン名で対応付けます。</div>
+  </section>
+  <section class="panel-section" id="aiMotionBridgeSection">
+    <div class="section-title">11 / AI MOTION BRIDGE</div>
+    <div class="tool-note">AIが作成したポーズ列をここへ読み込めます。角度は度数法、posはボーンのローカル位置オフセットです。モデルとボーン名は起動時に自動取得します。</div>
+    <textarea id="aiMotionData" class="ai-motion-json" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"name":"Fighting_Punch","fps":30,"frameCount":90,"frames":[{"frame":0,"bones":{"RightUpperArm":{"rot":[0,0,0]}}},{"frame":89,"bones":{}}]}'></textarea>
+    <button class="primary" id="applyAIMotionBtn" style="width:100%;margin-top:7px">AIモーションデータを適用</button>
+    <div class="ai-motion-status" id="aiMotionStatus">モデルを読み込むと、AIから直接モーションデータを適用できます。</div>
   </section>
 </aside>
 </main>
@@ -510,7 +524,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const $=id=>document.getElementById(id);
-const state={model:null,mixer:null,clips:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
+const state={model:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
 let scene,camera,renderer,orbit,transform,gridHelper,axes,clock;
 
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -534,13 +548,51 @@ function updateTimelineLength(totalFrames){const total=Math.max(1,Math.min(1800,
 function applyDurationInput(){const raw=Number($('durationSeconds').value);if(!Number.isFinite(raw)){ $('durationSeconds').value=((state.maxFrame+1)/state.fps).toFixed(2);return;}const seconds=Math.max(1/state.fps,Math.min(60,raw));const frames=Math.max(1,Math.min(1800,Math.round(seconds*state.fps)));updateTimelineLength(frames)}
 function applyFrameCountInput(){const raw=Number($('frameCount').value);if(!Number.isFinite(raw)){ $('frameCount').value=String(state.maxFrame+1);return;}updateTimelineLength(Math.max(1,Math.min(1800,Math.round(raw))))}
 function disposeObject(obj){obj.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
-function clearModel(){stopCustomPlayback();if(state.weightPaintMode)setWeightPaintMode(false);clearIKTarget();clearJointGuideGroup();clearBoneMarkers();state.jointPlacementMode=false;state.jointPoints.clear();updateJointToolUI();if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(state.importedAction){state.importedAction.stop();state.importedAction=null}if(state.model){scene.remove(state.model);disposeObject(state.model)}transform.detach();state.transformTarget='bone';state.model=null;state.mixer=null;state.clips=[];state.bones=[];state.boneMap.clear();state.rest.clear();state.keyframes.clear();state.selectedBone=null;state.rigged=false;state.customRigRoot=null;state.skinnedMeshes=[];state.selectedMesh=null;state.weightPaintMode=false;state.weightOriginals.clear();state.frame=0;renderTimeline();if($('weightPaintBtn'))$('weightPaintBtn').classList.remove('active');}
+function clearModel(){stopCustomPlayback();if(state.weightPaintMode)setWeightPaintMode(false);clearIKTarget();clearJointGuideGroup();clearBoneMarkers();state.jointPlacementMode=false;state.jointPoints.clear();updateJointToolUI();if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(state.importedAction){state.importedAction.stop();state.importedAction=null}if(state.model){scene.remove(state.model);disposeObject(state.model)}transform.detach();state.transformTarget='bone';state.model=null;state.mixer=null;state.clips=[];state.customMotionName=null;state.sourceModelUrl=null;state.bones=[];state.boneMap.clear();state.rest.clear();state.keyframes.clear();state.selectedBone=null;state.rigged=false;state.customRigRoot=null;state.skinnedMeshes=[];state.selectedMesh=null;state.weightPaintMode=false;state.weightOriginals.clear();state.frame=0;renderTimeline();if($('weightPaintBtn'))$('weightPaintBtn').classList.remove('active');}
 function basename(s){return s.split(/[\\/]/).pop().toLowerCase()}
 function makeLoadingManager(files){const map=new Map();for(const f of files){const u=URL.createObjectURL(f);map.set(f.name.toLowerCase(),u);map.set(basename(f.name),u)}const manager=new THREE.LoadingManager();manager.setURLModifier(url=>{let clean=url;try{clean=decodeURIComponent(url.split('?')[0])}catch(_){}const name=basename(clean);return map.get(name.toLowerCase())||map.get(name)||url});manager.onLoad=()=>setTimeout(()=>map.forEach(u=>URL.revokeObjectURL(u)),60000);return manager}
 function isModelFile(file){return /\.(glb|gltf|fbx)$/i.test(file.name||'')||['model/gltf-binary','model/gltf+json','application/x-fbx'].includes((file.type||'').toLowerCase())}
+function parseGlbContainer(arrayBuffer){
+ const view=new DataView(arrayBuffer);if(view.byteLength<20||view.getUint32(0,true)!==0x46546c67)return null;
+ let offset=12,json=null,bin=null;
+ while(offset+8<=view.byteLength){const length=view.getUint32(offset,true),type=view.getUint32(offset+4,true),start=offset+8;if(start+length>view.byteLength)break;
+  if(type===0x4e4f534a){try{json=JSON.parse(new TextDecoder().decode(new Uint8Array(arrayBuffer,start,length)))}catch(e){console.warn('GLB JSON parse failed',e)}}
+  else if(type===0x004e4942)bin=new Uint8Array(arrayBuffer,start,length);
+  offset=start+length;
+ }
+ return json?{json,bin}:null;
+}
+function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
+ const packed=parseGlbContainer(arrayBuffer);if(!packed||!packed.bin||!gltf?.parser?.associations)return 0;
+ const json=packed.json,bin=packed.bin,associations=gltf.parser.associations;let attached=0;const visited=new Set();
+ const ext=m=>({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/ktx2':'ktx2'}[m]||'bin');
+ gltf.scene?.traverse(object=>{
+  const mats=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
+  for(const material of mats){for(const value of Object.values(material||{})){
+   if(!value?.isTexture||visited.has(value))continue;visited.add(value);
+   const association=associations.get(value),textureIndex=association?.textures;
+   const textureDef=Number.isInteger(textureIndex)?json.textures?.[textureIndex]:null;
+   const imageIndex=textureDef?.extensions?.KHR_texture_basisu?.source??textureDef?.source;
+   const imageDef=Number.isInteger(imageIndex)?json.images?.[imageIndex]:null;if(!imageDef)continue;
+   let bytes=null;
+   if(Number.isInteger(imageDef.bufferView)&&json.bufferViews?.[imageDef.bufferView]){
+    const bv=json.bufferViews[imageDef.bufferView],start=bv.byteOffset||0,end=start+bv.byteLength;
+    if(start>=0&&end<=bin.byteLength)bytes=bin.slice(start,end);
+   }
+   if(bytes?.length){value.userData={...(value.userData||{}),content:bytes,mimeType:imageDef.mimeType||'application/octet-stream',fileName:'source_texture_'+imageIndex+'.'+ext(imageDef.mimeType)};attached++}
+  }}
+ });
+ return attached;
+}
+const DEFAULT_MODEL_URL='https://raw.githubusercontent.com/morei-cyber/3dmodel/main/monkey-deity-3d-model-idle.glb';
+async function loadDefaultModel(){
+ if(state.model)return;const note=$('aiMotionStatus');if(note)note.textContent='GitHubに保存された標準GLBを読み込んでいます…';
+ try{setStatus('loadStatus','GitHubの標準GLBを読み込み中…');const response=await fetch(DEFAULT_MODEL_URL,{cache:'no-store'});if(!response.ok)throw new Error('GitHubからGLBを取得できませんでした（HTTP '+response.status+'）');const blob=await response.blob();const file=new File([blob],'monkey-deity-3d-model-idle.glb',{type:'model/gltf-binary'});await loadModel([file]);if(state.model){state.sourceModelUrl=DEFAULT_MODEL_URL;if(note)note.textContent='標準モデルを読み込みました。AI Motion Bridgeからポーズ列を適用できます。'}
+ }catch(error){console.error('[MOTION FORGE default model]',error);setStatus('loadStatus','標準モデル読み込み失敗：'+(error.message||String(error)));if(note)note.textContent='標準モデルを自動取得できませんでした。手動でGLBを読み込んでください。'}
+}
 async function loadModel(files){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=Array.from($('assetFiles')?.files||[]);clearModel();setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
- try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[]}
-  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
+ try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[];const sourceTextures=attachOriginalGlbTexturePayloads(gltf,buffer);console.info('[MOTION FORGE] original compressed textures retained:',sourceTextures)}
+  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');if(main.name==='monkey-deity-3d-model-idle.glb')state.sourceModelUrl=DEFAULT_MODEL_URL;fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
  }catch(e){console.error(e);$('emptyState').style.display='flex';setStatus('loadStatus','読み込みエラー：'+(e?.message||String(e)));toast('読み込み失敗：'+(e?.message||'形式を確認してね'))}finally{$('modelFiles').disabled=false;$('modelFiles').value=''}}
 function normalizeModel(group){
  group.updateMatrixWorld(true);
@@ -773,8 +825,53 @@ function deleteCurrentKey(){if(state.keyframes.delete(state.frame)){renderTimeli
 function clearAllKeys(){if(!state.keyframes.size){toast('削除するキーがありません');return}if(!confirm('すべてのキーフレームを削除しますか？'))return;state.keyframes.clear();renderTimeline();toast('すべてのキーを削除したよ')}
 function findMotionBone(kind,side=''){const s=side.toLowerCase();const patterns={hips:['hips','pelvis'],spine:['spine2','chest','spine1','spine'],head:['head'],upperArm:[s+'upperarm',s+'arm'],foreArm:[s+'forearm',s+'lowerarm'],hand:[s+'hand'],upperLeg:[s+'upleg',s+'thigh'],lowerLeg:[s+'leg'],foot:[s+'foot']};return findBoneByTokens(patterns[kind]||[])}
 function setOffset(b,x=0,y=0,z=0){if(!b)return;const r=state.rest.get(b.uuid);if(!r)return;b.position.copy(r.position);b.quaternion.copy(r.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,'XYZ')))}
-function generateMotionPreset(type){if(!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}clearIKTarget();stopCustomPlayback();updateTimelineLength(61);state.keyframes.clear();const L={arm:findMotionBone('upperArm','left'),fore:findMotionBone('foreArm','left'),hand:findMotionBone('hand','left'),thigh:findMotionBone('upperLeg','left'),knee:findMotionBone('lowerLeg','left'),foot:findMotionBone('foot','left')};const R={arm:findMotionBone('upperArm','right'),fore:findMotionBone('foreArm','right'),hand:findMotionBone('hand','right'),thigh:findMotionBone('upperLeg','right'),knee:findMotionBone('lowerLeg','right'),foot:findMotionBone('foot','right')};const hips=findMotionBone('hips'),spine=findMotionBone('spine'),head=findMotionBone('head');const frames=type==='jump'?[0,8,16,24,32,40,50,60]:[0,10,20,30,40,50,60];for(const f of frames){state.bones.forEach(b=>{const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}});const t=f/60*Math.PI*2;const swing=Math.sin(t);if(type==='walk'||type==='run'){const amp=type==='run'?.95:.58;const bend=type==='run'?1.15:.78;setOffset(L.thigh,swing*amp,0,0);setOffset(R.thigh,-swing*amp,0,0);setOffset(L.knee,Math.max(0,-swing)*bend,0,0);setOffset(R.knee,Math.max(0,swing)*bend,0,0);setOffset(L.arm,-swing*amp*.62,0,0);setOffset(R.arm,swing*amp*.62,0,0);setOffset(L.fore,.12+Math.max(0,swing)*.22,0,0);setOffset(R.fore,.12+Math.max(0,-swing)*.22,0,0);if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+Math.abs(Math.sin(t*2))*(type==='run'?.055:.025);setOffset(hips,0,swing*.035,0)}if(spine)setOffset(spine,0,0,swing*.025)}else if(type==='idle'){setOffset(L.arm,Math.sin(t)*.035,0,0);setOffset(R.arm,-Math.sin(t)*.035,0,0);if(hips)setOffset(hips,0,Math.sin(t)*.025,0);if(spine)setOffset(spine,0,0,Math.sin(t)*.018);if(head)setOffset(head,0,Math.sin(t*.5)*.025,0)}else if(type==='jump'){const lift=[0,.08,.35,.7,.72,.45,.12,0][frames.indexOf(f)]||0;const bend=[0,.12,.55,.85,.8,.48,.12,0][frames.indexOf(f)]||0;if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+lift*.45}setOffset(L.thigh,-bend,0,0);setOffset(R.thigh,-bend,0,0);setOffset(L.knee,bend*.9,0,0);setOffset(R.knee,bend*.9,0,0);setOffset(L.arm,0,0,1.05*lift/.72);setOffset(R.arm,0,0,-1.05*lift/.72)}else if(type==='wave'){setOffset(R.arm,0,0,-1.35);setOffset(R.fore,.2+Math.sin(t*2)*.55,0,0);setOffset(R.hand,0,Math.sin(t*2)*.3,0);setOffset(L.arm,.12,0,.08);if(spine)setOffset(spine,0,Math.sin(t)*.045,0)}state.keyframes.set(f,capturePose())}setFrame(0);renderTimeline();const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',wave:'手を振る'};toast(labels[type]+'モーションを生成したよ。キーを編集してね');setStatus('rigStatus','モーションプリセット「'+labels[type]+'」を生成。ボーンやキーフレームを自由に編集できます。',true)}
+function generateMotionPreset(type){if(type==='punch'){generatePunchMotionPreset();return}if(!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}state.customMotionName='MotionForge_'+type;if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}clearIKTarget();stopCustomPlayback();updateTimelineLength(61);state.keyframes.clear();const L={arm:findMotionBone('upperArm','left'),fore:findMotionBone('foreArm','left'),hand:findMotionBone('hand','left'),thigh:findMotionBone('upperLeg','left'),knee:findMotionBone('lowerLeg','left'),foot:findMotionBone('foot','left')};const R={arm:findMotionBone('upperArm','right'),fore:findMotionBone('foreArm','right'),hand:findMotionBone('hand','right'),thigh:findMotionBone('upperLeg','right'),knee:findMotionBone('lowerLeg','right'),foot:findMotionBone('foot','right')};const hips=findMotionBone('hips'),spine=findMotionBone('spine'),head=findMotionBone('head');const frames=type==='jump'?[0,8,16,24,32,40,50,60]:[0,10,20,30,40,50,60];for(const f of frames){state.bones.forEach(b=>{const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}});const t=f/60*Math.PI*2;const swing=Math.sin(t);if(type==='walk'||type==='run'){const amp=type==='run'?.95:.58;const bend=type==='run'?1.15:.78;setOffset(L.thigh,swing*amp,0,0);setOffset(R.thigh,-swing*amp,0,0);setOffset(L.knee,Math.max(0,-swing)*bend,0,0);setOffset(R.knee,Math.max(0,swing)*bend,0,0);setOffset(L.arm,-swing*amp*.62,0,0);setOffset(R.arm,swing*amp*.62,0,0);setOffset(L.fore,.12+Math.max(0,swing)*.22,0,0);setOffset(R.fore,.12+Math.max(0,-swing)*.22,0,0);if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+Math.abs(Math.sin(t*2))*(type==='run'?.055:.025);setOffset(hips,0,swing*.035,0)}if(spine)setOffset(spine,0,0,swing*.025)}else if(type==='idle'){setOffset(L.arm,Math.sin(t)*.035,0,0);setOffset(R.arm,-Math.sin(t)*.035,0,0);if(hips)setOffset(hips,0,Math.sin(t)*.025,0);if(spine)setOffset(spine,0,0,Math.sin(t)*.018);if(head)setOffset(head,0,Math.sin(t*.5)*.025,0)}else if(type==='jump'){const lift=[0,.08,.35,.7,.72,.45,.12,0][frames.indexOf(f)]||0;const bend=[0,.12,.55,.85,.8,.48,.12,0][frames.indexOf(f)]||0;if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+lift*.45}setOffset(L.thigh,-bend,0,0);setOffset(R.thigh,-bend,0,0);setOffset(L.knee,bend*.9,0,0);setOffset(R.knee,bend*.9,0,0);setOffset(L.arm,0,0,1.05*lift/.72);setOffset(R.arm,0,0,-1.05*lift/.72)}else if(type==='wave'){setOffset(R.arm,0,0,-1.35);setOffset(R.fore,.2+Math.sin(t*2)*.55,0,0);setOffset(R.hand,0,Math.sin(t*2)*.3,0);setOffset(L.arm,.12,0,.08);if(spine)setOffset(spine,0,Math.sin(t)*.045,0)}state.keyframes.set(f,capturePose())}setFrame(0);renderTimeline();const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',wave:'手を振る'};toast(labels[type]+'モーションを生成したよ。キーを編集してね');setStatus('rigStatus','モーションプリセット「'+labels[type]+'」を生成。ボーンやキーフレームを自由に編集できます。',true)}
 
+function applyAIMotionData(input){
+ if(!state.bones.length)throw new Error('先に標準モデルを読み込んでください');
+ const data=typeof input==='string'?JSON.parse(input):input;
+ if(!data||!Array.isArray(data.frames)||data.frames.length<2)throw new Error('framesには2つ以上のキーフレームが必要です');
+ const frameCount=Math.max(2,Math.min(1800,Math.round(Number(data.frameCount)||90)));
+ state.fps=30;state.customMotionName=String(data.name||'AI_Motion').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
+ updateTimelineLength(frameCount);state.keyframes.clear();
+ const byName=new Map(state.bones.map(b=>[b.name,b]));let used=0,unknown=new Set();
+ const frames=[...data.frames].sort((a,b)=>Number(a.frame)-Number(b.frame));
+ for(const key of frames){const frame=Math.max(0,Math.min(frameCount-1,Math.round(Number(key.frame))));
+  for(const bone of state.bones){const rest=state.rest.get(bone.uuid);if(rest){bone.position.copy(rest.position);bone.quaternion.copy(rest.quaternion)}}
+  const pose=key.bones||key.pose||{};
+  for(const [name,raw] of Object.entries(pose)){const bone=byName.get(name);if(!bone){unknown.add(name);continue}const rest=state.rest.get(bone.uuid);if(!rest)continue;
+   const spec=Array.isArray(raw)?{rot:raw}:(raw||{}),rot=spec.rotDeg||spec.rotationDeg||spec.rot||spec.rotation||[0,0,0];
+   if(Array.isArray(rot)&&rot.length>=3){const euler=new THREE.Euler(THREE.MathUtils.degToRad(Number(rot[0])||0),THREE.MathUtils.degToRad(Number(rot[1])||0),THREE.MathUtils.degToRad(Number(rot[2])||0),'XYZ');bone.quaternion.copy(rest.quaternion).multiply(new THREE.Quaternion().setFromEuler(euler))}
+   const pos=spec.posOffset||spec.positionOffset||spec.pos;if(Array.isArray(pos)&&pos.length>=3)bone.position.copy(rest.position).add(new THREE.Vector3(Number(pos[0])||0,Number(pos[1])||0,Number(pos[2])||0));
+   used++;
+  }
+  state.keyframes.set(frame,capturePose());
+ }
+ if(!state.keyframes.has(0)){const first=state.keyframes.get(Math.min(...state.keyframes.keys()));state.keyframes.set(0,first)}
+ if(!state.keyframes.has(frameCount-1)){const last=state.keyframes.get(Math.max(...state.keyframes.keys()));state.keyframes.set(frameCount-1,last)}
+ state.frame=0;setFrame(0);renderTimeline();
+ const message=state.customMotionName+'：'+state.keyframes.size+' keys / '+frameCount+' frames / 30 FPS'+(unknown.size?' · 未一致ボーン '+[...unknown].join(', '):'');
+ $('aiMotionStatus').textContent=message;setStatus('rigStatus','AIモーションデータを適用しました。再生して確認できます。',true);toast('AIモーションデータを適用したよ');return {ok:true,name:state.customMotionName,frames:state.keyframes.size,unknownBones:[...unknown],usedBoneEntries:used};
+}
+function generatePunchMotionPreset(){
+ const data={name:'Fighting_Punch_3s',fps:30,frameCount:90,frames:[
+  {frame:0,bones:{Hips:{rot:[0,0,0]},Spine:{rot:[0,0,-4]},Chest:{rot:[0,0,-2]},LeftUpperArm:{rot:[0,-48,-12]},LeftLowerArm:{rot:[-68,0,0]},RightUpperArm:{rot:[0,38,12]},RightLowerArm:{rot:[-72,0,0]},LeftUpperLeg:{rot:[-5,0,5]},RightUpperLeg:{rot:[8,0,-5]}}},
+  {frame:14,bones:{Hips:{rot:[0,-16,0]},Spine:{rot:[0,-12,-6]},Chest:{rot:[0,-8,-3]},RightShoulder:{rot:[0,0,8]},RightUpperArm:{rot:[0,18,24]},RightLowerArm:{rot:[-92,0,0]},LeftUpperArm:{rot:[0,-50,-10]},LeftLowerArm:{rot:[-72,0,0]},LeftUpperLeg:{rot:[-12,0,8]},RightUpperLeg:{rot:[12,0,-8]}}},
+  {frame:27,bones:{Hips:{rot:[0,-26,2]},Spine:{rot:[0,-18,-8]},Chest:{rot:[0,-12,-4]},UpperChest:{rot:[0,-8,0]},RightUpperArm:{rot:[0,48,8]},RightLowerArm:{rot:[-110,0,0]},RightHand:{rot:[0,0,8]},LeftUpperArm:{rot:[0,-52,-12]},LeftLowerArm:{rot:[-70,0,0]},LeftUpperLeg:{rot:[-18,0,10]},RightUpperLeg:{rot:[15,0,-10]}}},
+  {frame:38,bones:{Hips:{rot:[0,18,0],posOffset:[0,0,0.055]},Spine:{rot:[0,18,5]},Chest:{rot:[0,12,2]},UpperChest:{rot:[0,8,0]},Neck:{rot:[0,4,0]},Head:{rot:[0,4,0]},RightUpperArm:{rot:[0,88,2]},RightLowerArm:{rot:[-8,0,0]},RightHand:{rot:[0,0,-4]},LeftUpperArm:{rot:[0,-54,-12]},LeftLowerArm:{rot:[-74,0,0]},LeftUpperLeg:{rot:[-12,0,8]},RightUpperLeg:{rot:[16,0,-10]}}},
+  {frame:43,bones:{Hips:{rot:[0,18,0],posOffset:[0,0,0.04]},Spine:{rot:[0,15,4]},Chest:{rot:[0,9,2]},RightUpperArm:{rot:[0,82,3]},RightLowerArm:{rot:[-10,0,0]},RightHand:{rot:[0,0,-3]},LeftUpperArm:{rot:[0,-52,-12]},LeftLowerArm:{rot:[-72,0,0]}}},
+  {frame:57,bones:{Hips:{rot:[0,6,0]},Spine:{rot:[0,5,0]},Chest:{rot:[0,3,0]},RightUpperArm:{rot:[0,50,10]},RightLowerArm:{rot:[-60,0,0]},LeftUpperArm:{rot:[0,-50,-12]},LeftLowerArm:{rot:[-70,0,0]}}},
+  {frame:72,bones:{Hips:{rot:[0,0,0]},Spine:{rot:[0,0,-3]},RightUpperArm:{rot:[0,38,12]},RightLowerArm:{rot:[-72,0,0]},LeftUpperArm:{rot:[0,-48,-12]},LeftLowerArm:{rot:[-68,0,0]}}},
+  {frame:89,bones:{Hips:{rot:[0,0,0]},Spine:{rot:[0,0,-4]},Chest:{rot:[0,0,-2]},LeftUpperArm:{rot:[0,-48,-12]},LeftLowerArm:{rot:[-68,0,0]},RightUpperArm:{rot:[0,38,12]},RightLowerArm:{rot:[-72,0,0]},LeftUpperLeg:{rot:[-5,0,5]},RightUpperLeg:{rot:[8,0,-5]}}}
+ ]};
+ applyAIMotionData(data);
+}
+window.MOTION_FORGE_AI=Object.freeze({
+ inspect:()=>({model:$('modelName')?.value||'',source:state.sourceModelUrl||null,hasModel:!!state.model,bones:state.bones.map(b=>({name:b.name,parent:b.parent?.name||null})),sourceAnimations:state.clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),frameCount:state.maxFrame+1,fps:state.fps}),
+ applyMotion:applyAIMotionData,
+ makePunch:generatePunchMotionPreset,
+ exportFBX:()=>{if(!$('exportFBXBtn').disabled)$('exportFBXBtn').click()}
+});
 function showBones(show){state.showBones=show;if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(show&&state.model){const h=new THREE.SkeletonHelper(state.model);h.name='RigSkeletonHelper';h.material.depthTest=false;h.material.transparent=true;h.material.opacity=.95;scene.add(h);state.rigHelper=h}$('showBonesBtn').disabled=!state.rigged;$('hideBonesBtn').disabled=!state.rigged}
 function capturePose(){const pose={};for(const b of state.bones)pose[b.uuid]={p:b.position.toArray(),q:b.quaternion.toArray()};return pose}
 function addKey(){
@@ -802,6 +899,7 @@ $('mirrorBtn').onclick=()=>{if(!state.bones.length)return;let count=0;const norm
 $('modelFiles').addEventListener('change',e=>{const picked=Array.from(e.currentTarget.files||[]);if(picked.length)loadModel(picked)});$('emptyImportBtn').addEventListener('click',()=>$('modelFiles').click());
 function populateClipSelect(){const sel=$('clipSelect');sel.innerHTML='';if(!state.clips.length){sel.add(new Option('アニメーションなし',''));sel.disabled=true;$('playImportedBtn').disabled=true;$('stopImportedBtn').disabled=true;return}state.clips.forEach((c,i)=>sel.add(new Option(c.name||('Animation '+(i+1)),String(i))));sel.disabled=false;$('playImportedBtn').disabled=false;$('stopImportedBtn').disabled=false}
 $('playImportedBtn').onclick=()=>{if(!state.mixer||!state.clips.length)return;if(state.importedAction)state.importedAction.stop();const clip=state.clips[+$('clipSelect').value]||state.clips[0];state.importedAction=state.mixer.clipAction(clip);state.importedAction.reset().play();state.playing=false;$('playBtn').textContent='▶';toast('元のアニメーションを再生中')};$('stopImportedBtn').onclick=()=>{if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}};
+$('applyAIMotionBtn').onclick=()=>{try{applyAIMotionData($('aiMotionData').value)}catch(e){$('aiMotionStatus').textContent='適用エラー：'+(e.message||String(e));toast('AIモーションを適用できませんでした')}};
 $('ikEnableBtn').onclick=()=>state.ikHandle? (state.transformTarget='ik',transform.detach(),setTransformMode('translate'),transform.attach(state.ikHandle),toast('IKターゲットを再選択')):createIKTarget();$('ikResetBtn').onclick=resetIKTarget;$('ikChainSelect').addEventListener('change',()=>{if(state.ikHandle)createIKTarget()});$('generateMotionBtn').onclick=()=>generateMotionPreset($('motionPresetSelect').value);$('copyPoseBtn').onclick=copyCurrentPose;$('pastePoseBtn').onclick=pasteCurrentPose;$('deleteKeyBtn').onclick=deleteCurrentKey;$('clearKeysBtn').onclick=clearAllKeys;
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 let externalRigObjectUrl=null;
@@ -850,38 +948,34 @@ function makeCustomClip(){
   for(const item of originalTransforms){item.bone.position.copy(item.position);item.bone.quaternion.copy(item.quaternion);item.bone.scale.copy(item.scale)}
   state.frame=originalFrame;$('frameScrubber').value=originalFrame;$('frameNumber').textContent=String(originalFrame).padStart(3,'0');$('playhead').style.left=(state.maxFrame?originalFrame/state.maxFrame*100:0)+'%';syncBoneUI();
  }
- return tracks.length?new THREE.AnimationClip('MotionForge_Animation',(state.maxFrame+1)/state.fps,tracks):null;
+ return tracks.length?new THREE.AnimationClip(state.customMotionName||'MotionForge_Animation',(state.maxFrame+1)/state.fps,tracks):null;
 }
 
 $('exportFBXBtn').onclick=async()=>{
  if(!state.model){toast('先にモデルを読み込んでね');return}
  const btn=$('exportFBXBtn');
  try{
-  stopCustomPlayback();
-  btn.disabled=true;btn.textContent='FBX書き出し中…';
-  setStatus('loadStatus','FBXを生成中…');
-  // Load only when needed so a temporary CDN failure cannot prevent the editor from opening.
-  const {exportCharacterFbx}=await import('three-js-fbx-exporter');
+  stopCustomPlayback();btn.disabled=true;btn.textContent='FBX書き出し中…';setStatus('loadStatus','モーション・色・圧縮データをFBXへ変換中…');
   const customClip=makeCustomClip();
-  const allClips=[...state.clips];
-  if(customClip)allClips.push(customClip);
-  const warnings=[];
-  const bytes=exportCharacterFbx({object3D:state.model,animations:allClips,frameRate:state.fps},{
-   target:'blender',format:'binary',bakeAnimations:true,embedTextures:true,frameRate:state.fps,warnings,
-   onWarning:w=>{console.warn('[MOTION FORGE FBX]',w)}
-  });
+  if(!customClip)throw new Error('タイムラインに独自モーションがありません。AI Motion Bridgeまたはプリセットで動きを作ってから書き出してください。IdleだけのFBXは作成しません。');
+  const {exportCharacterFbx}=await import('three-js-fbx-exporter');
+  let deflateSync=null;try{({deflateSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'))}catch(compressError){console.warn('[MOTION FORGE] fflate compression unavailable; exporting without array compression',compressError)}
+  const clips=$('includeIdleFbx').checked?[...state.clips,customClip]:[customClip];
+  const warnings=[];const exportOptions={target:'blender',format:'binary',version:7400,bakeAnimations:true,embedTextures:true,textureTransformMode:'blender',frameRate:state.fps,warnings,onWarning:w=>console.warn('[MOTION FORGE FBX]',w)};
+  if(deflateSync)exportOptions.compressArrayBytes=(bytes)=>deflateSync(bytes,{level:7});
+  const bytes=exportCharacterFbx({object3D:state.model,animations:clips,frameRate:state.fps},exportOptions);
   if(!(bytes instanceof Uint8Array)||bytes.length<32)throw new Error('FBXデータを生成できませんでした');
-  const base=($('modelName').value||'character').replace(/\.[^.]+$/,'');
-  downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_animation.fbx');
-  const warningText=warnings.length?'（注意 '+warnings.length+' 件。詳細はコンソール）':'';
-  setStatus('loadStatus','FBX書き出し完了：'+allClips.length+' animation clip'+warningText,true);
-  toast('アニメーション付きFBXを書き出したよ'+warningText);
- }catch(e){
-  console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)));
- }finally{btn.disabled=false;btn.textContent='Export FBX'}
+  const base=($('modelName').value||'character').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
+  downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_'+(state.customMotionName||'animation')+'.fbx');
+  const mb=(bytes.byteLength/1024/1024).toFixed(2),textureCount=(()=>{let n=0;state.model.traverse(o=>{for(const m of (Array.isArray(o.material)?o.material:(o.material?[o.material]:[])))for(const v of Object.values(m||{}))if(v?.isTexture&&v.userData?.content)n++});return n})();
+  const warningText=warnings.length?' · '+warnings.length+' warnings':'';const compressed=deflateSync?' · arrays compressed':' · uncompressed arrays';
+  setStatus('loadStatus','FBX完了：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+warningText,true);
+  toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+compressed);
+ }catch(e){console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)))}
+ finally{btn.disabled=false;btn.textContent='Export FBX'}
 };
-$('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const options={binary:true,onlyVisible:false,trs:false,animations:clip?[clip]:[]};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('GLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
-$('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
+$('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const clips=[...state.clips];if(clip)clips.push(clip);const options={binary:true,onlyVisible:false,trs:false,animations:clips};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('元のアニメーションと新しいモーションを含むGLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
+$('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}state.customMotionName='MotionForge_Custom';updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
 $('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='MOTION_FORGE_PROJECT')throw new Error('未対応のプロジェクトファイルです');if(!state.bones.length)throw new Error('先に対応するモデルを読み込んでね');state.keyframes.clear();for(const [frame,pose] of Object.entries(data.keyframes||{})){const mapped={};state.bones.forEach((b,i)=>{const saved=pose[String(i)];if(saved)mapped[b.uuid]=saved});state.keyframes.set(+frame,mapped)}if(data.frameCount)updateTimelineLength(data.frameCount);else if(data.maxFrame!=null)updateTimelineLength(data.maxFrame+1);state.frame=0;renderTimeline();toast('プロジェクトを読み込んだよ');}catch(err){toast(err.message||'プロジェクトを読み込めません')}e.target.value=''});
 $('leftToggle').onclick=()=>$('leftPanel').classList.toggle('open');
 function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
@@ -908,6 +1002,7 @@ $('clearJointPointsBtn').onclick=()=>{state.jointPoints.clear();refreshJointGuid
 $('generateJointRigBtn').onclick=generateRigFromJointPoints;
 $('jointTypeSelect').addEventListener('change',()=>{if(state.jointPlacementMode)updateJointToolUI()});
 init();
+loadDefaultModel();
 </script>
 </body>
 </html>
