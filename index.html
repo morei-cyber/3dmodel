@@ -1290,7 +1290,7 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048){
      const blob=await canvasBlob(canvas,mime,png?undefined:0.88);
      const bytes=await toBytes(blob);
      if(!bytes?.byteLength)throw new Error('圧縮後の画像データが空です');
-     return {bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\\.[^.]+$/,'')+(png?'.png':'.jpg'),optimized:true};
+     return {bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),optimized:true};
     }catch(error){
      // Texture downsampling is optional. Never block FBX export because Safari cannot encode a canvas.
      console.warn('[MOTION FORGE texture optimization] 元画像で続行します:',error);
