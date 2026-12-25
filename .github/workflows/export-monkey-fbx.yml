@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/export-monkey-fbx.mjs"
+      - "tools/check-index-syntax.mjs"
       - "index.html"
       - "monkey-deity-3d-model-idle.glb"
   workflow_dispatch:
@@ -23,6 +24,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Check MOTION FORGE module syntax
+        run: node tools/check-index-syntax.mjs index.html
 
       - name: Install exporter
         run: |
