@@ -1302,12 +1302,12 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
      if(!ctx)throw new Error('画像Canvasを初期化できません');
      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
      ctx.drawImage(image,0,0,w,h);
-     const jpeg=/^image\\/jpe?g$/i.test(originalMime);
+     const jpeg=/^image\/jpe?g$/i.test(originalMime);
      const mime=jpeg?'image/jpeg':'image/png';
      const blob=await canvasBlob(canvas,mime,jpeg?0.9:undefined);
      const bytes=await toBytes(blob);
      if(!bytes?.byteLength)throw new Error('変換後の画像データが空です');
-     result={bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\\.[^.]+$/,'')+(jpeg?'.jpg':'.png'),optimized:true};
+     result={bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\.[^.]+$/,'')+(jpeg?'.jpg':'.png'),optimized:true};
     }catch(error){
      console.warn('[MOTION FORGE texture optimization] 元画像で続行します:',error);
      result={bytes:original.content,mimeType:original.mimeType,fileName:original.fileName,optimized:false};
