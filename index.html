@@ -930,13 +930,51 @@ function setOffset(b,x=0,y=0,z=0){if(!b)return;const r=state.rest.get(b.uuid);if
 function generateMotionPreset(type){if(type==='embrace'){generateEmbraceAttackPreset();return}if(type==='punch'){generatePunchMotionPreset();return}if(!state.bones.length){toast('先にスケルトン付きモデルを読み込んでね');return}state.customMotionName='MotionForge_'+type;if(state.importedAction){state.importedAction.stop();state.importedAction=null;state.mixer?.stopAllAction()}clearIKTarget();stopCustomPlayback();updateTimelineLength(61);state.keyframes.clear();const L={arm:findMotionBone('upperArm','left'),fore:findMotionBone('foreArm','left'),hand:findMotionBone('hand','left'),thigh:findMotionBone('upperLeg','left'),knee:findMotionBone('lowerLeg','left'),foot:findMotionBone('foot','left')};const R={arm:findMotionBone('upperArm','right'),fore:findMotionBone('foreArm','right'),hand:findMotionBone('hand','right'),thigh:findMotionBone('upperLeg','right'),knee:findMotionBone('lowerLeg','right'),foot:findMotionBone('foot','right')};const hips=findMotionBone('hips'),spine=findMotionBone('spine'),head=findMotionBone('head');const frames=type==='jump'?[0,8,16,24,32,40,50,60]:[0,10,20,30,40,50,60];for(const f of frames){state.bones.forEach(b=>{const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}});const t=f/60*Math.PI*2;const swing=Math.sin(t);if(type==='walk'||type==='run'){const amp=type==='run'?.95:.58;const bend=type==='run'?1.15:.78;setOffset(L.thigh,swing*amp,0,0);setOffset(R.thigh,-swing*amp,0,0);setOffset(L.knee,Math.max(0,-swing)*bend,0,0);setOffset(R.knee,Math.max(0,swing)*bend,0,0);setOffset(L.arm,-swing*amp*.62,0,0);setOffset(R.arm,swing*amp*.62,0,0);setOffset(L.fore,.12+Math.max(0,swing)*.22,0,0);setOffset(R.fore,.12+Math.max(0,-swing)*.22,0,0);if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+Math.abs(Math.sin(t*2))*(type==='run'?.055:.025);setOffset(hips,0,swing*.035,0)}if(spine)setOffset(spine,0,0,swing*.025)}else if(type==='idle'){setOffset(L.arm,Math.sin(t)*.035,0,0);setOffset(R.arm,-Math.sin(t)*.035,0,0);if(hips)setOffset(hips,0,Math.sin(t)*.025,0);if(spine)setOffset(spine,0,0,Math.sin(t)*.018);if(head)setOffset(head,0,Math.sin(t*.5)*.025,0)}else if(type==='jump'){const lift=[0,.08,.35,.7,.72,.45,.12,0][frames.indexOf(f)]||0;const bend=[0,.12,.55,.85,.8,.48,.12,0][frames.indexOf(f)]||0;if(hips){const r=state.rest.get(hips.uuid);hips.position.y=r.position.y+lift*.45}setOffset(L.thigh,-bend,0,0);setOffset(R.thigh,-bend,0,0);setOffset(L.knee,bend*.9,0,0);setOffset(R.knee,bend*.9,0,0);setOffset(L.arm,0,0,1.05*lift/.72);setOffset(R.arm,0,0,-1.05*lift/.72)}else if(type==='wave'){setOffset(R.arm,0,0,-1.35);setOffset(R.fore,.2+Math.sin(t*2)*.55,0,0);setOffset(R.hand,0,Math.sin(t*2)*.3,0);setOffset(L.arm,.12,0,.08);if(spine)setOffset(spine,0,Math.sin(t)*.045,0)}state.keyframes.set(f,capturePose())}setFrame(0);renderTimeline();const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',wave:'手を振る'};toast(labels[type]+'モーションを生成したよ。キーを編集してね');setStatus('rigStatus','モーションプリセット「'+labels[type]+'」を生成。ボーンやキーフレームを自由に編集できます。',true)}
 
 
+function normalizeAIMotionBoneName(name){
+ let n=String(name||'').split(':').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+ const aliases={leftupleg:'leftupperleg',rightupleg:'rightupperleg',leftleg:'leftlowerleg',rightleg:'rightlowerleg',leftarm:'leftupperarm',rightarm:'rightupperarm',leftforearm:'leftlowerarm',rightforearm:'rightlowerarm',spine1:'chest',spine2:'upperchest',lefttoebase:'lefttoes',righttoebase:'righttoes'};
+ return aliases[n]||n;
+}
 function isProtectedAIMotionBone(name){
- const n=String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const n=normalizeAIMotionBoneName(name);
  return /^(hips|pelvis|leftupperleg|leftlowerleg|leftfoot|lefttoes|rightupperleg|rightlowerleg|rightfoot|righttoes)$/.test(n)||/(tail|snake|serpent|coil)/.test(n);
 }
+function convertMotionForgeTracks(data){
+ if(data.rotationFormat!=='quaternion_xyzw')throw new Error('未対応の回転形式です。quaternion_xyzw形式が必要です');
+ if(data.space&&data.space!=='local')throw new Error('ローカル座標のモーションJSONを指定してください');
+ if(!Array.isArray(data.tracks)||!data.tracks.length)throw new Error('tracksが見つかりません');
+ const frameMap=new Map();
+ for(const track of data.tracks){
+  if(!track||typeof track.bone!=='string'||!Array.isArray(track.keyframes)||!track.keyframes.length)continue;
+  const keys=[...track.keyframes].sort((a,b)=>Number(a.frame)-Number(b.frame));
+  const first=keys[0],firstRot=first.rotation;
+  if(!Array.isArray(firstRot)||firstRot.length!==4)throw new Error(track.bone+' の初期rotationが正しくありません');
+  const baseQ=new THREE.Quaternion(Number(firstRot[0]),Number(firstRot[1]),Number(firstRot[2]),Number(firstRot[3])).normalize();
+  const inverseBase=baseQ.clone().invert();
+  const basePos=Array.isArray(first.position)?first.position.map(Number):null;
+  for(const key of keys){
+   const frame=Number(key.frame);
+   if(!Number.isInteger(frame)||frame<0)throw new Error(track.bone+' に不正なframeがあります');
+   const qv=key.rotation;
+   if(!Array.isArray(qv)||qv.length!==4||qv.some(v=>!Number.isFinite(Number(v))))throw new Error(track.bone+' のrotationはクォータニオン4要素で指定してください');
+   const q=new THREE.Quaternion(Number(qv[0]),Number(qv[1]),Number(qv[2]),Number(qv[3])).normalize();
+   const delta=inverseBase.clone().multiply(q).normalize();
+   const spec={rotQuatDelta:[delta.x,delta.y,delta.z,delta.w]};
+   if(basePos&&Array.isArray(key.position)&&key.position.length>=3){
+    spec.posOffset=key.position.slice(0,3).map((v,i)=>Number(v)-basePos[i]);
+   }
+   if(!frameMap.has(frame))frameMap.set(frame,{frame,bones:{}});
+   frameMap.get(frame).bones[track.bone]=spec;
+  }
+ }
+ const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
+ if(frames.length<2)throw new Error('tracksから2つ以上のフレームを作れませんでした');
+ return {...data,frameCount:Number(data.frameCount)||Math.max(...frames.map(f=>f.frame))+1,frames};
+}
 function inspectAIMotionData(input,requireModel=false){
- const data=typeof input==='string'?JSON.parse(input):input;
+ let data=typeof input==='string'?JSON.parse(input):input;
  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('JSONの最上位はオブジェクトにしてください');
+ if(!Array.isArray(data.frames)&&Array.isArray(data.tracks))data=convertMotionForgeTracks(data);
  if(!Array.isArray(data.frames)||data.frames.length<2)throw new Error('framesには2つ以上のキーフレームが必要です');
  const parsedFrames=data.frames.map((key,index)=>{
   if(!key||typeof key!=='object'||Array.isArray(key))throw new Error('frames['+index+']が正しい形式ではありません');
@@ -958,17 +996,20 @@ function inspectAIMotionData(input,requireModel=false){
  for(const item of parsedFrames){if(seen.has(item.frame))throw new Error('同じフレーム番号が重複しています: '+item.frame);seen.add(item.frame)}
  const byName=new Map(state.bones.map(b=>[b.name,b]));
  const byLowerName=new Map(state.bones.map(b=>[String(b.name).toLowerCase(),b]));
+ const byCanonicalName=new Map(state.bones.map(b=>[normalizeAIMotionBoneName(b.name),b]));
  const unknown=new Set(),protectedFromJson=new Set();
  let knownEntries=0;
  for(const key of parsedFrames){
   for(const [name,raw] of Object.entries(key.bones)){
-   const bone=byName.get(name)||byLowerName.get(String(name).toLowerCase());
+   const bone=byName.get(name)||byLowerName.get(String(name).toLowerCase())||byCanonicalName.get(normalizeAIMotionBoneName(name));
    if(!bone){unknown.add(name);continue}
    const spec=Array.isArray(raw)?{rot:raw}:(raw||{});
    if(!spec||typeof spec!=='object'||Array.isArray(spec))throw new Error('ボーン '+name+' の値が正しくありません');
    const rot=spec.rotDeg??spec.rotationDeg??spec.rot??spec.rotation;
+   const quat=spec.rotQuatDelta;
    const pos=spec.posOffset??spec.positionOffset??spec.pos;
    if(rot!==undefined&&(!Array.isArray(rot)||rot.length<3||rot.slice(0,3).some(v=>!Number.isFinite(Number(v)))))throw new Error('ボーン '+name+' のrotは数値3個の配列にしてください');
+   if(quat!==undefined&&(!Array.isArray(quat)||quat.length!==4||quat.some(v=>!Number.isFinite(Number(v)))))throw new Error('ボーン '+name+' のrotQuatDeltaは数値4個の配列にしてください');
    if(pos!==undefined&&(!Array.isArray(pos)||pos.length<3||pos.slice(0,3).some(v=>!Number.isFinite(Number(v)))))throw new Error('ボーン '+name+' のposOffsetは数値3個の配列にしてください');
    if(isProtectedAIMotionBone(bone.name))protectedFromJson.add(bone.name);
    else knownEntries++;
@@ -1025,6 +1066,7 @@ function applyAIMotionData(input){
  const lockProtected=$('lockSnakeBones')?.checked!==false;
  const byName=new Map(state.bones.map(b=>[b.name,b]));
  const byLowerName=new Map(state.bones.map(b=>[String(b.name).toLowerCase(),b]));
+ const byCanonicalName=new Map(state.bones.map(b=>[normalizeAIMotionBoneName(b.name),b]));
  const previous=state.bones.map(b=>({bone:b,position:b.position.clone(),quaternion:b.quaternion.clone()}));
  const nextKeys=new Map();
  let used=0;const skippedProtected=new Set();
@@ -1032,14 +1074,16 @@ function applyAIMotionData(input){
   for(const key of info.frames){
    for(const bone of state.bones){const rest=state.rest.get(bone.uuid);if(rest){bone.position.copy(rest.position);bone.quaternion.copy(rest.quaternion)}}
    for(const [name,raw] of Object.entries(key.bones)){
-    const bone=byName.get(name)||byLowerName.get(String(name).toLowerCase());
+    const bone=byName.get(name)||byLowerName.get(String(name).toLowerCase())||byCanonicalName.get(normalizeAIMotionBoneName(name));
     if(!bone)continue;
     if(lockProtected&&isProtectedAIMotionBone(bone.name)){skippedProtected.add(bone.name);continue}
     const rest=state.rest.get(bone.uuid);if(!rest)continue;
     const spec=Array.isArray(raw)?{rot:raw}:(raw||{});
-    const rot=spec.rotDeg??spec.rotationDeg??spec.rot??spec.rotation??[0,0,0];
+    const rot=spec.rotDeg??spec.rotationDeg??spec.rot??spec.rotation;
+    const quat=spec.rotQuatDelta;
     const pos=spec.posOffset??spec.positionOffset??spec.pos;
-    if(rot){const euler=new THREE.Euler(THREE.MathUtils.degToRad(Number(rot[0])),THREE.MathUtils.degToRad(Number(rot[1])),THREE.MathUtils.degToRad(Number(rot[2])),'XYZ');bone.quaternion.copy(rest.quaternion).multiply(new THREE.Quaternion().setFromEuler(euler))}
+    if(quat){bone.quaternion.copy(rest.quaternion).multiply(new THREE.Quaternion(Number(quat[0]),Number(quat[1]),Number(quat[2]),Number(quat[3])).normalize())}
+    else if(rot){const euler=new THREE.Euler(THREE.MathUtils.degToRad(Number(rot[0])),THREE.MathUtils.degToRad(Number(rot[1])),THREE.MathUtils.degToRad(Number(rot[2])),'XYZ');bone.quaternion.copy(rest.quaternion).multiply(new THREE.Quaternion().setFromEuler(euler))}
     if(pos)bone.position.copy(rest.position).add(new THREE.Vector3(Number(pos[0]),Number(pos[1]),Number(pos[2])));
     used++;
    }
