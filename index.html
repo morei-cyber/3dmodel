@@ -1112,7 +1112,7 @@ function normalizeAIMotionData(source){
  if(Array.isArray(data.frames))return convertMotionFrameList(data,data.frames,'frames / bones形式');
  if(data.frames&&typeof data.frames==='object'){
   const entries=Object.entries(data.frames);
-  if(entries.length&&entries.every(([k])=>/^\\d+$/.test(k))){
+  if(entries.length&&entries.every(([k])=>/^\d+$/.test(k))){
    const rows=entries.map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
    return convertMotionFrameList(data,rows,'frame番号をキーにしたframes形式');
   }
@@ -1120,7 +1120,7 @@ function normalizeAIMotionData(source){
  if(Array.isArray(data.keyframes))return convertMotionFrameList(data,data.keyframes,'keyframes形式');
  if(data.keyframes&&typeof data.keyframes==='object'){
   const entries=Object.entries(data.keyframes);
-  if(entries.length&&entries.every(([k])=>/^\\d+$/.test(k))){
+  if(entries.length&&entries.every(([k])=>/^\d+$/.test(k))){
    const rows=entries.map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
    return convertMotionFrameList(data,rows,'frame番号をキーにしたkeyframes形式');
   }
