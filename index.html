@@ -962,7 +962,7 @@ function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
  const out={};
  const directQuat=motionVector(raw.rotQuatDelta,4);
  if(directQuat)out.rotQuatDelta=directQuat;
- const directPos=motionVector(raw.posOffset??raw.positionOffset??raw.translationDelta,3);
+ const directPos=motionVector(raw.posOffset??raw.positionOffset??raw.translationDelta??raw.pos,3);
  if(directPos)out.posOffset=directPos;
  const quatValue=raw.quaternion??raw.rotationQuaternion??raw.quat;
  if(!out.rotQuatDelta&&quatValue!==undefined){
