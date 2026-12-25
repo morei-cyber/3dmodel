@@ -937,7 +937,7 @@ function normalizeAIMotionBoneName(name){
  const sidePrefix=n.match(/^(l|r)(upperarm|lowerarm|forearm|thigh|upperleg|lowerleg|upleg|leg|calf|shin|foot|hand|shoulder|clavicle|toes)$/);
  if(sideSuffix)n=(sideSuffix[2]==='l'?'left':'right')+sideSuffix[1];
  else if(sidePrefix)n=(sidePrefix[1]==='l'?'left':'right')+sidePrefix[2];
- const aliases={leftupleg:'leftupperleg',rightupleg:'rightupperleg',leftleg:'leftlowerleg',rightleg:'rightlowerleg',leftarm:'leftupperarm',rightarm:'rightupperarm',leftforearm:'leftlowerarm',rightforearm:'rightlowerarm',leftcalf:'leftlowerleg',rightcalf:'rightlowerleg',leftshin:'leftlowerleg',rightshin:'rightlowerleg',leftclavicle:'leftshoulder',rightclavicle:'rightshoulder',spine1:'chest',spine01:'spine',spine2:'upperchest',spine02:'chest',spine03:'upperchest',lefttoebase:'lefttoes',righttoebase:'righttoes'};
+ const aliases={leftupleg:'leftupperleg',rightupleg:'rightupperleg',leftleg:'leftlowerleg',rightleg:'rightlowerleg',leftarm:'leftupperarm',rightarm:'rightupperarm',leftforearm:'leftlowerarm',rightforearm:'rightlowerarm',leftcalf:'leftlowerleg',rightcalf:'rightlowerleg',leftshin:'leftlowerleg',rightshin:'rightlowerleg',leftthigh:'leftupperleg',rightthigh:'rightupperleg',leftclavicle:'leftshoulder',rightclavicle:'rightshoulder',spine1:'chest',spine01:'spine',spine2:'upperchest',spine02:'chest',spine03:'upperchest',lefttoebase:'lefttoes',righttoebase:'righttoes'};
  return aliases[n]||n;
 }
 function isProtectedAIMotionBone(name){
@@ -973,7 +973,7 @@ function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
  if(!out.rotQuatDelta&&quatValue!==undefined){
   const q=motionVector(quatValue,4);if(q)out.__absoluteQuaternion=q;
  }
- let rotation=raw.rotDeg??raw.rotationDeg??raw.rot??raw.euler??raw.rotationEuler;
+ let rotation=raw.rotDeg??raw.rotationDeg??raw.rot??raw.euler??raw.eulerAngles??raw.rotationEuler??raw.rotation_euler;
  if(rotation===undefined&&raw.rotation!==undefined){
   const candidate=motionVector(raw.rotation,4);
   if(candidate)out.__absoluteQuaternion=candidate;
@@ -1110,10 +1110,21 @@ function normalizeAIMotionData(source){
  }
  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('JSONの最上位はオブジェクトにしてください');
  if(Array.isArray(data.frames))return convertMotionFrameList(data,data.frames,'frames / bones形式');
+ if(data.frames&&typeof data.frames==='object'){
+  const entries=Object.entries(data.frames);
+  if(entries.length&&entries.every(([k])=>/^\\d+$/.test(k))){
+   const rows=entries.map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
+   return convertMotionFrameList(data,rows,'frame番号をキーにしたframes形式');
+  }
+ }
  if(Array.isArray(data.keyframes))return convertMotionFrameList(data,data.keyframes,'keyframes形式');
  if(data.keyframes&&typeof data.keyframes==='object'){
-  const rows=Object.entries(data.keyframes).map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
-  return convertMotionFrameList(data,rows,'frame番号をキーにしたkeyframes形式');
+  const entries=Object.entries(data.keyframes);
+  if(entries.length&&entries.every(([k])=>/^\\d+$/.test(k))){
+   const rows=entries.map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
+   return convertMotionFrameList(data,rows,'frame番号をキーにしたkeyframes形式');
+  }
+  return convertMotionTrackList(data,entries.map(([bone,value])=>({bone,...(Array.isArray(value)?{keyframes:value}:value)})),'ボーン別keyframes形式');
  }
  if(data.tracks&&(Array.isArray(data.tracks)||typeof data.tracks==='object'))return convertMotionTrackList(data,data.tracks,Array.isArray(data.tracks)?'tracks / keyframes形式':'tracksオブジェクト形式');
  if(Array.isArray(data.bones))return convertMotionTrackList(data,data.bones.map(b=>({...b,bone:b.bone||b.name||b.node})).filter(b=>b.bone),'bones配列形式');
