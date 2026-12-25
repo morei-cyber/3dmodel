@@ -1284,7 +1284,7 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
    const task=(async()=>{
     let canvas=null;
     try{
-     const scale=maxEdge/Math.max(width,height),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+     const scale=Math.min(1,maxEdge/Math.max(width,height)),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
      canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
      const ctx=canvas.getContext('2d',{alpha:true});
      if(!ctx)throw new Error('画像Canvasを初期化できません');
