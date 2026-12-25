@@ -416,7 +416,7 @@ function makeClipFromJson(root, motionPath) {
 async function main() {
   const input = path.resolve(process.argv[2] || "monkey-deity-3d-model-idle.glb");
   const output = path.resolve(process.argv[3] || "Monkey_Deity_Serpent_Grand_Cast_v3.fbx");
-  const motionFile = path.resolve(process.argv[4] || "serpent_grand_cast_v3.json");
+  const motionFile = path.resolve(process.argv[4] || path.join(path.dirname(input), "serpent_grand_cast_v3.json"));
   if (!fs.existsSync(input)) throw new Error("Source GLB not found: " + input);
   const sourceBytes = fs.readFileSync(input);
   const parsed = parseGlb(sourceBytes);
