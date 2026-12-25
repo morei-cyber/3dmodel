@@ -481,7 +481,7 @@ input[type=range]{min-height:25px}
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">Claudeなどが作成したJSONをファイルから直接読み込めます。適用後は下の再生ボタンで確認し、問題なければこの画面からFBXを書き出せます。</div>
+    <div class="tool-note">AIが出力した複数タイプのモーションJSONを自動判別します。frames / keyframes / tracks / bones別形式、Three.js AnimationClip JSONに対応。適用後に再生し、FBXへ書き出せます。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
@@ -931,7 +931,7 @@ function generateMotionPreset(type){if(type==='embrace'){generateEmbraceAttackPr
 
 
 function normalizeAIMotionBoneName(name){
- let n=String(name||'').split(':').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+ let n=String(name||'').split(':').pop().replace(/^.*\//,'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const aliases={leftupleg:'leftupperleg',rightupleg:'rightupperleg',leftleg:'leftlowerleg',rightleg:'rightlowerleg',leftarm:'leftupperarm',rightarm:'rightupperarm',leftforearm:'leftlowerarm',rightforearm:'rightlowerarm',spine1:'chest',spine2:'upperchest',lefttoebase:'lefttoes',righttoebase:'righttoes'};
  return aliases[n]||n;
 }
@@ -939,42 +939,180 @@ function isProtectedAIMotionBone(name){
  const n=normalizeAIMotionBoneName(name);
  return /^(hips|pelvis|leftupperleg|leftlowerleg|leftfoot|lefttoes|rightupperleg|rightlowerleg|rightfoot|righttoes)$/.test(n)||/(tail|snake|serpent|coil)/.test(n);
 }
-function convertMotionForgeTracks(data){
- if(data.rotationFormat!=='quaternion_xyzw')throw new Error('未対応の回転形式です。quaternion_xyzw形式が必要です');
- if(data.space&&data.space!=='local')throw new Error('ローカル座標のモーションJSONを指定してください');
- if(!Array.isArray(data.tracks)||!data.tracks.length)throw new Error('tracksが見つかりません');
- const frameMap=new Map();
- for(const track of data.tracks){
-  if(!track||typeof track.bone!=='string'||!Array.isArray(track.keyframes)||!track.keyframes.length)continue;
-  const keys=[...track.keyframes].sort((a,b)=>Number(a.frame)-Number(b.frame));
-  const first=keys[0],firstRot=first.rotation;
-  if(!Array.isArray(firstRot)||firstRot.length!==4)throw new Error(track.bone+' の初期rotationが正しくありません');
-  const baseQ=new THREE.Quaternion(Number(firstRot[0]),Number(firstRot[1]),Number(firstRot[2]),Number(firstRot[3])).normalize();
-  const inverseBase=baseQ.clone().invert();
-  const basePos=Array.isArray(first.position)?first.position.map(Number):null;
-  for(const key of keys){
-   const frame=Number(key.frame);
-   if(!Number.isInteger(frame)||frame<0)throw new Error(track.bone+' に不正なframeがあります');
-   const qv=key.rotation;
-   if(!Array.isArray(qv)||qv.length!==4||qv.some(v=>!Number.isFinite(Number(v))))throw new Error(track.bone+' のrotationはクォータニオン4要素で指定してください');
-   const q=new THREE.Quaternion(Number(qv[0]),Number(qv[1]),Number(qv[2]),Number(qv[3])).normalize();
-   const delta=inverseBase.clone().multiply(q).normalize();
-   const spec={rotQuatDelta:[delta.x,delta.y,delta.z,delta.w]};
-   if(basePos&&Array.isArray(key.position)&&key.position.length>=3){
-    spec.posOffset=key.position.slice(0,3).map((v,i)=>Number(v)-basePos[i]);
-   }
-   if(!frameMap.has(frame))frameMap.set(frame,{frame,bones:{}});
-   frameMap.get(frame).bones[track.bone]=spec;
+function motionVector(value,size){
+ if(Array.isArray(value)&&value.length>=size){const out=value.slice(0,size).map(Number);return out.every(Number.isFinite)?out:null}
+ if(value&&typeof value==='object'){
+  const keys=size===4?['x','y','z','w']:['x','y','z'];
+  const out=keys.map(k=>Number(value[k]));
+  return out.every(Number.isFinite)?out:null;
+ }
+ return null;
+}
+function motionAngleIsRadians(data,track){
+ const unit=String(track?.angleUnit||track?.rotationUnit||data.angleUnit||data.rotationUnit||'').toLowerCase();
+ return unit==='rad'||unit==='radian'||unit==='radians';
+}
+function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
+ if(Array.isArray(raw)){
+  if(raw.length===4)return {__absoluteQuaternion:motionVector(raw,4)};
+  if(raw.length>=3)return {rot:raw.slice(0,3).map(Number)};
+  return {};
+ }
+ if(!raw||typeof raw!=='object')return {};
+ const out={};
+ const directQuat=motionVector(raw.rotQuatDelta,4);
+ if(directQuat)out.rotQuatDelta=directQuat;
+ const directPos=motionVector(raw.posOffset??raw.positionOffset??raw.translationDelta,3);
+ if(directPos)out.posOffset=directPos;
+ const quatValue=raw.quaternion??raw.rotationQuaternion??raw.quat;
+ if(!out.rotQuatDelta&&quatValue!==undefined){
+  const q=motionVector(quatValue,4);if(q)out.__absoluteQuaternion=q;
+ }
+ let rotation=raw.rotDeg??raw.rotationDeg??raw.rot??raw.euler??raw.rotationEuler;
+ if(rotation===undefined&&raw.rotation!==undefined){
+  const candidate=motionVector(raw.rotation,4);
+  if(candidate)out.__absoluteQuaternion=candidate;
+  else rotation=raw.rotation;
+ }
+ if(rotation!==undefined&&!out.rotQuatDelta&&!out.__absoluteQuaternion){
+  const e=motionVector(rotation,3);
+  if(e){
+   const radians=raw.rotationRadians===true||motionAngleIsRadians(data,trackMeta);
+   out.rot=radians?e.map(v=>v*180/Math.PI):e;
   }
  }
+ if(!out.posOffset){
+  const p=raw.position??raw.translation??raw.location;
+  if(p!==undefined){const v=motionVector(p,3);if(v)out.__absolutePosition=v}
+ }
+ return out;
+}
+function finishMotionFrameConversion(data,frameMap,formatLabel){
  const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
- if(frames.length<2)throw new Error('tracksから2つ以上のフレームを作れませんでした');
- return {...data,frameCount:Number(data.frameCount)||Math.max(...frames.map(f=>f.frame))+1,frames};
+ if(frames.length<2)throw new Error('JSONから2つ以上のキーフレームを作れませんでした');
+ const baseQuaternions=new Map(),basePositions=new Map();
+ for(const frame of frames){
+  for(const [bone,spec] of Object.entries(frame.bones||{})){
+   if(spec.__absoluteQuaternion){
+    if(!baseQuaternions.has(bone))baseQuaternions.set(bone,new THREE.Quaternion(...spec.__absoluteQuaternion).normalize());
+    const base=baseQuaternions.get(bone);
+    const q=new THREE.Quaternion(...spec.__absoluteQuaternion).normalize();
+    const delta=base.clone().invert().multiply(q).normalize();
+    spec.rotQuatDelta=[delta.x,delta.y,delta.z,delta.w];
+    delete spec.__absoluteQuaternion;
+   }
+   if(spec.__absolutePosition){
+    if(!basePositions.has(bone))basePositions.set(bone,spec.__absolutePosition.slice());
+    const base=basePositions.get(bone);
+    spec.posOffset=spec.__absolutePosition.map((v,i)=>v-base[i]);
+    delete spec.__absolutePosition;
+   }
+  }
+ }
+ return {...data,frames,frameCount:Number(data.frameCount)||frames[frames.length-1].frame+1,_mfFormatLabel:formatLabel};
+}
+function poseFromMotionRow(row){
+ return row.bones??row.pose??row.joints??row.transforms??row.skeleton??row.channels??null;
+}
+function motionFrameNumber(row,index,fps){
+ const explicit=row.frame??row.frameIndex??row.index;
+ if(explicit!==undefined&&Number.isFinite(Number(explicit)))return Math.round(Number(explicit));
+ const time=row.time??row.timestamp??row.t;
+ if(time!==undefined&&Number.isFinite(Number(time)))return Math.round(Number(time)*fps);
+ return index;
+}
+function convertMotionFrameList(data,rows,label){
+ const fps=Number(data.fps||data.frameRate||30);
+ const frameMap=new Map();
+ rows.forEach((row,index)=>{
+  if(!row||typeof row!=='object'||Array.isArray(row))return;
+  const frame=motionFrameNumber(row,index,fps);
+  if(!Number.isInteger(frame)||frame<0)throw new Error('キーフレーム番号が正しくありません');
+  const pose=poseFromMotionRow(row);
+  if(!pose||typeof pose!=='object'||Array.isArray(pose))throw new Error('キーフレームにbones / pose / joints形式のボーン情報がありません');
+  if(!frameMap.has(frame))frameMap.set(frame,{frame,bones:{}});
+  const target=frameMap.get(frame).bones;
+  for(const [bone,raw] of Object.entries(pose))target[bone]=normalizeMotionBoneSpec(raw,data);
+ });
+ return finishMotionFrameConversion(data,frameMap,label);
+}
+function motionTrackBoneAndProperty(track){
+ const raw=String(track.name||track.path||track.target||track.bone||track.node||'');
+ const match=raw.match(/(?:\.bones)?\[([^\]]+)\]\.(quaternion|position|rotation|scale)$/i);
+ if(match)return {bone:match[1],property:match[2].toLowerCase()};
+ const suffix=raw.match(/^(.*?)[./:](quaternion|position|rotation|scale)$/i);
+ if(suffix)return {bone:suffix[1].replace(/^.*\/骨骼\//,''),property:suffix[2].toLowerCase()};
+ return {bone:String(track.bone||track.node||raw),property:String(track.property||track.type||'rotation').toLowerCase()};
+}
+function convertMotionTrackList(data,sourceTracks,label){
+ const fps=Number(data.fps||data.frameRate||30);
+ const frameMap=new Map();
+ const tracks=Array.isArray(sourceTracks)?sourceTracks:Object.entries(sourceTracks||{}).map(([bone,value])=>({bone,...(Array.isArray(value)?{keyframes:value}:value)}));
+ const ensure=(frame)=>{if(!frameMap.has(frame))frameMap.set(frame,{frame,bones:{}});return frameMap.get(frame).bones};
+ for(const track of tracks){
+  if(!track||typeof track!=='object')continue;
+  const meta=motionTrackBoneAndProperty(track);
+  const bone=String(track.bone||track.boneName||track.nodeName||meta.bone||'').trim();
+  if(!bone)continue;
+  if(Array.isArray(track.keyframes)&&track.keyframes.length){
+   for(let i=0;i<track.keyframes.length;i++){
+    const key=track.keyframes[i]||{};
+    const frame=motionFrameNumber(key,i,fps);
+    const target=ensure(frame);
+    const existing=target[bone]||{};
+    const spec=normalizeMotionBoneSpec(key,data,track);
+    Object.assign(existing,spec);
+    target[bone]=existing;
+   }
+   continue;
+  }
+  if(Array.isArray(track.times)&&Array.isArray(track.values)){
+   const property=meta.property;
+   const width=property==='quaternion'||String(track.type||'').toLowerCase().includes('quaternion')?4:3;
+   if(track.values.length<track.times.length*width)throw new Error(bone+' のvalues配列の長さが不足しています');
+   for(let i=0;i<track.times.length;i++){
+    const frame=Math.max(0,Math.round(Number(track.times[i])*fps));
+    const values=track.values.slice(i*width,(i+1)*width).map(Number);
+    if(!values.every(Number.isFinite))throw new Error(bone+' のvaluesに数値以外が含まれています');
+    const target=ensure(frame),spec=target[bone]||{};
+    if(property==='position')spec.__absolutePosition=values.slice(0,3);
+    else if(property==='quaternion'||width===4)spec.__absoluteQuaternion=values.slice(0,4);
+    else if(property==='rotation'){
+     const radians=String(track.angleUnit||data.angleUnit||'').toLowerCase().startsWith('rad')||String(track.type||'').toLowerCase()==='vector';
+     spec.rot=radians?values.map(v=>v*180/Math.PI):values;
+    }
+    target[bone]=spec;
+   }
+  }
+ }
+ return finishMotionFrameConversion(data,frameMap,label);
+}
+function normalizeAIMotionData(source){
+ let data=source;
+ for(let i=0;i<4;i++){
+  if(!data||typeof data!=='object'||Array.isArray(data))break;
+  const nested=data.animation??data.motion??data.clip;
+  if(nested&&typeof nested==='object'&&!Array.isArray(nested)){data={...data,...nested};break}
+  if(data.data&&typeof data.data==='object'&&!Array.isArray(data.data)&&!data.frames&&!data.tracks&&!data.keyframes){data=data.data;continue}
+  break;
+ }
+ if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('JSONの最上位はオブジェクトにしてください');
+ if(Array.isArray(data.frames))return convertMotionFrameList(data,data.frames,'frames / bones形式');
+ if(Array.isArray(data.keyframes))return convertMotionFrameList(data,data.keyframes,'keyframes形式');
+ if(data.keyframes&&typeof data.keyframes==='object'){
+  const rows=Object.entries(data.keyframes).map(([frame,value])=>({frame:Number(frame),...(value?.bones||value?.pose?value:{bones:value})}));
+  return convertMotionFrameList(data,rows,'frame番号をキーにしたkeyframes形式');
+ }
+ if(data.tracks&&(Array.isArray(data.tracks)||typeof data.tracks==='object'))return convertMotionTrackList(data,data.tracks,Array.isArray(data.tracks)?'tracks / keyframes形式':'tracksオブジェクト形式');
+ if(data.bones&&typeof data.bones==='object'&&!Array.isArray(data.bones)){
+  const boneTracks=Object.entries(data.bones).map(([bone,value])=>({bone,...(Array.isArray(value)?{keyframes:value}:value)}));
+  return convertMotionTrackList(data,boneTracks,'bones別キーフレーム形式');
+ }
+ throw new Error('対応するモーションJSON形式を判別できません。frames / keyframes / tracks / bones のいずれかを含む形式を指定してください');
 }
 function inspectAIMotionData(input,requireModel=false){
- let data=typeof input==='string'?JSON.parse(input):input;
- if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('JSONの最上位はオブジェクトにしてください');
- if(!Array.isArray(data.frames)&&Array.isArray(data.tracks))data=convertMotionForgeTracks(data);
+ const parsed=typeof input==='string'?JSON.parse(input):input;
+ const data=normalizeAIMotionData(parsed);
  if(!Array.isArray(data.frames)||data.frames.length<2)throw new Error('framesには2つ以上のキーフレームが必要です');
  const parsedFrames=data.frames.map((key,index)=>{
   if(!key||typeof key!=='object'||Array.isArray(key))throw new Error('frames['+index+']が正しい形式ではありません');
@@ -989,7 +1127,7 @@ function inspectAIMotionData(input,requireModel=false){
  const frameCount=Number.isFinite(requestedCount)&&requestedCount>0?Math.round(requestedCount):maxFrameInData+1;
  if(!Number.isInteger(frameCount)||frameCount<2||frameCount>1800)throw new Error('frameCountは2〜1800の範囲にしてください');
  if(maxFrameInData>=frameCount)throw new Error('frameCountより大きいフレーム番号があります');
- const rawFps=data.fps==null?30:Number(data.fps);
+ const rawFps=data.fps==null?(data.frameRate==null?30:Number(data.frameRate)):Number(data.fps);
  if(!Number.isFinite(rawFps)||rawFps<1||rawFps>120)throw new Error('fpsは1〜120の数値にしてください');
  const fps=rawFps;
  const seen=new Set();
@@ -1017,7 +1155,7 @@ function inspectAIMotionData(input,requireModel=false){
  }
  if(requireModel&&!state.bones.length)throw new Error('先にスケルトン付きモデルを読み込んでください');
  if(requireModel&&knownEntries===0)throw new Error('このJSONに現在のモデルで動かせるボーンがありません。ボーン名を確認してください');
- return {data,frames:parsedFrames,frameCount,fps,unknownBones:[...unknown],protectedBones:[...protectedFromJson],knownEntries};
+ return {data,frames:parsedFrames,frameCount,fps,unknownBones:[...unknown],protectedBones:[...protectedFromJson],knownEntries,formatLabel:data._mfFormatLabel||'モーションJSON'};
 }
 
 function generateEmbraceAttackPreset(){
@@ -1379,7 +1517,7 @@ $('aiMotionFile').addEventListener('change',async e=>{
  try{
   const text=await file.text();const info=inspectAIMotionData(text,false);
   $('aiMotionData').value=text;
-  $('aiMotionStatus').textContent='読み込み済み：'+file.name+'\n'+(info.data.name||'AI_Motion')+' / '+info.frames.length+'キー / '+info.frameCount+'フレーム / '+info.fps+' FPS\n「JSONを適用」を押すとモデルに反映します。';
+  $('aiMotionStatus').textContent='読み込み済み：'+file.name+'\n形式：'+info.formatLabel+'\n'+(info.data.name||'AI_Motion')+' / '+info.frames.length+'キー / '+info.frameCount+'フレーム / '+info.fps+' FPS\n「JSONを適用」を押すとモデルに反映します。';
   toast('モーションJSONを読み込んだよ');
  }catch(err){$('aiMotionStatus').textContent='JSON読み込みエラー：'+(err?.message||String(err));toast('JSONを読み込めませんでした')}
  e.target.value='';
