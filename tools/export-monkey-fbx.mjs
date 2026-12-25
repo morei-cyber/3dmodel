@@ -314,9 +314,109 @@ function makePunchClip(root, fps = 30, frameCount = 180) {
   return new THREE.AnimationClip("Serpent_Spirit_Grand_Cast_6s", frameCount / fps, tracks);
 }
 
+
+function makeClipFromJson(root, motionPath) {
+  const motion = JSON.parse(fs.readFileSync(motionPath, "utf8"));
+  const fps = Number(motion.fps || 30);
+  const frameCount = Number(motion.frameCount || 0);
+  const sourceFrames = Array.isArray(motion.frames) ? [...motion.frames] : [];
+
+  if (!Number.isFinite(fps) || fps <= 0) throw new Error("Invalid motion FPS.");
+  if (!Number.isInteger(frameCount) || frameCount < 2 || frameCount > 1800) throw new Error("Invalid motion frameCount.");
+  if (sourceFrames.length < 2) throw new Error("Motion JSON needs at least two keyframes.");
+
+  sourceFrames.sort((a, b) => Number(a.frame) - Number(b.frame));
+  if (sourceFrames[0].frame !== 0 || sourceFrames[sourceFrames.length - 1].frame !== frameCount - 1) {
+    throw new Error("Motion keyframes must cover frame 0 through frameCount - 1.");
+  }
+  for (let i = 0; i < sourceFrames.length; i++) {
+    const frame = Number(sourceFrames[i].frame);
+    if (!Number.isInteger(frame) || frame < 0 || frame >= frameCount) throw new Error("Motion contains an out-of-range frame.");
+    if (i && frame <= Number(sourceFrames[i - 1].frame)) throw new Error("Motion keyframe numbers must be unique.");
+  }
+
+  const protectedNames = new Set([
+    "Hips", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "LeftToes",
+    "RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"
+  ]);
+  const motionBoneNames = [...new Set(sourceFrames.flatMap((f) => Object.keys(f.bones || {})))].sort();
+  const forbidden = motionBoneNames.filter((name) => protectedNames.has(name));
+  if (forbidden.length) throw new Error("Motion attempts to move protected snake/hip bones: " + forbidden.join(", "));
+
+  const boneMap = new Map();
+  root.traverse((object) => { if (object.isBone) boneMap.set(object.name, object); });
+  const missing = motionBoneNames.filter((name) => !boneMap.has(name));
+  if (missing.length) throw new Error("Motion refers to bones missing from the source GLB: " + missing.join(", "));
+
+  const times = Array.from({ length: frameCount }, (_, frame) => frame / fps);
+  const tracks = [];
+
+  for (const name of motionBoneNames) {
+    const bone = boneMap.get(name);
+    const restQ = bone.quaternion.clone();
+    const restP = bone.position.clone();
+
+    const samples = sourceFrames.map((key) => {
+      const spec = key.bones?.[name] || {};
+      const rot = spec.rot || [0, 0, 0];
+      if (!Array.isArray(rot) || rot.length !== 3 || rot.some((v) => !Number.isFinite(Number(v)))) {
+        throw new Error("Invalid rotation vector for " + name + " at frame " + key.frame + ".");
+      }
+      const euler = new THREE.Euler(
+        THREE.MathUtils.degToRad(Number(rot[0])),
+        THREE.MathUtils.degToRad(Number(rot[1])),
+        THREE.MathUtils.degToRad(Number(rot[2])),
+        "XYZ"
+      );
+      const quaternion = restQ.clone().multiply(new THREE.Quaternion().setFromEuler(euler));
+
+      const offset = spec.posOffset || [0, 0, 0];
+      if (!Array.isArray(offset) || offset.length !== 3 || offset.some((v) => !Number.isFinite(Number(v)))) {
+        throw new Error("Invalid position offset for " + name + " at frame " + key.frame + ".");
+      }
+      const position = restP.clone().add(new THREE.Vector3(Number(offset[0]), Number(offset[1]), Number(offset[2])));
+      return { frame: Number(key.frame), quaternion, position };
+    });
+
+    const quaternionValues = [];
+    const positionValues = [];
+    let segment = 0;
+
+    for (let frame = 0; frame < frameCount; frame++) {
+      while (segment < samples.length - 2 && frame > samples[segment + 1].frame) segment++;
+      const a = samples[segment], b = samples[segment + 1];
+      const rawT = Math.max(0, Math.min(1, (frame - a.frame) / Math.max(1, b.frame - a.frame)));
+      const q = a.quaternion.clone().slerp(b.quaternion, rawT);
+      quaternionValues.push(q.x, q.y, q.z, q.w);
+      positionValues.push(
+        a.position.x + (b.position.x - a.position.x) * rawT,
+        a.position.y + (b.position.y - a.position.y) * rawT,
+        a.position.z + (b.position.z - a.position.z) * rawT
+      );
+    }
+
+    tracks.push(new THREE.QuaternionKeyframeTrack(name + ".quaternion", times, quaternionValues));
+    if (sourceFrames.some((key) => Array.isArray(key.bones?.[name]?.posOffset))) {
+      tracks.push(new THREE.VectorKeyframeTrack(name + ".position", times, positionValues));
+    }
+  }
+
+  const clip = new THREE.AnimationClip(motion.name || "Serpent_Grand_Cast_v3", frameCount / fps, tracks);
+  clip.userData = {
+    sourceKeyframes: sourceFrames.length,
+    animatedBones: motionBoneNames,
+    fps,
+    frameCount,
+    protectedBonesUntouched: true,
+    interpolation: "Linear key-time spacing with quaternion SLERP; local XYZ degree offsets relative to GLB rest pose"
+  };
+  return clip;
+}
+
 async function main() {
   const input = path.resolve(process.argv[2] || "monkey-deity-3d-model-idle.glb");
-  const output = path.resolve(process.argv[3] || "Monkey_Deity_Serpent_Spell.fbx");
+  const output = path.resolve(process.argv[3] || "Monkey_Deity_Serpent_Grand_Cast_v3.fbx");
+  const motionFile = path.resolve(process.argv[4] || "serpent_grand_cast_v3.json");
   if (!fs.existsSync(input)) throw new Error("Source GLB not found: " + input);
   const sourceBytes = fs.readFileSync(input);
   const parsed = parseGlb(sourceBytes);
@@ -334,7 +434,7 @@ async function main() {
   const textures = await attachOptimizedTexturePayloads(gltf, parsed);
   if (textures.length < 3) throw new Error("Expected at least three texture bindings; found " + textures.length + ".");
 
-  const clip = makePunchClip(root);
+  const clip = makeClipFromJson(root, motionFile);
   const warnings = [];
   const bytes = exportCharacterFbx({ object3D: root, animations: [clip], frameRate: 30 }, {
     target: "blender",
@@ -343,7 +443,7 @@ async function main() {
     bakeAnimations: true,
     embedTextures: true,
     textureTransformMode: "blender",
-    frameRate: 30,
+    frameRate: clip.userData.fps,
     compressArrayBytes: (array) => zlibSync(array, { level: 7 }),
     warnings,
     onWarning: (warning) => console.warn("[FBX warning]", warning)
@@ -363,10 +463,15 @@ async function main() {
     bytes: bytes.byteLength,
     megabytes: Number((bytes.byteLength / 1024 / 1024).toFixed(2)),
     animation: clip.name,
+    motionSource: path.basename(motionFile),
+    sourceKeyframes: clip.userData.sourceKeyframes,
+    animatedBones: clip.userData.animatedBones,
+    protectedBonesUntouched: clip.userData.protectedBonesUntouched,
+    interpolation: clip.userData.interpolation,
     motionStyle: "Grounded serpent coil, exaggerated two-arm wide sweeps, broad overhead arcs, large orb-gathering circles, dramatic one-arm forward spell release and wide follow-through. Snake lower body remains planted.",
     durationSeconds: clip.duration,
-    fps: 30,
-    frames: 180,
+    fps: clip.userData.fps,
+    frames: clip.userData.frameCount,
     bones: boneNames.length,
     textureBindings: textures.length,
     textures,
