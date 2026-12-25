@@ -1422,12 +1422,12 @@ function makeCustomClip(){
 
 $('exportFBXBtn').onclick=async()=>{
  if(!state.model){toast('先にモデルを読み込んでね');return}
- const btn=$('exportFBXBtn');let textureRestore=null;
+ const btn=$('exportFBXBtn');let textureRestore=null,textureStats=null;
  try{
   stopCustomPlayback();btn.disabled=true;btn.textContent='FBX書き出し中…';setStatus('loadStatus','モーション・色・圧縮データをFBXへ変換中…');
   const customClip=makeCustomClip();
   if(!customClip)throw new Error('タイムラインに独自モーションがありません。AI Motion Bridgeまたはプリセットで動きを作ってから書き出してください。IdleだけのFBXは作成しません。');
-  if($('downsampleFbxTextures').checked){const optimized=await prepareFbxTexturePayloads(state.model,2048);textureRestore=optimized.restore;console.info('[MOTION FORGE FBX textures]',optimized)}
+  if($('downsampleFbxTextures').checked){textureStats=await prepareFbxTexturePayloads(state.model,2048);textureRestore=textureStats.restore;console.info('[MOTION FORGE FBX textures]',textureStats)}
   const {exportCharacterFbx,validateFbxBinary}=await import('three-js-fbx-exporter');
   let zlibSync=null;try{({zlibSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'))}catch(compressError){console.warn('[MOTION FORGE] fflate compression unavailable; exporting without array compression',compressError)}
   const clips=$('includeIdleFbx').checked?[...state.clips,customClip]:[customClip];
@@ -1440,9 +1440,9 @@ $('exportFBXBtn').onclick=async()=>{
   const base=($('modelName').value||'character').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_\-ぁ-んァ-ヶ一-龠]/g,'_');
   downloadBlob(new Blob([bytes],{type:'application/octet-stream'}),base+'_'+(state.customMotionName||'animation')+'.fbx');
   const mb=(bytes.byteLength/1024/1024).toFixed(2),textureCount=(()=>{let n=0;state.model.traverse(o=>{for(const m of (Array.isArray(o.material)?o.material:(o.material?[o.material]:[])))for(const v of Object.values(m||{}))if(v?.isTexture&&v.userData?.content)n++});return n})();
-  const warningText=warnings.length?' · '+warnings.length+' warnings':'';const textureMode=$('downsampleFbxTextures').checked?'2K':'original';
-  setStatus('loadStatus','FBX検証OK：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+' / '+textureMode+warningText,true);
-  toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+(zlibSync?' · arrays compressed':''));
+  const warningText=warnings.length?' · '+warnings.length+' warnings':'';const textureMode=$('downsampleFbxTextures').checked?'2K':'original';const textureNote=textureStats?.fallbackImages?' / 元画像で継続 '+textureStats.fallbackImages+'件':'';
+  setStatus('loadStatus','FBX検証OK：'+clips.map(c=>c.name).join(', ')+' / '+mb+' MB / texture payload '+textureCount+' / '+textureMode+textureNote+warningText,true);
+  toast('色・モーション付きFBXを書き出しました（'+mb+' MB）'+(textureStats?.fallbackImages?' · 一部テクスチャは元画像を使用':'')+(zlibSync?' · arrays compressed':''));
  }catch(e){console.error(e);setStatus('loadStatus','FBX書き出しエラー：'+(e?.message||String(e)));toast('FBX書き出しエラー：'+(e?.message||String(e)))}
  finally{if(textureRestore)textureRestore();btn.disabled=false;btn.textContent='Export FBX'}
 };
