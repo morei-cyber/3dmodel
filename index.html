@@ -273,8 +273,10 @@ input[type=range]{min-height:25px}
 .ai-motion-status{font-size:10px;color:#8c98ac;line-height:1.5;margin-top:7px;min-height:15px}
 .model-source-note{font-size:10px;color:#86dcb2;line-height:1.4}
 @media(max-width:680px){.fbx-option{font-size:8px;gap:3px}.ai-motion-json{min-height:80px}}
-/* Motion panel can be closed on every screen size and reopened from the モーション tab. */
+/* Motion panel can be closed on every screen size and reopened from either visible button. */
 #rightPanel{display:block!important}
+.motion-panel-reopen{display:none!important;background:#29264c!important;border-color:#6961b6!important;color:#e3e0ff!important;font-weight:800!important;box-shadow:0 5px 18px #0008}
+body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;align-items:center;justify-content:center}
 @media(min-width:901px){
  #motionToggle{display:inline-flex!important;align-items:center;font-size:11px!important;padding:7px 10px!important}
  #rightPanel{transform:translateX(105%)!important}
@@ -403,7 +405,7 @@ input[type=range]{min-height:25px}
 </aside>
 <section class="viewport" id="viewport">
   <div class="viewport-hud"><div class="hud-chip" id="viewportModelName">NO MODEL</div><div class="hud-chip" id="viewportRigState">RIG: NONE</div><div class="hud-chip workflow-hint">モデルを選択 → モーション作成 → FBX / GLB出力</div></div>
-  <div class="viewport-tools"><button id="assetLibraryBtn">▦ 小物ライブラリ</button><button id="gridBtn">Grid: ON</button><button id="autoRotateBtn">Auto Rotate: OFF</button><button id="fitBtn">Fit Model</button></div>
+  <div class="viewport-tools"><button id="reopenMotionPanelBtn" class="motion-panel-reopen" type="button" aria-controls="rightPanel">⚙ モーションパネルを開く</button><button id="assetLibraryBtn">▦ 小物ライブラリ</button><button id="gridBtn">Grid: ON</button><button id="autoRotateBtn">Auto Rotate: OFF</button><button id="fitBtn">Fit Model</button></div>
   <div class="empty-state" id="emptyState"><div class="empty-card"><div class="empty-icon">⬡</div><h2>最初にモデルファイルを選択</h2><p>端末内に保存しているFBX・GLB・GLTFを読み込んでください。読み込んだモデルをそのまま編集し、モーションを作成できます。</p><div><span class="pill">30 FPS</span><span class="pill">FBX / GLB / GLTF</span></div><button class="primary" id="emptyImportBtn">ファイルを選択</button></div></div>
   <div class="toast" id="toast"></div>
 </section>
@@ -678,7 +680,8 @@ input[type=range]{min-height:25px}
     });
     bindFallback('leftToggle',()=>{document.getElementById('leftPanel')?.classList.toggle('open');const panel=document.getElementById('rightPanel');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.getElementById('motionToggle')?.setAttribute('aria-expanded','false')});
     bindFallback('motionToggle',()=>{const panel=document.getElementById('rightPanel');const open=!panel?.classList.contains('open');panel?.classList.toggle('open',open);panel?.setAttribute('aria-hidden',String(!open));document.getElementById('leftPanel')?.classList.remove('open');document.getElementById('motionToggle')?.setAttribute('aria-expanded',String(!!open))});
-    bindFallback('closeToolsBtn',()=>{const panel=document.getElementById('rightPanel');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.getElementById('motionToggle')?.setAttribute('aria-expanded','false')});
+    bindFallback('closeToolsBtn',()=>{const panel=document.getElementById('rightPanel');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.getElementById('motionToggle')?.setAttribute('aria-expanded','false');document.body.classList.add('motion-panel-closed')});
+    bindFallback('reopenMotionPanelBtn',()=>{const panel=document.getElementById('rightPanel');panel?.classList.add('open');panel?.setAttribute('aria-hidden','false');document.getElementById('motionToggle')?.setAttribute('aria-expanded','true');document.getElementById('leftPanel')?.classList.remove('open');document.body.classList.remove('motion-panel-closed')});
     const scrubber=document.getElementById('frameScrubber');
     if(scrubber&&!scrubber.dataset.mfFallbackBound){
       scrubber.dataset.mfFallbackBound='1';
@@ -687,7 +690,7 @@ input[type=range]{min-height:25px}
         frame=Math.max(0,Math.min(maxFrame,Number(event.target.value)||0));renderFrame();
       },true);
     }
-    const known=new Set(['firstFrameBtn','prevFrameBtn','nextFrameBtn','lastFrameBtn','loopBtn','toolsToggle','closeRigStudioBtn','leftToggle','motionToggle','closeToolsBtn']);
+    const known=new Set(['firstFrameBtn','prevFrameBtn','nextFrameBtn','lastFrameBtn','loopBtn','toolsToggle','closeRigStudioBtn','leftToggle','motionToggle','closeToolsBtn','reopenMotionPanelBtn']);
     document.querySelectorAll('button').forEach(button=>{
       if(!known.has(button.id)&&button.id!=='mfStartupWarning')bindFallback(button.id,showBlocked);
     });
@@ -2020,19 +2023,46 @@ function selectLibraryProp(prop){
 }
 async function loadLibraryGltf(item){
  const localUrl=new URL('./assets/library/'+item.file,document.baseURI).href;
- const candidates=[localUrl,item.url];let lastError=null;
- for(const url of candidates){
+ const remoteUrl=item.url;
+ const candidates=[
+  {url:localUrl,label:'アプリ内ファイル'},
+  {url:remoteUrl,label:'配布元から直接取得'},
+  {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(remoteUrl),label:'CORS中継経由'}
+ ];
+ let lastError=null;
+ for(const candidate of candidates){
   try{
-   const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'force-cache'});
+   setLibraryStatus(item.name+' を取得中… ('+candidate.label+')');
+   const controller=typeof AbortController!=='undefined'?new AbortController():null;
+   const timeout=controller?setTimeout(()=>controller.abort(),30000):null;
+   let response;
+   try{
+    response=await fetch(candidate.url,{
+     mode:'cors',
+     credentials:'omit',
+     cache:'force-cache',
+     signal:controller?.signal
+    });
+   }finally{
+    if(timeout)clearTimeout(timeout);
+   }
    if(!response.ok)throw new Error('HTTP '+response.status);
+   const contentType=(response.headers.get('content-type')||'').toLowerCase();
+   if(contentType.includes('text/html'))throw new Error('GLBではなくHTMLが返されました');
    const buffer=await response.arrayBuffer();
+   if(buffer.byteLength<20)throw new Error('ファイルサイズが小さすぎます');
+   const magic=new TextDecoder().decode(new Uint8Array(buffer,0,4));
+   if(magic!=='glTF')throw new Error('GLB形式ではありません');
    const loader=new GLTFLoader();
    const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
    attachOriginalGlbTexturePayloads(gltf,buffer);
-   return {gltf,buffer,sourceUrl:url};
-  }catch(error){lastError=error;console.warn('[MOTION FORGE library] load failed:',url,error)}
+   return {gltf,buffer,sourceUrl:candidate.url};
+  }catch(error){
+   lastError=error;
+   console.warn('[MOTION FORGE library] load failed:',candidate.url,error);
+  }
  }
- throw new Error('素材を取得できませんでした。通信または配布元のCORS設定を確認してください。'+(lastError?.message?' ('+lastError.message+')':''));
+ throw new Error('素材を取得できませんでした。アプリ内ファイル・配布元への直接接続・CORS中継のすべてに失敗しました。通信状態を確認して再試行してください。'+(lastError?.message?' 最後のエラー：'+lastError.message:''));
 }
 function aiPropVector(value,fallback,size=3){
  if(value==null)return fallback.slice();
@@ -2297,11 +2327,12 @@ $('exportFBXBtn').onclick=async()=>{
 $('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const clips=[...state.clips];if(clip)clips.push(clip);const options={binary:true,onlyVisible:false,trs:false,animations:clips};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('元のアニメーションと新しいモーションを含むGLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
 $('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}state.customMotionName='MotionForge_Custom';updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
 $('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='MOTION_FORGE_PROJECT')throw new Error('未対応のプロジェクトファイルです');if(!state.bones.length)throw new Error('先に対応するモデルを読み込んでね');state.keyframes.clear();for(const [frame,pose] of Object.entries(data.keyframes||{})){const mapped={};state.bones.forEach((b,i)=>{const saved=pose[String(i)];if(saved)mapped[b.uuid]=saved});state.keyframes.set(+frame,mapped)}if(Number.isFinite(Number(data.fps))&&Number(data.fps)>=1&&Number(data.fps)<=120)state.fps=Math.round(Number(data.fps));$('fpsInput').value=String(state.fps);if(data.frameCount)updateTimelineLength(data.frameCount);else if(data.maxFrame!=null)updateTimelineLength(data.maxFrame+1);state.frame=0;renderTimeline();toast('プロジェクトを読み込んだよ');}catch(err){toast(err.message||'プロジェクトを読み込めません')}e.target.value=''});
-function setMotionPanelOpen(open){const panel=$('rightPanel');panel.classList.toggle('open',!!open);panel.setAttribute('aria-hidden',String(!open));$('motionToggle').setAttribute('aria-expanded',String(!!open));}
-if(window.innerWidth>900)setMotionPanelOpen(true);
+function setMotionPanelOpen(open){const panel=$('rightPanel');panel.classList.toggle('open',!!open);panel.setAttribute('aria-hidden',String(!open));$('motionToggle').setAttribute('aria-expanded',String(!!open));document.body.classList.toggle('motion-panel-closed',!open);}
+setMotionPanelOpen(window.innerWidth>900);
 $('leftToggle').onclick=()=>{const open=!$('leftPanel').classList.contains('open');$('leftPanel').classList.toggle('open',open);setMotionPanelOpen(false)};
 $('motionToggle').onclick=()=>{const open=!$('rightPanel').classList.contains('open');$('leftPanel').classList.remove('open');setMotionPanelOpen(open)};
 $('closeToolsBtn').onclick=()=>setMotionPanelOpen(false);
+$('reopenMotionPanelBtn').onclick=()=>{$('leftPanel').classList.remove('open');setMotionPanelOpen(true)};
 function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeRigStudio(){const panel=$('rigStudioOverlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 $('toolsToggle').onclick=openRigStudio;
