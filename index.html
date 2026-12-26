@@ -528,11 +528,11 @@ input[type=range]{min-height:25px}
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">AIが出力したJSONでボーンと小物を同時に操作。assetsで素材を追加・装着し、位置・回転・拡縮をフレームごとに動かせます。frames / keyframes / tracks形式にも対応。</div>
+    <div class="tool-note">AIが出力したJSONでボーンと小物を同時に操作。assets配列で追加・装着・移動・回転・拡縮・削除ができます。keyframesで時間変化も指定できます。「小物JSON例」から書式を確認できます。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
-      <button id="clearAIMotionBtn" type="button">入力をクリア</button>
+      <button id="clearAIMotionBtn" type="button">入力をクリア</button><button id="insertAssetJsonExampleBtn" type="button">小物JSON例</button>
     </div>
     <label class="ai-motion-lock"><input id="lockSnakeBones" type="checkbox" checked> Hips・脚・蛇体を固定（蛇神モデル向け）</label>
     <textarea id="aiMotionData" class="ai-motion-json" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder='{"name":"Serpent_Grand_Cast_v3","fps":30,"frameCount":180,"frames":[{"frame":0,"bones":{"RightUpperArm":{"rot":[0,0,0]}}},{"frame":179,"bones":{}}]}'></textarea>
@@ -1642,6 +1642,7 @@ $('aiMotionFile').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('clearAIMotionBtn').onclick=()=>{$('aiMotionData').value='';$('aiMotionStatus').textContent='入力をクリアしました。';};
+$('insertAssetJsonExampleBtn').onclick=()=>{$('aiMotionData').value="{\n  \"name\": \"AI_Prop_Demo\",\n  \"fps\": 30,\n  \"frameCount\": 60,\n  \"assets\": [\n    {\n      \"action\": \"add\",\n      \"id\": \"rightSword\",\n      \"asset\": \"iron-sword\",\n      \"attachTo\": \"RightHand\",\n      \"position\": [0, 0.06, 0],\n      \"rotationDeg\": [0, 0, 90],\n      \"scale\": [1, 1, 1],\n      \"keyframes\": [\n        {\"frame\": 0, \"position\": [0, 0.06, 0], \"rotationDeg\": [0, 0, 90]},\n        {\"frame\": 25, \"position\": [0.12, 0.02, 0], \"rotationDeg\": [0, 0, 135]},\n        {\"frame\": 59, \"position\": [0, 0.06, 0], \"rotationDeg\": [0, 0, 90]}\n      ]\n    },\n    {\n      \"action\": \"add\",\n      \"id\": \"magicPotion\",\n      \"asset\": \"potion-bottle\",\n      \"position\": [0.55, 0.8, 0.25],\n      \"scale\": [0.65, 0.65, 0.65]\n    },\n    {\n      \"action\": \"move\",\n      \"target\": \"magicPotion\",\n      \"frame\": 30,\n      \"position\": [0.35, 1.0, 0.25],\n      \"rotationDeg\": [0, 0, 25]\n    },\n    {\n      \"action\": \"move\",\n      \"target\": \"magicPotion\",\n      \"frame\": 59,\n      \"position\": [0.55, 0.8, 0.25],\n      \"rotationDeg\": [0, 0, 0]\n    }\n  ]\n}";$('aiMotionStatus').textContent='小物追加・装着・フレーム移動のサンプルを挿入しました。スケルトン付きモデルを読み込んで「JSONを適用」してください。';};
 $('applyAIMotionBtn').onclick=async()=>{const button=$('applyAIMotionBtn');try{button.disabled=true;button.textContent='適用中…';await applyAIMotionData($('aiMotionData').value)}catch(e){console.error(e);$('aiMotionStatus').textContent='適用エラー：'+(e.message||String(e));toast('AIモーションを適用できませんでした')}finally{button.disabled=false;button.textContent='JSONを適用'}};
 $('previewAIMotionBtn').onclick=()=>{const hasPropKeys=[...state.libraryPropKeyframes.values()].some(keys=>keys.size>1);if(!state.keyframes.size&&!hasPropKeys){toast('先にJSONを適用してください');return}startPlayback();};
 $('aiMotionExportBtn').onclick=()=>{if(!state.keyframes.size&&!state.libraryProps.length){toast('先にJSONでモーションまたは小物を追加してください');return}$('exportFBXBtn').click();};
@@ -2186,7 +2187,7 @@ async function addLibraryAsset(id){
 }
 function removeLibraryProp(prop){
  if(!prop)return;const parent=prop.parent;if(parent)parent.remove(prop);if(state.selectedLibraryProp===prop){transform.detach();state.selectedLibraryProp=null;state.transformTarget='bone';if(state.selectedBone)transform.attach(state.selectedBone)}
- state.libraryProps=state.libraryProps.filter(x=>x!==prop);disposeObject(prop);renderLibraryPropList();setLibraryStatus('小物を削除しました。',true);if(state.model)updateModelInfo($('modelName').value);
+ state.libraryProps=state.libraryProps.filter(x=>x!==prop);state.libraryPropKeyframes.delete(prop.userData.instanceId);disposeObject(prop);renderLibraryPropList();setLibraryStatus('小物を削除しました。',true);if(state.model)updateModelInfo($('modelName').value);
 }
 function attachSelectedLibraryPropToBone(){
  const prop=state.selectedLibraryProp,bone=state.selectedBone;
