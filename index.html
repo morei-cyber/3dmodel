@@ -354,6 +354,8 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
 #rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection)#jointTransformSection{display:block!important;visibility:visible!important}
 #rightPanel>#jointTransformSection .tabbar{display:flex!important;visibility:visible!important}
 #rightPanel>#jointTransformSection .tabbar button{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
+#autoSaveStatus{display:inline-block;color:#8edbb4;font-variant-numeric:tabular-nums;margin-left:8px}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.176.0/build/three.module.js?mf=43","three/addons/":"https://unpkg.com/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
@@ -551,7 +553,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
       <button id="clearAIMotionBtn" type="button">入力をクリア</button><button id="insertAssetJsonExampleBtn" type="button">小物JSON例</button>
     </div>
-    <label class="ai-motion-lock"><input id="lockSnakeBones" type="checkbox" checked> Hips・脚・蛇体を固定（蛇神モデル向け）</label>
+    <label class="ai-motion-lock"><input id="lockSnakeBones" type="checkbox"> Hips・脚・蛇体を固定（蛇神モデル向け・必要なときだけON）</label>
     <textarea id="aiMotionData" class="ai-motion-json" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder='{"name":"Serpent_Grand_Cast_v3","fps":30,"frameCount":180,"frames":[{"frame":0,"bones":{"RightUpperArm":{"rot":[0,0,0]}}},{"frame":179,"bones":{}}]}'></textarea>
     <div class="ai-motion-actions ai-motion-main-actions">
       <button class="primary" id="applyAIMotionBtn" type="button">JSONを適用</button>
@@ -575,14 +577,14 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   </div>
   <div class="timeline-body">
     <div class="timeline-left"><div class="fps-readout"><label class="fps-control" for="fpsInput">FPS <input id="fpsInput" type="number" min="1" max="120" step="1" value="30" inputmode="numeric" aria-label="1秒あたりのフレーム数"></label><span id="timelineDuration">· 3.0秒</span></div><div class="frame-readout"><span id="frameNumber">000</span><small> / 090</small></div><div class="file-help">総フレーム数を指定できます。記録ボタンで1枚保存し、自動で次へ進みます。</div></div>
-    <div class="timeline-right"><div class="track-title">キーフレーム</div><div class="ruler" id="ruler"></div><div class="key-track" id="keyTrack"><div class="playhead" id="playhead"></div><div id="keyDots"></div><input id="frameScrubber" type="range" min="0" max="89" value="0" aria-label="Timeline frame"></div><div class="timeline-foot">◆ 紫の印：記録済み　｜　黄色：現在位置　｜　再生すると記録したポーズ間を自動補間します。</div></div>
+    <div class="timeline-right"><div class="track-title">キーフレーム</div><div class="ruler" id="ruler"></div><div class="key-track" id="keyTrack"><div class="playhead" id="playhead"></div><div id="keyDots"></div><input id="frameScrubber" type="range" min="0" max="89" value="0" aria-label="Timeline frame"></div><div class="timeline-foot">◆ 紫の印：記録済み　｜　黄色：現在位置　｜　再生すると記録したポーズ間を自動補間します。 <span id="autoSaveStatus" aria-live="polite">自動保存：モデル読み込み後に開始</span></div></div>
   </div>
 </footer>
 </div>
 <section id="assetLibraryOverlay" class="asset-library-overlay" aria-hidden="true">
   <div class="asset-library-shell" role="dialog" aria-modal="true" aria-label="小物・武器ライブラリ">
     <div class="asset-library-main">
-      <header class="asset-library-head"><div><b>小物・武器ライブラリ</b><small>16個のCC0素材 · GLB · 静的プロップ</small></div><span class="spacer"></span><button id="closeAssetLibraryBtn" aria-label="閉じる">×</button></header>
+      <header class="asset-library-head"><div><b>小物・武器ライブラリ</b><small>16個の内蔵オリジナル3Dプロップ · 通信不要</small></div><span class="spacer"></span><button id="closeAssetLibraryBtn" aria-label="閉じる">×</button></header>
       <div class="asset-library-toolbar"><input id="assetLibrarySearch" type="search" placeholder="名前で検索（Sword / Potion...）" aria-label="素材を検索"><select id="assetLibraryCategory" aria-label="カテゴリ"><option value="all">すべて</option><option value="武器">武器</option><option value="防具">防具</option><option value="道具">道具</option></select></div>
       <div class="asset-library-grid" id="assetLibraryGrid"></div>
       <footer class="asset-library-foot">追加した小物はキャラクターと一緒にシーンへ入り、FBX / GLB書き出しにも含まれます。元の配布ページとCC0情報は各素材の詳細に記録しています。</footer>
@@ -718,7 +720,7 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const $=id=>document.getElementById(id);
-const state={model:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,libraryProps:[],selectedLibraryProp:null,libraryPropKeyframes:new Map(),weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
+const state={model:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,sourceFiles:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,libraryProps:[],selectedLibraryProp:null,libraryPropKeyframes:new Map(),weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
 let scene,camera,renderer,orbit,transform,gridHelper,axes,clock;
 
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2500)}
@@ -781,9 +783,9 @@ function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
  });
  return attached;
 }
-async function loadModel(files){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=Array.from($('assetFiles')?.files||[]);clearModel();setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
+async function loadModel(files,relatedFiles=null){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=relatedFiles?Array.from(relatedFiles):Array.from($('assetFiles')?.files||[]);clearModel();state.sourceFiles=[main,...assets];setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
  try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[];const sourceTextures=attachOriginalGlbTexturePayloads(gltf,buffer);console.info('[MOTION FORGE] original compressed textures retained:',sourceTextures)}
-  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
+  if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);state.sourceFiles=[main,...assets];$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
  }catch(e){console.error(e);$('emptyState').style.display='flex';setStatus('loadStatus','読み込みエラー：'+(e?.message||String(e)));toast('読み込み失敗：'+(e?.message||'形式を確認してね'))}finally{$('modelFiles').disabled=false;$('modelFiles').value=''}}
 function normalizeModel(group){
  group.updateMatrixWorld(true);
@@ -1081,16 +1083,20 @@ function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
  }
  return out;
 }
-function finishMotionFrameConversion(data,frameMap,formatLabel){
+function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChannels=false){
  const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
  if(frames.length<2)throw new Error('JSONから2つ以上のキーフレームを作れませんでした');
  const baseQuaternions=new Map(),basePositions=new Map();
+ // Animation tracks store absolute local rotations. Convert each bone's samples
+ // to a local delta from that bone's earliest sample, preserving the loaded rest pose.
  for(const frame of frames){
   for(const [bone,spec] of Object.entries(frame.bones||{})){
    if(spec.__absoluteQuaternion){
-    if(!baseQuaternions.has(bone))baseQuaternions.set(bone,new THREE.Quaternion(...spec.__absoluteQuaternion).normalize());
-    const base=baseQuaternions.get(bone);
     const q=new THREE.Quaternion(...spec.__absoluteQuaternion).normalize();
+    if(!baseQuaternions.has(bone))baseQuaternions.set(bone,q.clone());
+    const base=baseQuaternions.get(bone);
+    // q and -q describe the same orientation; keep samples in one hemisphere.
+    if(base.dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);
     const delta=base.clone().invert().multiply(q).normalize();
     spec.rotQuatDelta=[delta.x,delta.y,delta.z,delta.w];
     delete spec.__absoluteQuaternion;
@@ -1101,6 +1107,52 @@ function finishMotionFrameConversion(data,frameMap,formatLabel){
     spec.posOffset=spec.__absolutePosition.map((v,i)=>v-base[i]);
     delete spec.__absolutePosition;
    }
+  }
+ }
+ if(resampleTrackChannels){
+  // Different bones/properties often use different track sample times. Fill
+  // the union of sample times so missing channels do not snap back to rest.
+  const samples=new Map();
+  for(const frame of frames){
+   for(const [bone,spec] of Object.entries(frame.bones||{})){
+    if(!samples.has(bone))samples.set(bone,{});
+    const perProperty=samples.get(bone);
+    for(const property of ['rotQuatDelta','posOffset','rot']){
+     if(spec[property]!==undefined)(perProperty[property] ||= []).push({frame:frame.frame,value:spec[property].slice()});
+    }
+   }
+  }
+  const interpolate=(keys,target,property)=>{
+   if(!keys?.length)return null;
+   let before=keys[0],after=keys[keys.length-1];
+   for(const key of keys){if(key.frame<=target)before=key;if(key.frame>=target){after=key;break}}
+   if(before===after||after.frame===before.frame)return before.value.slice();
+   const t=THREE.MathUtils.clamp((target-before.frame)/(after.frame-before.frame),0,1);
+   if(property==='rotQuatDelta'){
+    const qa=new THREE.Quaternion(...before.value).normalize();
+    const qb=new THREE.Quaternion(...after.value).normalize();
+    const q=qa.slerp(qb,t).normalize();
+    return [q.x,q.y,q.z,q.w];
+   }
+   if(property==='rot'){
+    return before.value.map((v,i)=>{
+     const end=after.value[i],delta=((end-v+540)%360)-180;
+     return v+delta*t;
+    });
+   }
+   return before.value.map((v,i)=>v+(after.value[i]-v)*t);
+  };
+  for(const frame of frames){
+   const completed={};
+   for(const [bone,perProperty] of samples){
+    const spec={};
+    for(const property of ['rotQuatDelta','posOffset','rot']){
+     const value=interpolate(perProperty[property],frame.frame,property);
+     if(value)spec[property]=value;
+    }
+    if(Object.keys(spec).length)completed[bone]=spec;
+   }
+   frame.bones=completed;
   }
  }
  return {...data,frames,frameCount:Number(data.frameCount)||frames[frames.length-1].frame+1,_mfFormatLabel:formatLabel};
@@ -1184,7 +1236,7 @@ function convertMotionTrackList(data,sourceTracks,label){
    }
   }
  }
- return finishMotionFrameConversion(data,frameMap,label);
+ return finishMotionFrameConversion(data,frameMap,label,true);
 }
 function getAIMotionAssetCommands(data){
  const raw=data?.assets??data?.assetCommands??data?.props??[];
@@ -1338,7 +1390,7 @@ async function applyAIMotionData(input){
  if(!state.model)throw new Error('先にキャラクターモデルを読み込んでください');
  const info=inspectAIMotionData(input,true);
  if(!state.bones.length&&!info.assetCommands.length)throw new Error('スケルトンがないモデルではassets小物操作JSONを使ってください。');
- const lockProtected=$('lockSnakeBones')?.checked!==false;
+ const lockProtected=$('lockSnakeBones')?.checked===true;
  const byName=new Map(state.bones.map(b=>[b.name,b]));
  const byLowerName=new Map(state.bones.map(b=>[String(b.name).toLowerCase(),b]));
  const byCanonicalName=new Map(state.bones.map(b=>[normalizeAIMotionBoneName(b.name),b]));
@@ -1710,6 +1762,199 @@ async function exportForExternalRig(){
 }
 $('exportForExternalRigBtn').addEventListener('click',exportForExternalRig);
 window.addEventListener('beforeunload',()=>{if(externalRigObjectUrl)URL.revokeObjectURL(externalRigObjectUrl)});
+
+const MF_AUTOSAVE_DB='motion-forge-autosave-v1';
+let mfAutosavePromise=null;
+let mfAutosaveRestoring=false;
+function setAutosaveStatus(message,ok=true){
+ const el=$('autoSaveStatus');if(!el)return;
+ el.textContent='自動保存：'+message;
+ el.style.color=ok?'#8edbb4':'#ffadad';
+}
+function openMotionForgeAutosaveDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('このブラウザではIndexedDBを利用できません'));return}
+  const request=indexedDB.open(MF_AUTOSAVE_DB,1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('sessions'))db.createObjectStore('sessions');
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('自動保存データベースを開けません'));
+ });
+}
+async function readMotionForgeAutosave(){
+ const db=await openMotionForgeAutosaveDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('sessions','readonly'),request=tx.objectStore('sessions').get('latest');
+  request.onsuccess=()=>resolve(request.result||null);
+  request.onerror=()=>reject(request.error||new Error('自動保存データを読み込めません'));
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('自動保存データの読み込みに失敗しました'))};
+ });
+}
+async function writeMotionForgeAutosave(record){
+ const db=await openMotionForgeAutosaveDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('sessions','readwrite');
+  tx.objectStore('sessions').put(record,'latest');
+  tx.oncomplete=()=>{db.close();resolve(true)};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('自動保存に失敗しました'))};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error('自動保存が中断されました'))};
+ });
+}
+function serializePoseByBoneIndex(pose){
+ const out={};
+ state.bones.forEach((bone,index)=>{
+  const value=pose?.[bone.uuid];
+  if(value)out[String(index)]={p:value.p?.slice?.()||[0,0,0],q:value.q?.slice?.()||[0,0,0,1]};
+ });
+ return out;
+}
+function buildMotionForgeAutosaveProject(){
+ const keyframes={};
+ for(const [frame,pose] of state.keyframes)keyframes[String(frame)]=serializePoseByBoneIndex(pose);
+ const restPose=state.bones.map(bone=>{
+  const rest=state.rest.get(bone.uuid);
+  return {name:bone.name,p:rest?.position?.toArray?.()||bone.position.toArray(),q:rest?.quaternion?.toArray?.()||bone.quaternion.toArray(),s:rest?.scale?.toArray?.()||bone.scale.toArray()};
+ });
+ const currentPose=state.bones.map(bone=>({name:bone.name,p:bone.position.toArray(),q:bone.quaternion.toArray(),s:bone.scale.toArray()}));
+ const props=state.libraryProps.map(prop=>{
+  const info=prop.userData.libraryAsset||{},keys=state.libraryPropKeyframes.get(prop.userData.instanceId);
+  return {
+   assetId:info.id||'',instanceId:prop.userData.instanceId||prop.name,name:info.name||prop.name,
+   category:info.category||'道具',icon:info.icon||'◇',baseScale:info.baseScale||1,
+   parentBoneName:prop.parent?.isBone?prop.parent.name:'',
+   p:prop.position.toArray(),q:prop.quaternion.toArray(),s:prop.scale.toArray(),
+   keyframes:keys?[...keys.entries()].map(([frame,value])=>[frame,{p:value.p.slice(),q:value.q.slice(),s:value.s.slice}]):[]
+  };
+ });
+ return {
+  format:'MOTION_FORGE_AUTOSAVE',version:1,savedAt:Date.now(),
+  modelName:$('modelName').value||'motion_forge_autosave.glb',
+  fps:state.fps,maxFrame:state.maxFrame,frame:state.frame,loop:state.loop,
+  customMotionName:state.customMotionName||'',bones:state.bones.map(b=>b.name),
+  restPose,currentPose,keyframes,props,
+  aiMotionData:$('aiMotionData')?.value||'',
+  lockSnakeBones:$('lockSnakeBones')?.checked===true,
+  interpolation:$('interpSelect')?.value||'smooth',
+  selectedBoneName:state.selectedBone?.name||''
+ };
+}
+async function createAutosaveModelBlob(){
+ const exporter=new GLTFExporter();
+ const result=await new Promise((resolve,reject)=>{
+  exporter.parse(state.model,resolve,reject,{binary:true,onlyVisible:false,trs:false,animations:state.clips||[]});
+ });
+ if(result instanceof ArrayBuffer||result instanceof Uint8Array)return new Blob([result],{type:'model/gltf-binary'});
+ throw new Error('GLBスナップショットを生成できませんでした');
+}
+async function saveMotionForgeAutosave(reason='1分ごと'){
+ if(!state.model||mfAutosaveRestoring)return;
+ if(mfAutosavePromise)return mfAutosavePromise;
+ mfAutosavePromise=(async()=>{
+  setAutosaveStatus('保存中…',true);
+  const project=buildMotionForgeAutosaveProject();
+  let modelBlob=null,sourceFiles=[];
+  try{modelBlob=await createAutosaveModelBlob()}
+  catch(error){
+   console.warn('[MOTION FORGE autosave] GLB snapshot failed; using original model files:',error);
+   sourceFiles=(state.sourceFiles||[]).map(file=>({
+    name:file.name,type:file.type||'application/octet-stream',lastModified:file.lastModified||Date.now(),
+    blob:file.slice(0,file.size,file.type||'application/octet-stream')
+   }));
+  }
+  if(!modelBlob&&!sourceFiles.length)throw new Error('モデルのバックアップを作成できませんでした');
+  await writeMotionForgeAutosave({version:1,savedAt:Date.now(),project,modelBlob,modelFileName:'motion_forge_autosave.glb',sourceFiles});
+  const savedAt=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  setAutosaveStatus(savedAt+' 保存済み',true);
+  return true;
+ })().catch(error=>{
+  console.error('[MOTION FORGE autosave]',error);
+  const detail=error?.name==='QuotaExceededError'?'保存領域が不足しています':(error?.message||String(error));
+  setAutosaveStatus('失敗：'+detail+'（手動保存も利用してください）',false);
+  return false;
+ }).finally(()=>{mfAutosavePromise=null});
+ return mfAutosavePromise;
+}
+async function restoreMotionForgeAutosave(){
+ if(mfAutosaveRestoring)return;
+ mfAutosaveRestoring=true;
+ try{
+  const record=await readMotionForgeAutosave();
+  if(!record?.project||(!record.modelBlob&&!record.sourceFiles?.length))return;
+  const savedAt=record.savedAt?new Date(record.savedAt).toLocaleString('ja-JP'):'前回';
+  const name=record.project.modelName||'モデル';
+  if(!confirm(savedAt+' に保存された作業「'+name+'」があります。復元しますか？')){
+   setAutosaveStatus('前回データあり（復元をスキップ）',true);return;
+  }
+  let files=[],assets=[];
+  if(record.modelBlob){
+   files=[new File([record.modelBlob],record.modelFileName||'motion_forge_autosave.glb',{type:'model/gltf-binary'})];
+  }else{
+   files=(record.sourceFiles||[]).map(item=>new File([item.blob],item.name,{type:item.type||'application/octet-stream',lastModified:item.lastModified||Date.now()}));
+   const sourceMain=files.find(isModelFile);assets=files.filter(file=>file!==sourceMain);files=sourceMain?[sourceMain,...assets]:[];
+  }
+  const main=files.find(isModelFile);
+  if(!main)throw new Error('自動保存モデルが見つかりません');
+  if(record.modelBlob)await loadModel([main],[]);
+  else await loadModel([main,...assets],assets);
+  const project=record.project,boneBySavedIndex=state.bones;
+  state.rest.clear();
+  (project.restPose||[]).forEach((saved,index)=>{
+   const bone=boneBySavedIndex[index];if(!bone||!saved)return;
+   state.rest.set(bone.uuid,{position:new THREE.Vector3(...saved.p),quaternion:new THREE.Quaternion(...saved.q),scale:new THREE.Vector3(...(saved.s||[1,1,1]))});
+  });
+  state.keyframes.clear();
+  for(const [frame,pose] of Object.entries(project.keyframes||{})){
+   const mapped={};
+   for(const [index,value] of Object.entries(pose||{})){
+    const bone=boneBySavedIndex[Number(index)];
+    if(bone&&value)mapped[bone.uuid]={p:(value.p||[0,0,0]).slice(),q:(value.q||[0,0,0,1]).slice()};
+   }
+   if(Object.keys(mapped).length)state.keyframes.set(Number(frame),mapped);
+  }
+  state.fps=THREE.MathUtils.clamp(Math.round(Number(project.fps)||30),1,120);
+  state.customMotionName=project.customMotionName||'';state.loop=project.loop!==false;
+  $('fpsInput').value=String(state.fps);
+  $('lockSnakeBones').checked=project.lockSnakeBones===true;
+  $('aiMotionData').value=project.aiMotionData||'';
+  $('interpSelect').value=project.interpolation==='step'?'step':'smooth';
+  updateTimelineLength(Math.max(1,Math.min(1800,Number(project.maxFrame)+1||90)));
+  const existingProps=new Map();
+  state.model.traverse(object=>{
+   if(!object.name?.startsWith('MF_PROP_'))return;
+   const match=(project.props||[]).find(item=>object.name.endsWith('_'+String(item.instanceId).replace(/[^a-zA-Z0-9_-]/g,'_')));
+   if(match)existingProps.set(match.instanceId,object);
+  });
+  for(const desc of (project.props||[])){
+   const item=LIBRARY_ASSETS.find(asset=>asset.id===desc.assetId);if(!item)continue;
+   let prop=existingProps.get(desc.instanceId);
+   if(!prop){
+    prop=await createLibraryProp(item,desc.instanceId);
+    const bone=desc.parentBoneName?state.bones.find(b=>b.name===desc.parentBoneName):null;
+    if(bone)bone.add(prop);else state.model.add(prop);
+   }
+   prop.userData.instanceId=desc.instanceId;
+   prop.userData.libraryAsset={...(prop.userData.libraryAsset||{}),id:item.id,name:desc.name||item.name,category:desc.category||item.category,icon:desc.icon||item.icon,baseScale:desc.baseScale||prop.userData.libraryAsset?.baseScale||1,source:'MOTION FORGE内蔵',license:'MOTION FORGEオリジナル形状'};
+   if(desc.p)prop.position.fromArray(desc.p);if(desc.q)prop.quaternion.fromArray(desc.q);if(desc.s)prop.scale.fromArray(desc.s);
+   prop.updateMatrix();prop.updateMatrixWorld(true);state.libraryProps.push(prop);
+   if(Array.isArray(desc.keyframes)&&desc.keyframes.length)state.libraryPropKeyframes.set(desc.instanceId,new Map(desc.keyframes.map(([frame,value])=>[Number(frame),value])));
+  }
+  (project.currentPose||[]).forEach((saved,index)=>{
+   const bone=boneBySavedIndex[index];if(!bone||!saved)return;
+   bone.position.fromArray(saved.p);bone.quaternion.fromArray(saved.q);if(saved.s)bone.scale.fromArray(saved.s);bone.updateMatrix();
+  });
+  const selected=state.bones.find(b=>b.name===project.selectedBoneName);if(selected)selectBone(selected);
+  state.frame=THREE.MathUtils.clamp(Math.round(Number(project.frame)||0),0,state.maxFrame);
+  renderTimeline();setFrame(state.frame);applyLibraryPropFrame(state.frame);renderLibraryPropList();syncBoneUI();
+  $('emptyState').style.display='none';setAutosaveStatus('復元済み（'+savedAt+'）',true);toast('前回の作業を復元したよ');
+ }catch(error){
+  console.error('[MOTION FORGE autosave restore]',error);
+  setAutosaveStatus('復元失敗：'+(error?.message||String(error)),false);toast('自動保存データを復元できませんでした');
+ }finally{mfAutosaveRestoring=false}
+}
+
 $('saveProjectBtn').onclick=()=>{const data={format:'MOTION_FORGE_PROJECT',version:3,fps:state.fps,maxFrame:state.maxFrame,frameCount:state.maxFrame+1,bones:state.bones.map(b=>b.name),keyframes:Object.fromEntries([...state.keyframes.entries()].map(([f,p])=>[f,Object.fromEntries(state.bones.map((b,i)=>[String(i),p[b.uuid]]).filter(x=>x[1]))])),sourceModel:$('modelName').value};downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'motion_forge_project.json');toast('アニメーションプロジェクトを保存したよ')};
 function makeCustomClip(){
  const animatedProps=state.libraryProps.filter(prop=>(state.libraryPropKeyframes.get(prop.userData.instanceId)?.size||0)>1);
@@ -2302,8 +2547,8 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
     const attachBone=attachName?findAIBone(attachName):null;if(attachName&&!attachBone)throw new Error('装着先ボーンが見つかりません: '+attachName);
     const old=findAIProp(instanceId);if(old)removeLibraryProp(old);
     const prop=await createLibraryProp(item,instanceId);
-    if(attachBone)attachBone.add(prop);
-    else state.model.add(prop);
+    state.model.add(prop);
+    if(attachBone)setPropParent(prop,attachBone);
     const offset=state.libraryProps.length;prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
     applyPropTransformFields(prop,command,undefined,fps);
     state.libraryProps.push(prop);state.libraryPropKeyframes.delete(prop.userData.instanceId);
@@ -2479,6 +2724,10 @@ $('generateJointRigBtn').onclick=generateRigFromJointPoints;
 $('jointTypeSelect').addEventListener('change',()=>{if(state.jointPlacementMode)updateJointToolUI()});
 try{
  init();
+ setTimeout(()=>{void restoreMotionForgeAutosave()},900);
+ setInterval(()=>{void saveMotionForgeAutosave('1分ごと')},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void saveMotionForgeAutosave('バックグラウンド移行')});
+ window.addEventListener('pagehide',()=>{void saveMotionForgeAutosave('終了時')});
  window.__MOTION_FORGE_APP_READY=true;
  window.__MF_HIDE_STARTUP_WARNING?.();
  setStatus('loadStatus','モデル未選択：ファイルを選んでください');
