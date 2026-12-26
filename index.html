@@ -1826,7 +1826,7 @@ function buildMotionForgeAutosaveProject(){
    category:info.category||'道具',icon:info.icon||'◇',baseScale:info.baseScale||1,
    parentBoneName:prop.parent?.isBone?prop.parent.name:'',
    p:prop.position.toArray(),q:prop.quaternion.toArray(),s:prop.scale.toArray(),
-   keyframes:keys?[...keys.entries()].map(([frame,value])=>[frame,{p:value.p.slice(),q:value.q.slice(),s:value.s.slice}]):[]
+   keyframes:keys?[...keys.entries()].map(([frame,value])=>[frame,{p:value.p.slice(),q:value.q.slice(),s:value.s.slice()}]):[]
   };
  });
  return {
@@ -1941,13 +1941,15 @@ async function restoreMotionForgeAutosave(){
    prop.updateMatrix();prop.updateMatrixWorld(true);state.libraryProps.push(prop);
    if(Array.isArray(desc.keyframes)&&desc.keyframes.length)state.libraryPropKeyframes.set(desc.instanceId,new Map(desc.keyframes.map(([frame,value])=>[Number(frame),value])));
   }
+  const selected=state.bones.find(b=>b.name===project.selectedBoneName);if(selected)selectBone(selected);
+  state.frame=THREE.MathUtils.clamp(Math.round(Number(project.frame)||0),0,state.maxFrame);
+  renderTimeline();setFrame(state.frame);applyLibraryPropFrame(state.frame);
+  // Reapply the exact last edited pose after timeline rendering sets its frame.
   (project.currentPose||[]).forEach((saved,index)=>{
    const bone=boneBySavedIndex[index];if(!bone||!saved)return;
    bone.position.fromArray(saved.p);bone.quaternion.fromArray(saved.q);if(saved.s)bone.scale.fromArray(saved.s);bone.updateMatrix();
   });
-  const selected=state.bones.find(b=>b.name===project.selectedBoneName);if(selected)selectBone(selected);
-  state.frame=THREE.MathUtils.clamp(Math.round(Number(project.frame)||0),0,state.maxFrame);
-  renderTimeline();setFrame(state.frame);applyLibraryPropFrame(state.frame);renderLibraryPropList();syncBoneUI();
+  renderLibraryPropList();syncBoneUI();
   $('emptyState').style.display='none';setAutosaveStatus('復元済み（'+savedAt+'）',true);toast('前回の作業を復元したよ');
  }catch(error){
   console.error('[MOTION FORGE autosave restore]',error);
