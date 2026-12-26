@@ -2023,24 +2023,163 @@ async function loadLibraryGltf(item){
  }
  throw new Error('素材を取得できませんでした。通信または配布元のCORS設定を確認してください。'+(lastError?.message?' ('+lastError.message+')':''));
 }
+function aiPropVector(value,fallback,size=3){
+ if(value==null)return fallback.slice();
+ if(typeof value==='number'&&size===3)return [value,value,value];
+ const values=Array.isArray(value)?value:(typeof value==='object'?['x','y','z'].slice(0,size).map(k=>value[k]):[]);
+ if(values.length<size)return fallback.slice();
+ const out=values.slice(0,size).map(Number);return out.every(Number.isFinite)?out:fallback.slice();
+}
+function getPropSnapshot(prop){return {p:prop.position.toArray(),q:prop.quaternion.toArray(),s:prop.scale.toArray()}}
+function getPropKeyMap(prop){
+ const id=prop.userData.instanceId;
+ if(!state.libraryPropKeyframes.has(id))state.libraryPropKeyframes.set(id,new Map());
+ return state.libraryPropKeyframes.get(id);
+}
+function setPropKeyframe(prop,frame,patch){
+ if(!Number.isInteger(frame)||frame<0||frame>1799)throw new Error('小物のframeは0〜1799にしてください');
+ const keys=getPropKeyMap(prop),prior=keys.get(frame)||keys.get(0)||getPropSnapshot(prop);
+ const next={p:(patch.p||prior.p).slice(),q:(patch.q||prior.q).slice(),s:(patch.s||prior.s).slice()};
+ keys.set(frame,next);
+ return next;
+}
+function findAIBone(name){
+ const key=String(name||'').trim();if(!key)return null;
+ return state.bones.find(b=>b.name===key)||state.bones.find(b=>b.name.toLowerCase()===key.toLowerCase())||
+  state.bones.find(b=>normalizeAIMotionBoneName(b.name)===normalizeAIMotionBoneName(key))||null;
+}
+function findAIProp(target){
+ const key=String(target||'').trim();if(!key)return null;
+ return state.libraryProps.find(p=>p.userData.instanceId===key||p.name===key)||
+  state.libraryProps.find(p=>p.userData.libraryAsset?.id===key)||
+  state.libraryProps.find(p=>p.userData.libraryAsset?.name?.toLowerCase()===key.toLowerCase())||null;
+}
+function setPropParent(prop,parent){
+ if(!parent||prop.parent===parent)return;
+ prop.updateWorldMatrix(true,false);const world=prop.matrixWorld.clone();
+ parent.updateWorldMatrix(true,false);parent.add(prop);
+ const local=parent.matrixWorld.clone().invert().multiply(world);
+ local.decompose(prop.position,prop.quaternion,prop.scale);prop.updateMatrix();prop.updateMatrixWorld(true);
+}
+function applyPropTransformFields(prop,command,frame,fps){
+ const base=getPropSnapshot(prop),patch={};
+ const position=command.position??command.translation??command.pos;
+ if(position!==undefined)patch.p=aiPropVector(position,base.p,3);
+ const quaternion=command.quaternion??command.rotationQuaternion;
+ if(quaternion!==undefined){
+  const q=aiPropVector(quaternion,base.q,4);patch.q=new THREE.Quaternion(q[0],q[1],q[2],q[3]).normalize().toArray();
+ }else{
+  const radians=command.rotationRad??command.eulerRad;
+  const rotation=radians??command.rotationDeg??command.rotation??command.rot??command.euler;
+  if(rotation!==undefined){
+   const e=aiPropVector(rotation,[0,0,0],3);
+   const scale=radians!==undefined?1:Math.PI/180;
+   patch.q=new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0]*scale,e[1]*scale,e[2]*scale,'XYZ')).toArray();
+  }
+ }
+ if(command.scale!==undefined||command.scaleMultiplier!==undefined){
+  const s=aiPropVector(command.scale??command.scaleMultiplier,[1,1,1],3);
+  const multiplier=prop.userData.libraryAsset?.baseScale||1;
+  patch.s=s.map(v=>v*multiplier);
+ }
+ const frameValue=command.frame??(command.time!==undefined?Math.round(Number(command.time)*fps):undefined);
+ if(frameValue!==undefined){
+  const key=Math.round(Number(frameValue));return setPropKeyframe(prop,key,patch);
+ }
+ if(patch.p)prop.position.fromArray(patch.p);
+ if(patch.q)prop.quaternion.fromArray(patch.q);
+ if(patch.s)prop.scale.fromArray(patch.s);
+ prop.updateMatrix();prop.updateMatrixWorld(true);
+ const keys=state.libraryPropKeyframes.get(prop.userData.instanceId);
+ if(keys?.size){const zero=keys.get(0)||base;keys.set(0,{p:prop.position.toArray(),q:prop.quaternion.toArray(),s:prop.scale.toArray()});}
+ return getPropSnapshot(prop);
+}
+function applyLibraryPropFrame(frame){
+ if(!state.libraryProps.length)return;
+ for(const prop of state.libraryProps){
+  const keys=state.libraryPropKeyframes.get(prop.userData.instanceId);if(!keys?.size)continue;
+  const ordered=[...keys.keys()].sort((a,b)=>a-b);let before=ordered.filter(f=>f<=frame).pop(),after=ordered.find(f=>f>=frame);
+  if(before===undefined)before=ordered[0];if(after===undefined)after=ordered[ordered.length-1];
+  const a=keys.get(before),b=keys.get(after)||a,t=before===after?0:(frame-before)/(after-before);
+  const p=new THREE.Vector3(...a.p).lerp(new THREE.Vector3(...b.p),t);
+  const q=new THREE.Quaternion(...a.q).slerp(new THREE.Quaternion(...b.q),t);
+  const s=new THREE.Vector3(...a.s).lerp(new THREE.Vector3(...b.s),t);
+  prop.position.copy(p);prop.quaternion.copy(q);prop.scale.copy(s);prop.updateMatrix();
+ }
+}
+async function createLibraryProp(item,instanceId){
+ const {gltf,sourceUrl}=await loadLibraryGltf(item),content=gltf.scene||gltf.scenes?.[0];
+ if(!content)throw new Error('GLBにシーンがありません');
+ const holder=new THREE.Group(),safeId=String(instanceId||item.id+'_'+(state.libraryProps.length+1)).replace(/[^a-zA-Z0-9_-]/g,'_');
+ holder.name='MF_PROP_'+item.id+'_'+safeId;holder.userData.instanceId=safeId;
+ holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:item.source,page:item.page,license:'CC0 1.0',sourceUrl};
+ holder.add(content);holder.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(content);if(box.isEmpty())throw new Error('モデルの形状がありません');
+ const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z,0.001);
+ content.position.sub(center);const baseScale=.82/longest;holder.scale.setScalar(baseScale);holder.userData.libraryAsset.baseScale=baseScale;
+ holder.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}});
+ return holder;
+}
+async function applyAIMotionAssetCommands(commands,frameCount,fps){
+ const result={added:0,updated:0,removed:0,errors:[]};if(!commands?.length)return result;
+ if(!state.model)throw new Error('小物を追加する前にキャラクターモデルを読み込んでください');
+ for(let index=0;index<commands.length;index++){
+  const command=commands[index];if(!command||typeof command!=='object')continue;
+  const action=String(command.action||command.op||(command.asset||command.assetId?'add':'move')).toLowerCase();
+  const target=command.target??command.id??command.instanceId??command.name;
+  try{
+   if(['remove','delete'].includes(action)){const prop=findAIProp(target);if(prop){removeLibraryProp(prop);result.removed++}else result.errors.push('削除対象が見つかりません: '+target);continue}
+   if(['add','create','spawn'].includes(action)){
+    const assetKey=String(command.asset??command.assetId??command.model??'');
+    const item=LIBRARY_ASSETS.find(x=>x.id===assetKey||x.name.toLowerCase()===assetKey.toLowerCase());
+    if(!item)throw new Error('ライブラリにないassetです: '+assetKey);
+    const instanceId=String(command.id??command.instanceId??(item.id+'_'+Date.now().toString(36)+'_'+index));
+    const old=findAIProp(instanceId);if(old)removeLibraryProp(old);
+    const prop=await createLibraryProp(item,instanceId);
+    const attachName=command.attachTo??command.bone??command.parentBone;
+    if(attachName){const bone=findAIBone(attachName);if(!bone)throw new Error('装着先ボーンが見つかりません: '+attachName);bone.add(prop)}
+    else state.model.add(prop);
+    const offset=state.libraryProps.length;prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
+    applyPropTransformFields(prop,command,undefined,fps);
+    state.libraryProps.push(prop);state.libraryPropKeyframes.delete(prop.userData.instanceId);
+    const initial=getPropSnapshot(prop);setPropKeyframe(prop,0,initial);
+    if(Array.isArray(command.keyframes))for(const key of command.keyframes)applyPropTransformFields(prop,key,Math.round(Number(key.frame??0)),fps);
+    result.added++;continue;
+   }
+   const prop=findAIProp(target);if(!prop)throw new Error('操作対象の小物が見つかりません: '+target);
+   if(action==='attach'){
+    const bone=findAIBone(command.attachTo??command.bone??command.parent);if(!bone)throw new Error('装着先ボーンが見つかりません: '+(command.attachTo??command.bone??command.parent));
+    setPropParent(prop,bone);applyPropTransformFields(prop,command,command.frame!==undefined?command.frame:undefined,fps);
+   }else if(action==='detach'){
+    setPropParent(prop,state.model);applyPropTransformFields(prop,command,command.frame!==undefined?command.frame:undefined,fps);
+   }else if(['move','transform','update','rotate','scale','set'].includes(action)){
+    applyPropTransformFields(prop,command,command.frame!==undefined||command.time!==undefined?undefined:undefined,fps);
+   }else throw new Error('未対応の小物actionです: '+action);
+   if(Array.isArray(command.keyframes))for(const key of command.keyframes)applyPropTransformFields(prop,key,Math.round(Number(key.frame??0)),fps);
+   result.updated++;
+  }catch(error){console.error('[MOTION FORGE AI asset command]',index,error);result.errors.push('assets['+index+']: '+(error?.message||String(error)))}
+ }
+ for(const prop of state.libraryProps){
+  const keys=state.libraryPropKeyframes.get(prop.userData.instanceId);
+  if(keys?.size&& !keys.has(0))keys.set(0,getPropSnapshot(prop));
+  if(keys?.size&& !keys.has(Math.max(0,frameCount-1)))keys.set(Math.max(0,frameCount-1),keys.get([...keys.keys()].sort((a,b)=>a-b).pop()));
+ }
+ applyLibraryPropFrame(0);renderLibraryPropList();if(state.model)updateModelInfo($('modelName').value);
+ if(result.errors.length)setLibraryStatus('小物命令に一部エラーがあります：\n'+result.errors.join('\n'));
+ return result;
+}
+
 async function addLibraryAsset(id){
  const item=LIBRARY_ASSETS.find(x=>x.id===id);if(!item)return;
  if(!state.model){setLibraryStatus('先に左の「モデルを選択」からキャラクターを読み込んでください。');toast('先にキャラクターを読み込んでね');return}
  const button=$('assetLibraryGrid').querySelector('[data-library-add="'+id+'"]');if(button){button.disabled=true;button.textContent='読み込み中…'}
  setLibraryStatus(item.name+' をダウンロードしています…');
  try{
-  const {gltf,sourceUrl}=await loadLibraryGltf(item);
-  const content=gltf.scene||gltf.scenes?.[0];if(!content)throw new Error('GLBにシーンがありません');
-  const holder=new THREE.Group();holder.name='MF_PROP_'+item.id;holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:item.source,page:item.page,license:'CC0 1.0',sourceUrl};
-  holder.add(content);holder.updateMatrixWorld(true);
-  const box=new THREE.Box3().setFromObject(content);if(box.isEmpty())throw new Error('モデルの形状がありません');
-  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z,0.001);
-  content.position.sub(center);holder.scale.setScalar(0.82/longest);
-  const offset=state.libraryProps.length;holder.position.set(0.62+(offset%3)*0.22,0.92,0.34+Math.floor(offset/3)*0.18);
-  state.model.add(holder);state.model.updateMatrixWorld(true);
-  holder.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}});
-  state.libraryProps.push(holder);selectLibraryProp(holder);renderLibraryPropList();
-  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。\n'+item.triangles.toLocaleString()+' triangles · '+assetSizeText(item.size)+' · '+item.source+' / CC0 1.0',true);
+  const prop=await createLibraryProp(item,item.id+'_'+(state.libraryProps.length+1)+'_'+Date.now().toString(36));
+  const offset=state.libraryProps.length;prop.position.set(.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
+  state.model.add(prop);state.model.updateMatrixWorld(true);state.libraryProps.push(prop);
+  selectLibraryProp(prop);renderLibraryPropList();
+  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。'+item.triangles.toLocaleString()+' triangles · '+assetSizeText(item.size)+' · '+item.source+' / CC0 1.0',true);
   toast(item.name+' をシーンに追加したよ');
  }catch(error){console.error('[MOTION FORGE library]',error);setLibraryStatus('読み込み失敗：'+(error?.message||String(error)));toast('素材の読み込みに失敗しました')}
  finally{if(button){button.disabled=false;button.textContent='＋ シーンに追加'}}
