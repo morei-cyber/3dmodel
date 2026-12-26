@@ -2027,7 +2027,8 @@ async function loadLibraryGltf(item){
  const candidates=[
   {url:localUrl,label:'アプリ内ファイル'},
   {url:remoteUrl,label:'配布元から直接取得'},
-  {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(remoteUrl),label:'CORS中継経由'}
+  {url:'https://proxy.cors.sh/'+remoteUrl,label:'CORS.SH中継経由'},
+  {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(remoteUrl),label:'AllOrigins中継経由'}
  ];
  let lastError=null;
  for(const candidate of candidates){
