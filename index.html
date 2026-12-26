@@ -1195,7 +1195,7 @@ function normalizeAIMotionData(source){
  const hasMotionFrames=Array.isArray(data.frames)||Array.isArray(data.keyframes)||!!data.tracks||!!data.bones||
   (data.frames&&typeof data.frames==='object')||(data.keyframes&&typeof data.keyframes==='object');
  if(!hasMotionFrames&&assetCommands.length){
-  const lastAssetFrame=assetCommands.reduce((max,cmd)=>Math.max(max,Number(cmd.frame)||0,...(Array.isArray(cmd.keyframes)?cmd.keyframes.map(k=>Number(k.frame)||0):[])),0);
+  const nominalFps=Number(data.fps||data.frameRate||30);const lastAssetFrame=assetCommands.reduce((max,cmd)=>Math.max(max,Number(cmd.frame)||0,cmd.time!==undefined?Math.round(Number(cmd.time)*nominalFps):0,...(Array.isArray(cmd.keyframes)?cmd.keyframes.map(k=>Math.max(Number(k.frame)||0,k.time!==undefined?Math.round(Number(k.time)*nominalFps):0)):[])),0);
   const count=Math.max(2,Math.min(1800,Number(data.frameCount)||lastAssetFrame+1));
   return {...data,frames:[{frame:0,bones:{}},{frame:count-1,bones:{}}],frameCount:count,_mfFormatLabel:'小物操作JSON'};
  }
@@ -1359,6 +1359,7 @@ async function applyAIMotionData(input){
  const fixed=[...skippedProtected].sort();
  let message=state.customMotionName+'：'+state.keyframes.size+'キー / '+info.frameCount+'フレーム / '+info.fps+' FPS';
  if(assetResult.added||assetResult.updated||assetResult.removed)message+='\n小物：追加 '+assetResult.added+' / 更新 '+assetResult.updated+' / 削除 '+assetResult.removed;
+ if(assetResult.errors.length)message+='\n小物命令エラー：'+assetResult.errors.join(' / ');
  if(fixed.length)message+='\n固定したボーン：'+fixed.join(', ');
  if(info.unknownBones.length)message+='\n未一致ボーン：'+info.unknownBones.join(', ');
  $('aiMotionStatus').textContent=message;
@@ -2027,7 +2028,7 @@ async function loadLibraryGltf(item){
 function aiPropVector(value,fallback,size=3){
  if(value==null)return fallback.slice();
  if(typeof value==='number'&&size===3)return [value,value,value];
- const values=Array.isArray(value)?value:(typeof value==='object'?['x','y','z'].slice(0,size).map(k=>value[k]):[]);
+ const values=Array.isArray(value)?value:(typeof value==='object'?(size===4?['x','y','z','w']:['x','y','z']).slice(0,size).map(k=>value[k]):[]);
  if(values.length<size)return fallback.slice();
  const out=values.slice(0,size).map(Number);return out.every(Number.isFinite)?out:fallback.slice();
 }
@@ -2126,6 +2127,8 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
  if(!state.model)throw new Error('小物を追加する前にキャラクターモデルを読み込んでください');
  for(let index=0;index<commands.length;index++){
   const command=commands[index];if(!command||typeof command!=='object')continue;
+  const mentionedFrames=[command.frame,command.time!==undefined?Number(command.time)*fps:undefined,...(Array.isArray(command.keyframes)?command.keyframes.flatMap(k=>[k.frame,k.time!==undefined?Number(k.time)*fps:undefined]):[])].filter(v=>v!==undefined).map(Number);
+  if(mentionedFrames.some(v=>!Number.isFinite(v)||v<0||Math.round(v)>=frameCount))throw new Error('assets['+index+']のframeがframeCountの範囲外です');
   const action=String(command.action||command.op||(command.asset||command.assetId?'add':'move')).toLowerCase();
   const target=command.target??command.id??command.instanceId??command.name;
   try{
@@ -2135,10 +2138,11 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
     const item=LIBRARY_ASSETS.find(x=>x.id===assetKey||x.name.toLowerCase()===assetKey.toLowerCase());
     if(!item)throw new Error('ライブラリにないassetです: '+assetKey);
     const instanceId=String(command.id??command.instanceId??(item.id+'_'+Date.now().toString(36)+'_'+index));
+    const attachName=command.attachTo??command.bone??command.parentBone;
+    const attachBone=attachName?findAIBone(attachName):null;if(attachName&&!attachBone)throw new Error('装着先ボーンが見つかりません: '+attachName);
     const old=findAIProp(instanceId);if(old)removeLibraryProp(old);
     const prop=await createLibraryProp(item,instanceId);
-    const attachName=command.attachTo??command.bone??command.parentBone;
-    if(attachName){const bone=findAIBone(attachName);if(!bone)throw new Error('装着先ボーンが見つかりません: '+attachName);bone.add(prop)}
+    if(attachBone)attachBone.add(prop);
     else state.model.add(prop);
     const offset=state.libraryProps.length;prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
     applyPropTransformFields(prop,command,undefined,fps);
