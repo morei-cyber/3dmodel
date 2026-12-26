@@ -273,9 +273,13 @@ input[type=range]{min-height:25px}
 .ai-motion-status{font-size:10px;color:#8c98ac;line-height:1.5;margin-top:7px;min-height:15px}
 .model-source-note{font-size:10px;color:#86dcb2;line-height:1.4}
 @media(max-width:680px){.fbx-option{font-size:8px;gap:3px}.ai-motion-json{min-height:80px}}
-/* Restore the motion panel. Desktop: visible; iPad/mobile: opened by the モーション tab. */
+/* Motion panel can be closed on every screen size and reopened from the モーション tab. */
 #rightPanel{display:block!important}
-@media(min-width:901px){#rightPanel{transform:translateX(0)!important}}
+@media(min-width:901px){
+ #motionToggle{display:inline-flex!important;align-items:center;font-size:11px!important;padding:7px 10px!important}
+ #rightPanel{transform:translateX(105%)!important}
+ #rightPanel.open{transform:translateX(0)!important}
+}
 /* Restore the two motion controls hidden by old compact-layout selectors. */
 #rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection):nth-child(9),#rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection):nth-child(10){display:block!important}
 
@@ -346,7 +350,7 @@ input[type=range]{min-height:25px}
 <body>
 <div class="app">
 <header class="topbar">
-  <button class="mobile-panel-toggle" id="leftToggle">モデル</button><button class="mobile-panel-toggle" id="motionToggle">モーション</button>
+  <button class="mobile-panel-toggle" id="leftToggle">モデル</button><button class="mobile-panel-toggle" id="motionToggle" type="button" aria-controls="rightPanel" aria-expanded="false">モーション</button>
   <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & AUTO RIG STUDIO</div></div>
   <div class="top-actions">
     <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
@@ -403,8 +407,8 @@ input[type=range]{min-height:25px}
   <div class="empty-state" id="emptyState"><div class="empty-card"><div class="empty-icon">⬡</div><h2>最初にモデルファイルを選択</h2><p>端末内に保存しているFBX・GLB・GLTFを読み込んでください。読み込んだモデルをそのまま編集し、モーションを作成できます。</p><div><span class="pill">30 FPS</span><span class="pill">FBX / GLB / GLTF</span></div><button class="primary" id="emptyImportBtn">ファイルを選択</button></div></div>
   <div class="toast" id="toast"></div>
 </section>
-<aside class="panel right-panel" id="rightPanel">
-  <div class="tool-panel-head"><b>ツール</b><button id="closeToolsBtn" aria-label="ツールを閉じる">×</button></div>
+<aside class="panel right-panel" id="rightPanel" aria-hidden="true">
+  <div class="tool-panel-head"><b>ツール</b><button id="closeToolsBtn" type="button" aria-label="ツールを閉じる">×</button></div>
   <section class="panel-section" id="externalRigSection">
     <div class="section-title">本格リグ作成</div>
     <div class="external-rig-card">
@@ -672,8 +676,9 @@ input[type=range]{min-height:25px}
     bindFallback('closeRigStudioBtn',()=>{
       const panel=document.getElementById('rigStudioOverlay');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.body.style.overflow='';
     });
-    bindFallback('leftToggle',()=>document.getElementById('leftPanel')?.classList.toggle('open'));
-    bindFallback('motionToggle',()=>document.getElementById('rightPanel')?.classList.toggle('open'));
+    bindFallback('leftToggle',()=>{document.getElementById('leftPanel')?.classList.toggle('open');const panel=document.getElementById('rightPanel');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.getElementById('motionToggle')?.setAttribute('aria-expanded','false')});
+    bindFallback('motionToggle',()=>{const panel=document.getElementById('rightPanel');const open=!panel?.classList.contains('open');panel?.classList.toggle('open',open);panel?.setAttribute('aria-hidden',String(!open));document.getElementById('leftPanel')?.classList.remove('open');document.getElementById('motionToggle')?.setAttribute('aria-expanded',String(!!open))});
+    bindFallback('closeToolsBtn',()=>{const panel=document.getElementById('rightPanel');panel?.classList.remove('open');panel?.setAttribute('aria-hidden','true');document.getElementById('motionToggle')?.setAttribute('aria-expanded','false')});
     const scrubber=document.getElementById('frameScrubber');
     if(scrubber&&!scrubber.dataset.mfFallbackBound){
       scrubber.dataset.mfFallbackBound='1';
@@ -682,7 +687,7 @@ input[type=range]{min-height:25px}
         frame=Math.max(0,Math.min(maxFrame,Number(event.target.value)||0));renderFrame();
       },true);
     }
-    const known=new Set(['firstFrameBtn','prevFrameBtn','nextFrameBtn','lastFrameBtn','loopBtn','toolsToggle','closeRigStudioBtn','leftToggle','motionToggle']);
+    const known=new Set(['firstFrameBtn','prevFrameBtn','nextFrameBtn','lastFrameBtn','loopBtn','toolsToggle','closeRigStudioBtn','leftToggle','motionToggle','closeToolsBtn']);
     document.querySelectorAll('button').forEach(button=>{
       if(!known.has(button.id)&&button.id!=='mfStartupWarning')bindFallback(button.id,showBlocked);
     });
@@ -2292,7 +2297,11 @@ $('exportFBXBtn').onclick=async()=>{
 $('exportBtn').onclick=async()=>{if(!state.model){toast('先にモデルを読み込んでね');return}try{stopCustomPlayback();$('exportBtn').disabled=true;$('exportBtn').textContent='Exporting…';const exporter=new GLTFExporter();const clip=makeCustomClip();const clips=[...state.clips];if(clip)clips.push(clip);const options={binary:true,onlyVisible:false,trs:false,animations:clips};const result=await new Promise((resolve,reject)=>exporter.parse(state.model,resolve,reject,options));const blob=result instanceof ArrayBuffer?new Blob([result],{type:'model/gltf-binary'}):new Blob([JSON.stringify(result)],{type:'model/gltf+json'});const file=($('modelName').value||'character').replace(/\.[^.]+$/,'')+'_animated.glb';downloadBlob(blob,file);toast('元のアニメーションと新しいモーションを含むGLBを書き出したよ')}catch(e){console.error(e);toast('GLB書き出しエラー：'+e.message)}finally{$('exportBtn').disabled=false;$('exportBtn').textContent='Export GLB ↗'}};
 $('newPoseBtn').onclick=()=>{if(!state.bones.length){toast('先にモデルを読み込んでAuto Rigしてね');return}state.customMotionName='MotionForge_Custom';updateTimelineLength(90);for(const b of state.bones){const r=state.rest.get(b.uuid);if(r){b.position.copy(r.position);b.quaternion.copy(r.quaternion)}}setFrame(0);state.keyframes.clear();renderTimeline();toast('新しいアニメーションを開始')};
 $('projectFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='MOTION_FORGE_PROJECT')throw new Error('未対応のプロジェクトファイルです');if(!state.bones.length)throw new Error('先に対応するモデルを読み込んでね');state.keyframes.clear();for(const [frame,pose] of Object.entries(data.keyframes||{})){const mapped={};state.bones.forEach((b,i)=>{const saved=pose[String(i)];if(saved)mapped[b.uuid]=saved});state.keyframes.set(+frame,mapped)}if(Number.isFinite(Number(data.fps))&&Number(data.fps)>=1&&Number(data.fps)<=120)state.fps=Math.round(Number(data.fps));$('fpsInput').value=String(state.fps);if(data.frameCount)updateTimelineLength(data.frameCount);else if(data.maxFrame!=null)updateTimelineLength(data.maxFrame+1);state.frame=0;renderTimeline();toast('プロジェクトを読み込んだよ');}catch(err){toast(err.message||'プロジェクトを読み込めません')}e.target.value=''});
-$('leftToggle').onclick=()=>{$('leftPanel').classList.toggle('open');$('rightPanel').classList.remove('open')};$('motionToggle').onclick=()=>{$('rightPanel').classList.toggle('open');$('leftPanel').classList.remove('open')};
+function setMotionPanelOpen(open){const panel=$('rightPanel');panel.classList.toggle('open',!!open);panel.setAttribute('aria-hidden',String(!open));$('motionToggle').setAttribute('aria-expanded',String(!!open));}
+if(window.innerWidth>900)setMotionPanelOpen(true);
+$('leftToggle').onclick=()=>{const open=!$('leftPanel').classList.contains('open');$('leftPanel').classList.toggle('open',open);setMotionPanelOpen(false)};
+$('motionToggle').onclick=()=>{const open=!$('rightPanel').classList.contains('open');$('leftPanel').classList.remove('open');setMotionPanelOpen(open)};
+$('closeToolsBtn').onclick=()=>setMotionPanelOpen(false);
 function openRigStudio(){const panel=$('rigStudioOverlay');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
 function closeRigStudio(){const panel=$('rigStudioOverlay');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 $('toolsToggle').onclick=openRigStudio;
