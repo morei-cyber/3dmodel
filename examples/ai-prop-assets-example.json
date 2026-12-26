@@ -1,0 +1,42 @@
+{
+  "name": "AI_Prop_Demo",
+  "fps": 30,
+  "frameCount": 60,
+  "assets": [
+    {
+      "action": "add",
+      "id": "rightSword",
+      "asset": "iron-sword",
+      "attachTo": "RightHand",
+      "position": [0, 0.06, 0],
+      "rotationDeg": [0, 0, 90],
+      "scale": [1, 1, 1],
+      "keyframes": [
+        {"frame": 0, "position": [0, 0.06, 0], "rotationDeg": [0, 0, 90]},
+        {"frame": 25, "position": [0.12, 0.02, 0], "rotationDeg": [0, 0, 135]},
+        {"frame": 59, "position": [0, 0.06, 0], "rotationDeg": [0, 0, 90]}
+      ]
+    },
+    {
+      "action": "add",
+      "id": "magicPotion",
+      "asset": "potion-bottle",
+      "position": [0.55, 0.8, 0.25],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    {
+      "action": "move",
+      "target": "magicPotion",
+      "frame": 30,
+      "position": [0.35, 1.0, 0.25],
+      "rotationDeg": [0, 0, 25]
+    },
+    {
+      "action": "move",
+      "target": "magicPotion",
+      "frame": 59,
+      "position": [0.55, 0.8, 0.25],
+      "rotationDeg": [0, 0, 0]
+    }
+  ]
+}
