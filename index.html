@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#10131b">
-<title>MOTION FORGE 4.9 — AI Motion Studio</title>
+<title>MOTION FORGE 5.0 — AI Motion Studio</title>
 <style>
 :root{--bg:#0d1017;--panel:#151a24;--panel2:#1b2230;--line:#2b3445;--text:#edf2fb;--muted:#8c98ac;--accent:#8b7cff;--cyan:#5ed8dc;--green:#75d6a1;--danger:#ff7878}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:#202838;color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:linear-gradient(135deg,#7768ed,#5b81dd);border-color:#8174f5;color:white;font-weight:700}button.good{border-color:#2e7155;background:#18372e;color:#a5f0c5}button:disabled{opacity:.35;cursor:not-allowed}.app{height:100dvh;display:grid;grid-template-rows:54px minmax(0,1fr) 164px;min-height:0}.topbar{display:flex;align-items:center;gap:12px;padding:0 15px;background:#111621;border-bottom:1px solid var(--line);z-index:3}.brand{font-size:14px;font-weight:900;letter-spacing:1.4px;white-space:nowrap}.brand span{color:var(--accent)}.top-sub{color:var(--muted);font-size:11px;margin-left:2px}.top-actions{display:flex;gap:7px;align-items:center;margin-left:auto}.top-actions button{font-size:12px;padding:8px 11px}.main{min-height:0;display:grid;grid-template-columns:258px minmax(0,1fr) 270px}.panel{background:var(--panel);min-height:0;overflow:auto;border-right:1px solid var(--line)}.right-panel{border-right:0;border-left:1px solid var(--line)}.panel-section{padding:14px;border-bottom:1px solid var(--line)}.section-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#9ba8bf;margin-bottom:11px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label,.small-label{font-size:11px;color:var(--muted)}input[type=text],input[type=number],select{width:100%;background:#0f141e;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;outline:none}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{display:block;width:100%;max-width:100%;font-size:11px;color:var(--muted);background:#0e131d;border:1px dashed #48536a;padding:10px;border-radius:9px}input[type=file]::file-selector-button{border:0;background:#34305c;color:#fff;padding:8px 10px;border-radius:7px;margin-right:8px;font-weight:700}.file-help{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{background:#101621;border:1px solid var(--line);border-radius:9px;padding:9px}.stat b{font-size:15px;display:block}.stat span{font-size:10px;color:var(--muted)}.viewport{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,#222b3b 0%,#121824 50%,#0d1119 100%);overflow:hidden}.viewport canvas{display:block;width:100%;height:100%;touch-action:none}.viewport-hud{position:absolute;left:14px;top:13px;display:flex;flex-direction:column;gap:5px;pointer-events:none}.hud-chip{background:#0b101ad9;border:1px solid #3b465b;padding:6px 9px;border-radius:7px;font-size:10px;color:#b6c3d8;backdrop-filter:blur(6px)}.viewport-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}.viewport-tools button{padding:7px 9px;font-size:11px;background:#111927dd}.empty-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.empty-card{max-width:360px;text-align:center;background:#101723d9;border:1px solid #364257;border-radius:18px;padding:25px;box-shadow:0 15px 60px #0005}.empty-icon{font-size:36px;color:var(--accent)}.empty-card h2{font-size:18px;margin:10px 0 7px}.empty-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.empty-card strong{color:#d8d2ff}.pill{display:inline-block;padding:4px 7px;border-radius:20px;font-size:10px;background:#27254a;color:#c7c0ff;margin:5px 2px 0}.row{display:flex;gap:7px;align-items:center}.row>*{min-width:0}.row button{flex:1}.notice{background:#252215;border:1px solid #594b26;color:#e9dba9;padding:9px;border-radius:8px;font-size:10px;line-height:1.55}.status{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px}.status.ok{color:var(--green)}.bone-select{max-height:220px;overflow:auto}.bone-buttons{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bone-buttons button{font-size:10px;padding:6px 8px}.axis{display:grid;grid-template-columns:18px 1fr 48px;gap:6px;align-items:center;margin:9px 0}.axis b{font-size:11px;color:var(--muted)}.axis output{font-size:10px;color:#c7d2e4;text-align:right;font-variant-numeric:tabular-nums}.axis input{min-width:0}.bottom{background:#111621;border-top:1px solid var(--line);display:grid;grid-template-rows:48px 1fr;min-height:0}.timeline-head{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}.timeline-head strong{font-size:12px;letter-spacing:.5px}.timeline-head .spacer{flex:1}.timeline-head button{font-size:11px;padding:7px 10px}.transport{display:flex;gap:5px}.transport button{min-width:34px;padding:7px}.timeline-body{display:grid;grid-template-columns:185px minmax(0,1fr);min-height:0}.timeline-left{padding:12px 14px;border-right:1px solid var(--line)}.fps-readout{font-size:11px;color:var(--muted);margin-bottom:7px}.fps-readout b{color:var(--text)}.frame-readout{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.frame-readout small{font-size:10px;color:var(--muted);font-weight:500}.timeline-right{padding:12px 14px;min-width:0;overflow:hidden}.track-title{font-size:10px;color:var(--muted);margin-bottom:7px}.ruler{height:25px;position:relative;border-bottom:1px solid #455066;margin-bottom:7px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#354052 calc(10% - 1px),#354052 10%)}.ruler span{position:absolute;top:3px;transform:translateX(-50%);font-size:9px;color:#7f8ba0}.key-track{height:40px;position:relative;background:#171f2c;border:1px solid #303b50;border-radius:7px;overflow:hidden}.key-track .playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffcf6e;z-index:2;pointer-events:none}.key-dot{position:absolute;top:12px;width:12px;height:12px;background:#9a8dff;transform:translateX(-50%) rotate(45deg);border-radius:2px;border:1px solid #d8d2ff;z-index:1}.key-track input{position:absolute;inset:0;width:100%;height:100%;opacity:.01;cursor:ew-resize;margin:0}.timeline-foot{font-size:9px;color:#748198;margin-top:7px}.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#1d293a;border:1px solid #52627c;padding:10px 14px;border-radius:10px;font-size:11px;box-shadow:0 8px 24px #0008;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}.tabbar{display:flex;gap:5px}.tabbar button{font-size:10px;padding:6px 8px;flex:1}.tabbar button.active{border-color:#7468dc;background:#2b2850}.divider{height:1px;background:var(--line);margin:12px 0}.mobile-panel-toggle{display:none}
@@ -1666,9 +1666,19 @@ function flipUVsForFbx(root){
  });
  return()=>{for(const [geometry,saved] of originals)for(const name in saved)geometry.setAttribute(name,saved[name]);};
 }
-// 書き出しライブラリはキーごとに独立してオイラー角へ変換するため、±180°をまたぐと補間中に逆回りする。
-// 完成したバイナリFBXの回転カーブを、同じ姿勢のまま前のキーに最も近い角度へ書き直す。
-function unrollFbxRotations(bytes,unzlib,zlib){
+// 書き出しライブラリ(0.1.3)は回転角を three.js の XYZ順（行列 Rx·Ry·Rz）で計算するのに、
+// FBXには RotationOrder=0（FBXのXYZ＝Rz·Ry·Rx）と記録する。そのままだと手足がねじれる。
+function threeXyzToFbxXyz([x,y,z]){
+ const rad=Math.PI/180,a=x*rad,b=y*rad,c=z*rad;
+ const sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b),sc=Math.sin(c),cc=Math.cos(c);
+ const r00=cb*cc,r10=ca*sc+sa*sb*cc,r20=sa*sc-ca*sb*cc,r21=sa*cc+ca*sb*sc,r22=ca*cb;
+ const pitch=Math.asin(Math.max(-1,Math.min(1,-r20)));
+ if(Math.abs(r20)<0.999999)return [Math.atan2(r21,r22)/rad,pitch/rad,Math.atan2(r10,r00)/rad];
+ const r11=ca*cc-sa*sb*sc,r12=-sa*cb;
+ return [Math.atan2(-r12,r11)/rad,pitch/rad,0];
+}
+// 回転の順番を直したあと、±180°をまたぐキーを前のキーに最も近い角度へ書き直す。
+function fixFbxRotations(bytes,unzlib,zlib){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),text=new TextDecoder();
  const sizes={Y:2,C:1,I:4,F:4,D:8,L:8};
  const readNode=offset=>{
@@ -1718,17 +1728,32 @@ function unrollFbxRotations(bytes,unzlib,zlib){
   out[0]=prop[0];d.setUint32(1,values.length,true);d.setUint32(5,compressed?1:0,true);d.setUint32(9,raw.length,true);out.set(raw,13);
   return out;
  };
+ const orderOf=model=>{
+  const p=model?.children.find(n=>n.name==='Properties70')?.children.find(n=>string(n.props[0])==='RotationOrder');
+  return p?dv(p.props[p.props.length-1]).getInt32(1,true):0;
+ };
  let changed=0;
+ // 静止姿勢の Lcl Rotation
+ for(const model of objects.children){
+  if(model.name!=='Model'||orderOf(model)!==0)continue;
+  const p=model.children.find(n=>n.name==='Properties70')?.children.find(n=>string(n.props[0])==='Lcl Rotation');
+  if(!p||p.props.length<7||p.props[4][0]!==68)continue;
+  const old=[4,5,6].map(i=>dv(p.props[i]).getFloat64(1,true));
+  if(old.every(v=>Math.abs(v)<1e-9))continue;
+  threeXyzToFbxXyz(old).forEach((v,a)=>{const prop=new Uint8Array(9);prop[0]=68;new DataView(prop.buffer).setFloat64(1,v,true);p.props[4+a]=prop;});
+  changed++;
+ }
  for(const [curveNodeId,modelId] of targets){
   const curves=curveNodes.get(curveNodeId);if(!curves?.X||!curves.Y||!curves.Z)continue;
   const holders=['X','Y','Z'].map(axis=>curves[axis].children.find(n=>n.name==='KeyValueFloat'));
   if(holders.some(h=>!h))continue;
   const values=holders.map(h=>readArray(h.props[0]));
   if(values[0].length!==values[1].length||values[0].length!==values[2].length)continue;
-  const properties=byId.get(modelId)?.children.find(n=>n.name==='Properties70');
-  const orderProp=properties?.children.find(n=>string(n.props[0])==='RotationOrder');
-  const order=orderProp?dv(orderProp.props[orderProp.props.length-1]).getInt32(1,true):0;
+  const order=orderOf(byId.get(modelId));
   const middle=[1,2,2,0,0,1][order]??1;let dirty=false;
+  if(order===0)for(let k=0;k<values[0].length;k++){
+   threeXyzToFbxXyz(values.map(v=>v[k])).forEach((v,a)=>{if(Math.abs(v-values[a][k])>1e-4){values[a][k]=v;dirty=true;}});
+  }
   for(let k=1;k<values[0].length;k++){
    const previous=values.map(v=>v[k-1]),current=values.map(v=>v[k]);
    const candidates=[current,current.map((v,a)=>a===middle?180-v:v+180)].map(c=>c.map((v,a)=>v-360*Math.round((v-previous[a])/360)));
@@ -1874,7 +1899,7 @@ $('exportFBXBtn').onclick=async()=>{
   const warnings=[];const exportOptions={target:'blender',format:'binary',version:7400,bakeAnimations:true,embedTextures:true,textureTransformMode:'blender',frameRate:state.fps,warnings,onWarning:w=>console.warn('[MOTION FORGE FBX]',w)};
   if(zlibSync)exportOptions.compressArrayBytes=(bytes)=>zlibSync(bytes,{level:7});
   setStatus('loadStatus','FBXデータを組み立てています…');await new Promise(resolve=>requestAnimationFrame(()=>resolve()));let bytes=exportCharacterFbxWithRestPose(exportCharacterFbx,clips,exportOptions);
-  bytes=unrollFbxRotations(bytes,unzlibSync,zlibSync);
+  bytes=fixFbxRotations(bytes,unzlibSync,zlibSync);
   if(!(bytes instanceof Uint8Array)||bytes.length<32)throw new Error('FBXデータを生成できませんでした');
   const fbxMagic=new TextDecoder().decode(bytes.subarray(0,21));if(!fbxMagic.startsWith('Kaydara FBX Binary'))throw new Error('FBXのヘッダー検証に失敗しました');
   const fbxValidation=validateFbxBinary(bytes);if(fbxValidation?.valid===false||fbxValidation?.ok===false)throw new Error('FBX構造の検証に失敗しました：'+JSON.stringify(fbxValidation));
