@@ -1910,6 +1910,7 @@ function exportCharacterFbxWithRestPose(exporter,clips,options){
   quaternion:b.quaternion.clone(),
   scale:b.scale.clone()
  }));
+ const savedProps=state.libraryProps.map(prop=>({prop,position:prop.position.clone(),quaternion:prop.quaternion.clone(),scale:prop.scale.clone()}));
  // normalizeModel()は表示用のCharacterRootにだけ移動・スケールを加える。
  // GLBのinverseBindMatricesとSkinnedMesh.bindMatrixはその親変換を含まないため、
  // そのままFBXへ出すとキャラクターごとにスキンの基準座標がずれる。
@@ -1951,6 +1952,7 @@ function exportCharacterFbxWithRestPose(exporter,clips,options){
    item.bone.scale.copy(item.scale);
    item.bone.updateMatrix();
   }
+  for(const item of savedProps){item.prop.position.copy(item.position);item.prop.quaternion.copy(item.quaternion);item.prop.scale.copy(item.scale);item.prop.updateMatrix()}
   if(root&&savedRoot){
    root.position.copy(savedRoot.position);
    root.quaternion.copy(savedRoot.quaternion);
