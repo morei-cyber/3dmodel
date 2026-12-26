@@ -1997,7 +1997,7 @@ function renderLibraryCatalog(){
  const grid=$('assetLibraryGrid');if(!grid)return;
  const query=String($('assetLibrarySearch')?.value||'').trim().toLowerCase(),category=$('assetLibraryCategory')?.value||'all';
  const items=LIBRARY_ASSETS.filter(item=>(category==='all'||item.category===category)&&(!query||(item.name+' '+item.id+' '+item.category+' '+item.source).toLowerCase().includes(query)));
- grid.innerHTML=items.length?items.map(item=>'<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+item.icon+'</div><div class="asset-card-title">'+item.name+'</div></div><div class="asset-card-meta">'+item.category+' · '+item.triangles.toLocaleString()+' triangles<br>'+assetSizeText(item.size)+' · '+item.source+'<br><a href="'+item.page+'" target="_blank" rel="noopener" style="color:#b9b2ff;text-decoration:underline">配布元・CC0条件 ↗</a></div><div class="asset-card-tags"><span class="asset-card-tag">CC0 1.0</span><span class="asset-card-tag">GLB</span></div><button data-library-add="'+item.id+'" class="primary">＋ シーンに追加</button></article>').join(''):'<div class="asset-library-empty">一致する素材がありません。</div>';
+ grid.innerHTML=items.length?items.map(item=>'<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+item.icon+'</div><div class="asset-card-title">'+item.name+'</div></div><div class="asset-card-meta">'+item.category+' · 内蔵3Dモデル<br>通信不要・オフライン対応</div><div class="asset-card-tags"><span class="asset-card-tag">OFFLINE</span><span class="asset-card-tag">3D MODEL</span></div><button data-library-add="'+item.id+'" class="primary">＋ シーンに追加</button></article>').join(''):'<div class="asset-library-empty">一致する素材がありません。</div>';
  grid.querySelectorAll('[data-library-add]').forEach(button=>button.addEventListener('click',()=>addLibraryAsset(button.dataset.libraryAdd)));
 }
 function openAssetLibrary(){renderLibraryCatalog();renderLibraryPropList();$('assetLibraryOverlay').classList.add('open');$('assetLibraryOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
@@ -2021,49 +2021,158 @@ function updateSelectedLibraryPropStatus(){
 function selectLibraryProp(prop){
  if(!prop)return;state.selectedLibraryProp=prop;state.transformTarget='libraryProp';transform.detach();transform.attach(prop);setTransformMode('translate');renderLibraryPropList();updateSelectedLibraryPropStatus();
 }
-async function loadLibraryGltf(item){
- const localUrl=new URL('./assets/library/'+item.file,document.baseURI).href;
- const remoteUrl=item.url;
- const candidates=[
-  {url:localUrl,label:'アプリ内ファイル'},
-  {url:remoteUrl,label:'配布元から直接取得'},
-  {url:'https://proxy.cors.sh/'+remoteUrl,label:'CORS.SH中継経由'},
-  {url:'https://api.allorigins.win/raw?url='+encodeURIComponent(remoteUrl),label:'AllOrigins中継経由'}
- ];
- let lastError=null;
- for(const candidate of candidates){
-  try{
-   setLibraryStatus(item.name+' を取得中… ('+candidate.label+')');
-   const controller=typeof AbortController!=='undefined'?new AbortController():null;
-   const timeout=controller?setTimeout(()=>controller.abort(),30000):null;
-   let response;
-   try{
-    response=await fetch(candidate.url,{
-     mode:'cors',
-     credentials:'omit',
-     cache:'force-cache',
-     signal:controller?.signal
-    });
-   }finally{
-    if(timeout)clearTimeout(timeout);
-   }
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const contentType=(response.headers.get('content-type')||'').toLowerCase();
-   if(contentType.includes('text/html'))throw new Error('GLBではなくHTMLが返されました');
-   const buffer=await response.arrayBuffer();
-   if(buffer.byteLength<20)throw new Error('ファイルサイズが小さすぎます');
-   const magic=new TextDecoder().decode(new Uint8Array(buffer,0,4));
-   if(magic!=='glTF')throw new Error('GLB形式ではありません');
-   const loader=new GLTFLoader();
-   const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));
-   attachOriginalGlbTexturePayloads(gltf,buffer);
-   return {gltf,buffer,sourceUrl:candidate.url};
-  }catch(error){
-   lastError=error;
-   console.warn('[MOTION FORGE library] load failed:',candidate.url,error);
-  }
+function mfAssetMesh(parent,geometry,material,position=[0,0,0],rotation=[0,0,0],scale=[1,1,1]){
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.position.set(position[0],position[1],position[2]);
+ mesh.rotation.set(rotation[0],rotation[1],rotation[2]);
+ mesh.scale.set(scale[0],scale[1],scale[2]);
+ mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function mfAssetTube(parent,points,radius,material,segments=28){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+ return mfAssetMesh(parent,new THREE.TubeGeometry(curve,segments,radius,8,false),material);
+}
+function mfAssetSword(parent,options={}){
+ const metal=new THREE.MeshStandardMaterial({color:options.metal||0xb9c8d9,metalness:.82,roughness:.24});
+ const dark=new THREE.MeshStandardMaterial({color:options.grip||0x33251e,roughness:.78});
+ const gold=new THREE.MeshStandardMaterial({color:options.gold||0xb98a42,metalness:.8,roughness:.28});
+ const bladeW=options.width||.13,bladeL=options.length||.82;
+ const shape=new THREE.Shape();
+ shape.moveTo(-bladeW*.30,-.07);shape.lineTo(-bladeW*.52,.06);
+ shape.lineTo(-bladeW*.38,bladeL*.78);shape.lineTo(0,bladeL);
+ shape.lineTo(bladeW*.38,bladeL*.78);shape.lineTo(bladeW*.52,.06);shape.lineTo(bladeW*.30,-.07);shape.closePath();
+ const blade=new THREE.ExtrudeGeometry(shape,{depth:.052,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.012,bevelThickness:.012});
+ mfAssetMesh(parent,blade,metal,[0,0,-.026]);
+ mfAssetMesh(parent,new THREE.BoxGeometry(options.guardWidth||.38,.055,.13),gold,[0,-.11,0],[0,0,options.guardTilt||0]);
+ mfAssetMesh(parent,new THREE.CylinderGeometry(.052,.045,.34,12),dark,[0,-.34,0]);
+ for(let i=0;i<5;i++)mfAssetMesh(parent,new THREE.TorusGeometry(.052,.008,6,16),gold,[0,-.22-i*.055,0],[Math.PI/2,0,0]);
+ mfAssetMesh(parent,new THREE.SphereGeometry(.075,14,10),gold,[0,-.56,0],[0,0,0],[1,1,.8]);
+ mfAssetMesh(parent,new THREE.BoxGeometry(.025,bladeL*.58,.014),new THREE.MeshStandardMaterial({color:0xe5edf5,metalness:.9,roughness:.18}),[0,bladeL*.42,.031]);
+}
+function mfAssetStaff(parent,crystalColor=0x8f77ff,ornate=false){
+ const wood=new THREE.MeshStandardMaterial({color:ornate?0x49301c:0x5b4026,roughness:.78});
+ const metal=new THREE.MeshStandardMaterial({color:ornate?0xc89b4a:0x8b929d,metalness:.82,roughness:.25});
+ const gem=new THREE.MeshPhysicalMaterial({color:crystalColor,metalness:.2,roughness:.12,transmission:.22,thickness:.5,emissive:crystalColor,emissiveIntensity:.18});
+ mfAssetMesh(parent,new THREE.CylinderGeometry(.035,.052,.92,12),wood,[0,-.02,0]);
+ mfAssetMesh(parent,new THREE.CylinderGeometry(.055,.055,.08,12),metal,[0,-.43,0]);
+ mfAssetMesh(parent,new THREE.CylinderGeometry(.055,.045,.09,12),metal,[0,.41,0]);
+ mfAssetMesh(parent,new THREE.OctahedronGeometry(.19,1),gem,[0,.62,0],[.12,.2,.12]);
+ mfAssetMesh(parent,new THREE.TorusGeometry(.22,.018,8,32),metal,[0,.62,0],[Math.PI/2,0,0]);
+ mfAssetMesh(parent,new THREE.SphereGeometry(.055,12,10),gem,[.16,.48,0]);
+ if(ornate){
+  mfAssetMesh(parent,new THREE.TorusGeometry(.09,.018,8,24),metal,[0,.82,0],[Math.PI/2,0,0]);
+  mfAssetMesh(parent,new THREE.SphereGeometry(.045,12,10),gem,[-.13,.48,0]);
  }
- throw new Error('素材を取得できませんでした。アプリ内ファイル・配布元への直接接続・CORS中継のすべてに失敗しました。通信状態を確認して再試行してください。'+(lastError?.message?' 最後のエラー：'+lastError.message:''));
+}
+function createBuiltInLibraryScene(item){
+ const root=new THREE.Group();root.name='MOTION_FORGE_BUILTIN_'+item.id;
+ const wood=new THREE.MeshStandardMaterial({color:0x704a2b,roughness:.82});
+ const darkWood=new THREE.MeshStandardMaterial({color:0x39271e,roughness:.78});
+ const iron=new THREE.MeshStandardMaterial({color:0x596474,metalness:.78,roughness:.3});
+ const silver=new THREE.MeshStandardMaterial({color:0xc8d5e1,metalness:.86,roughness:.22});
+ const gold=new THREE.MeshStandardMaterial({color:0xc99a45,metalness:.8,roughness:.24});
+ const leather=new THREE.MeshStandardMaterial({color:0x3d2922,roughness:.85});
+ const cyan=new THREE.MeshStandardMaterial({color:0x38d9e7,metalness:.4,roughness:.2,emissive:0x087f9b,emissiveIntensity:.8});
+ const redGem=new THREE.MeshPhysicalMaterial({color:0x9e2852,metalness:.18,roughness:.12,transmission:.12,emissive:0x580d29,emissiveIntensity:.3});
+ const makeBox=(p,g,m,pos,rot,scale)=>mfAssetMesh(p,new THREE.BoxGeometry(...g),m,pos,rot,scale);
+ const makeCyl=(p,rt,rb,h,m,pos,rot,seg=16)=>mfAssetMesh(p,new THREE.CylinderGeometry(rt,rb,h,seg),m,pos,rot);
+ const id=item.id;
+ if(id==='magic-crystal-staff'||id==='wizard-staff'){
+  mfAssetStaff(root,id==='wizard-staff'?0xa45aff:0x53caff,id==='wizard-staff');
+  if(id==='wizard-staff')mfAssetMesh(root,new THREE.TorusGeometry(.28,.025,8,32),gold,[0,.64,0],[Math.PI/2,0,0]);
+ }else if(id==='fixed-blade-survival-knife'){
+  mfAssetSword(root,{width:.105,length:.55,guardWidth:.22,grip:0x4c3928,metal:0x9ca9b7});
+  makeBox(root,[.12,.035,.1],leather,[0,-.18,.0],[0,0,.15]);
+ }else if(id==='katana-sword'||id==='antique-katana'||id==='iron-sword'||id==='claymore-greatsword'){
+  const opts=id==='claymore-greatsword'?{width:.24,length:.92,guardWidth:.5,metal:0xb5c1cb,gold:0x96723b,grip:0x30231f}:
+   id==='antique-katana'?{width:.12,length:.86,guardWidth:.31,metal:0xaaa9a1,gold:0xb98642,grip:0x5a251f,guardTilt:.18}:
+   id==='iron-sword'?{width:.15,length:.77,guardWidth:.4,metal:0xb9c7d3,gold:0x7d8996,grip:0x4a3021}:
+   {width:.13,length:.88,guardWidth:.35,metal:0xc6d2df,gold:0xa78654,grip:0x29262c,guardTilt:.1};
+  mfAssetSword(root,opts);
+  if(id==='claymore-greatsword'){
+   makeBox(root,[.045,.7,.018],new THREE.MeshStandardMaterial({color:0xdce6ef,metalness:.9,roughness:.2}),[0,.43,.058]);
+   mfAssetMesh(root,new THREE.OctahedronGeometry(.075,0),redGem,[0,-.11,.07]);
+  }
+  if(id==='katana-sword'||id==='antique-katana'){
+   for(let i=0;i<3;i++)mfAssetMesh(root,new THREE.TorusGeometry(.049,.007,6,16),gold,[0,-.25-i*.07,0],[Math.PI/2,0,0]);
+  }
+ }else if(id==='sci-fi-energy-sword'){
+  mfAssetSword(root,{width:.14,length:.86,guardWidth:.34,metal:0x394b62,gold:0x1aa3b2,grip:0x1c2d39});
+  makeBox(root,[.055,.72,.035],cyan,[0,.39,.065]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.055,12,10),cyan,[0,-.1,.08]);
+ }else if(id==='sci-fi-energy-blaster-pistol'){
+  makeBox(root,[.28,.18,.54],iron,[0,.12,0]);
+  makeBox(root,[.19,.28,.17],darkWood,[0,-.08,-.12],[.22,0,0]);
+  makeBox(root,[.18,.14,.27],silver,[0,.25,.13]);
+  mfAssetMesh(root,new THREE.CylinderGeometry(.07,.07,.23,16),iron,[0,.25,.35],[Math.PI/2,0,0]);
+  mfAssetMesh(root,new THREE.TorusGeometry(.072,.018,8,20),cyan,[0,.25,.46],[Math.PI/2,0,0]);
+  makeBox(root,[.09,.05,.22],cyan,[0,.3,.12]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.045,12,10),cyan,[.14,.2,-.15]);
+ }else if(id==='wooden-longbow'){
+  mfAssetTube(root,[[-.22,-.56,0],[-.06,-.35,0],[.08,-.08,0],[.10,.18,0],[-.02,.42,0],[-.23,.57,0]],.035,wood,36);
+  mfAssetTube(root,[[-.22,-.56,0],[-.06,-.1,.01],[-.23,.57,0]],.009,silver,28);
+  makeCyl(root,.045,.045,.19,leather,[.055,-.02,0],[0,0,Math.PI/2]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.045,10,8),gold,[-.22,-.56,0]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.045,10,8),gold,[-.23,.57,0]);
+ }else if(id==='potion-bottle'){
+  const glass=new THREE.MeshPhysicalMaterial({color:0x9bd6ed,metalness:.05,roughness:.08,transmission:.55,transparent:true,opacity:.48,thickness:.4});
+  const profile=[new THREE.Vector2(0,-.38),new THREE.Vector2(.11,-.38),new THREE.Vector2(.17,-.29),new THREE.Vector2(.19,-.08),new THREE.Vector2(.15,.1),new THREE.Vector2(.08,.2),new THREE.Vector2(.075,.34),new THREE.Vector2(.095,.36),new THREE.Vector2(.095,.4),new THREE.Vector2(0,.4)];
+  mfAssetMesh(root,new THREE.LatheGeometry(profile,24),glass);
+  const liquid=new THREE.MeshPhysicalMaterial({color:0x24b6a5,roughness:.18,metalness:.1,emissive:0x075b51,emissiveIntensity:.35});
+  mfAssetMesh(root,new THREE.SphereGeometry(.145,20,16),liquid,[0,-.15,0],[0,0,0],[1,.72,1]);
+  makeCyl(root,.07,.07,.1,wood,[0,.41,0]);
+  mfAssetMesh(root,new THREE.TorusGeometry(.095,.014,8,24),gold,[0,.34,0],[Math.PI/2,0,0]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.035,10,8),cyan,[.12,.02,.12]);
+ }else if(id==='treasure-chest'){
+  makeBox(root,[.78,.42,.48],wood,[0,-.06,0]);
+  makeBox(root,[.82,.16,.52],darkWood,[0,.23,0]);
+  makeBox(root,[.82,.045,.55],gold,[0,.0,.0]);
+  makeBox(root,[.07,.52,.055],gold,[-.27,.08,.27]);
+  makeBox(root,[.07,.52,.055],gold,[.27,.08,.27]);
+  makeBox(root,[.18,.22,.035],gold,[0,.05,.29]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.045,12,10),redGem,[0,.06,.32]);
+  for(const x of [-.34,.34])for(const y of [-.2,.28])mfAssetMesh(root,new THREE.SphereGeometry(.025,8,8),silver,[x,y,.28]);
+ }else if(id==='war-hammer'){
+  makeCyl(root,.045,.055,.82,wood,[0,-.02,0]);
+  makeBox(root,[.62,.22,.22],iron,[0,.48,0]);
+  makeBox(root,[.16,.3,.26],silver,[-.22,.48,0]);
+  makeBox(root,[.16,.3,.26],silver,[.22,.48,0]);
+  makeBox(root,[.12,.28,.3],gold,[0,.48,.02]);
+  mfAssetMesh(root,new THREE.OctahedronGeometry(.09,0),gold,[0,.48,.18]);
+  makeCyl(root,.065,.065,.07,iron,[0,-.42,0]);
+ }else if(id==='crossbow'){
+  makeBox(root,[.12,.14,.82],wood,[0,-.02,0]);
+  mfAssetTube(root,[[-.5,.37,0],[-.3,.46,0],[0,.48,0],[.3,.46,0],[.5,.37,0]],.038,wood,30);
+  mfAssetTube(root,[[-.5,.37,.01],[0,.36,.01],[.5,.37,.01]],.009,silver,24);
+  makeBox(root,[.24,.06,.16],iron,[0,.08,.13]);
+  makeBox(root,[.1,.2,.12],darkWood,[0,-.18,-.04],[.3,0,0]);
+  mfAssetMesh(root,new THREE.TorusGeometry(.11,.014,8,20),gold,[0,.15,.1],[Math.PI/2,0,0]);
+ }else if(id==='kite-shield'){
+  const shape=new THREE.Shape();shape.moveTo(-.34,.55);shape.lineTo(.34,.55);shape.lineTo(.31,.08);shape.lineTo(0,-.55);shape.lineTo(-.31,.08);shape.closePath();
+  const shield=new THREE.ExtrudeGeometry(shape,{depth:.08,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02});
+  mfAssetMesh(root,shield,iron,[0,0,-.04]);
+  const inner=new THREE.Shape();inner.moveTo(-.27,.48);inner.lineTo(.27,.48);inner.lineTo(.24,.09);inner.lineTo(0,-.42);inner.lineTo(-.24,.09);inner.closePath();
+  mfAssetMesh(root,new THREE.ExtrudeGeometry(inner,{depth:.025,bevelEnabled:true,bevelSize:.012,bevelThickness:.01}),new THREE.MeshStandardMaterial({color:0x25445f,metalness:.45,roughness:.35}),[0,0,.045]);
+  makeBox(root,[.075,.72,.04],gold,[0,.05,.08]);
+  makeBox(root,[.46,.075,.04],gold,[0,.18,.08]);
+  mfAssetMesh(root,new THREE.SphereGeometry(.115,16,12),silver,[0,.14,.13]);
+  mfAssetMesh(root,new THREE.OctahedronGeometry(.07,0),redGem,[0,.14,.23]);
+ }else if(id==='battle-axe'){
+  makeCyl(root,.038,.05,.94,wood,[0,-.02,0]);
+  const shape=new THREE.Shape();shape.moveTo(.02,.5);shape.lineTo(.28,.58);shape.quadraticCurveTo(.56,.25,.33,-.02);shape.lineTo(.16,-.16);shape.lineTo(.08,.1);shape.closePath();
+  mfAssetMesh(root,new THREE.ExtrudeGeometry(shape,{depth:.095,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02}),silver,[0,0,-.047]);
+  makeBox(root,[.22,.12,.15],iron,[.04,.28,0]);
+  mfAssetMesh(root,new THREE.TorusGeometry(.052,.009,6,18),gold,[0,-.32,0],[Math.PI/2,0,0]);
+ }else{
+  mfAssetSword(root,{});
+ }
+ return root;
+}
+async function loadLibraryGltf(item){
+ setLibraryStatus(item.name+'：内蔵3Dモデルを準備しています…');
+ const scene=createBuiltInLibraryScene(item);
+ if(!scene||!scene.children.length)throw new Error('内蔵モデルの生成に失敗しました');
+ return {gltf:{scene},buffer:null,sourceUrl:'builtin://'+item.id};
 }
 function aiPropVector(value,fallback,size=3){
  if(value==null)return fallback.slice();
@@ -2154,7 +2263,7 @@ async function createLibraryProp(item,instanceId){
  if(!content)throw new Error('GLBにシーンがありません');
  const holder=new THREE.Group(),safeId=String(instanceId||item.id+'_'+(state.libraryProps.length+1)).replace(/[^a-zA-Z0-9_-]/g,'_');
  holder.name='MF_PROP_'+item.id+'_'+safeId;holder.userData.instanceId=safeId;
- holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:item.source,page:item.page,license:'CC0 1.0',sourceUrl};
+ holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:'MOTION FORGE内蔵',page:item.page,license:'MOTION FORGEオリジナル形状',sourceUrl};
  holder.add(content);holder.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(content);if(box.isEmpty())throw new Error('モデルの形状がありません');
  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z,0.001);
@@ -2224,7 +2333,7 @@ async function addLibraryAsset(id){
   const offset=state.libraryProps.length;prop.position.set(.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
   state.model.add(prop);state.model.updateMatrixWorld(true);state.libraryProps.push(prop);
   selectLibraryProp(prop);renderLibraryPropList();
-  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。'+item.triangles.toLocaleString()+' triangles · '+assetSizeText(item.size)+' · '+item.source+' / CC0 1.0',true);
+  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。内蔵3Dモデル · 通信不要',true);
   toast(item.name+' をシーンに追加したよ');
  }catch(error){console.error('[MOTION FORGE library]',error);setLibraryStatus('読み込み失敗：'+(error?.message||String(error)));toast('素材の読み込みに失敗しました')}
  finally{if(button){button.disabled=false;button.textContent='＋ シーンに追加'}}
