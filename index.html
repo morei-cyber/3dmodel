@@ -1237,8 +1237,10 @@ function inspectAIMotionData(input,requireModel=false){
   return {frame,bones:pose};
  });
  const maxFrameInData=Math.max(...parsedFrames.map(x=>x.frame));
+ const timelineFps=Number(data.fps??data.frameRate??30);
+ const maxAssetFrame=(getAIMotionAssetCommands(data)||[]).reduce((max,cmd)=>Math.max(max,Number(cmd.frame)||0,cmd.time!==undefined?Math.round(Number(cmd.time)*timelineFps):0,...(Array.isArray(cmd.keyframes)?cmd.keyframes.map(k=>Math.max(Number(k.frame)||0,k.time!==undefined?Math.round(Number(k.time)*timelineFps):0)):[])),0);
  const requestedCount=Number(data.frameCount);
- const frameCount=Number.isFinite(requestedCount)&&requestedCount>0?Math.round(requestedCount):maxFrameInData+1;
+ const frameCount=Number.isFinite(requestedCount)&&requestedCount>0?Math.round(requestedCount):Math.max(maxFrameInData,maxAssetFrame)+1;
  if(!Number.isInteger(frameCount)||frameCount<2||frameCount>1800)throw new Error('frameCountは2〜1800の範囲にしてください');
  if(maxFrameInData>=frameCount)throw new Error('frameCountより大きいフレーム番号があります');
  const rawFps=data.fps==null?(data.frameRate==null?30:Number(data.frameRate)):Number(data.fps);
