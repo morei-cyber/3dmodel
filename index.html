@@ -1900,6 +1900,10 @@ async function restoreMotionForgeAutosave(){
   if(record.modelBlob)await loadModel([main],[]);
   else await loadModel([main,...assets],assets);
   const project=record.project,boneBySavedIndex=state.bones;
+  if(project.modelName){
+   $('modelName').value=project.modelName;
+   $('viewportModelName').textContent=String(project.modelName).toUpperCase();
+  }
   state.rest.clear();
   (project.restPose||[]).forEach((saved,index)=>{
    const bone=boneBySavedIndex[index];if(!bone||!saved)return;
