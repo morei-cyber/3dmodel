@@ -349,6 +349,11 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
 #jointTransformSection .tabbar{display:flex!important;gap:6px;margin:8px 0}
 #jointTransformSection .tabbar button{display:block!important;flex:1;min-height:38px;font-size:12px;padding:9px 8px}
 #jointTransformSection .tabbar button.active{background:#332e61!important;border-color:#8b7cff!important;color:#fff!important}
+
+/* Force-show the actual joint transform controls despite the legacy high-specificity hide selector. */
+#rightPanel>.panel-section:not(#externalRigSection):not(#jointRigToolSection):not(#jointManipulationSection)#jointTransformSection{display:block!important;visibility:visible!important}
+#rightPanel>#jointTransformSection .tabbar{display:flex!important;visibility:visible!important}
+#rightPanel>#jointTransformSection .tabbar button{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.176.0/build/three.module.js?mf=43","three/addons/":"https://unpkg.com/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
