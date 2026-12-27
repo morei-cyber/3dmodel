@@ -1636,6 +1636,7 @@ const punchKeys = [
 ];
  void applyAIMotionData({name:'Serpent_Spirit_Grand_Cast_6s',fps:30,frameCount:180,frames:punchKeys.map(({frame,bones})=>({frame,bones}))}).catch(error=>{console.error(error);toast('モーション適用エラー：'+error.message)});
 }
+// FBX v2.9: embed decoded GLTF ImageBitmap textures even without raw GLB payload metadata.
 async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false,onProgress=null){
  const textureRefs=[];const seen=new Set();
  let textureCount=0,originalBytes=0,exportBytes=0,optimizedImages=0,fallbackImages=0;
@@ -1703,7 +1704,7 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
      const ctx=canvas.getContext('2d',{alpha:true});
      if(!ctx)throw new Error('画像Canvasを初期化できません');
      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-     if(image?.data&&image.data.length===width*height*4&&typeof ImageData!=='undefined'){
+     if((image?.data instanceof Uint8Array||image?.data instanceof Uint8ClampedArray)&&image.data.length===width*height*4&&typeof ImageData!=='undefined'){
       // Support simple RGBA DataTexture sources as well as ImageBitmap/HTMLImageElement.
       const rgba=new Uint8ClampedArray(image.data.buffer,image.data.byteOffset,image.data.byteLength);
       const imageData=new ImageData(rgba,width,height);
