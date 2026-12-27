@@ -35,6 +35,9 @@ jobs:
 
       - name: Test rest-pose tracks and meter-based prop transforms
         run: node tools/check-motion-meter-fixes.mjs index.html
+ 
+      - name: Test decoded GLB texture embedding for FBX
+        run: node tools/check-fbx-texture-payloads.mjs index.html
 
       - name: Install exporter
         run: |
