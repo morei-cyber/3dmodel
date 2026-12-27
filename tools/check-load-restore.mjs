@@ -9,6 +9,13 @@ const loadModel=html.slice(loadStart,loadEnd);
 assert.match(loadModel,/if\(!main\)\{[\s\S]*?return false\}/,"Invalid model selection must report a failed load.");
 assert.match(loadModel,/読み込み完了：[\s\S]*?return true/,"A model load must return true only after model setup has completed.");
 assert.match(loadModel,/catch\(e\)\{[\s\S]*?return false\}finally/,"Model parse failures must return false after updating the UI.");
+const parseIndex=loadModel.indexOf("loader.parse");
+const normalizeIndex=loadModel.indexOf("normalizeModel(nextModel)");
+const clearIndex=loadModel.indexOf("clearModel();state.sourceFiles=[main,...assets];state.model=nextModel");
+assert.ok(parseIndex>=0&&normalizeIndex>parseIndex&&clearIndex>normalizeIndex,
+ "A replacement model must be fully parsed and normalized before the old model is cleared.");
+assert.match(loadModel,/emptyState'\)\.style\.display=state\.model\?'none':'flex'/,
+ "A failed replacement import must keep the current model viewport visible.");
 
 const restoreStart=html.indexOf("async function restoreMotionForgeAutosave()");
 const restoreEnd=html.indexOf("\n$('saveProjectBtn')",restoreStart);
