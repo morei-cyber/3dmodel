@@ -24,7 +24,7 @@ class FakeDRACOLoader{
 }
 FakeDRACOLoader.instances=[];
 const meshopt={name:"MeshoptDecoder"},renderer={name:"active-webgl-renderer"};
-const context={MeshoptDecoder:meshopt,KTX2Loader:FakeKTX2Loader,DRACOLoader:FakeDRACOLoader,renderer};
+const context={MeshoptDecoder:meshopt,KTX2Loader:FakeKTX2Loader,DRACOLoader:FakeDRACOLoader,renderer,mfAssetKTX2Loader:null,mfAssetDracoLoader:null};
 vm.runInNewContext(source,context,{timeout:5000});
 
 function mockLoader(){
