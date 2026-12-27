@@ -66,7 +66,8 @@ const propPrelude = [
  'class Q{constructor(x=0,y=0,z=0,w=1){this.v=[x,y,z,w]}normalize(){const n=Math.hypot(...this.v)||1;this.v=this.v.map(v=>v/n);return this}toArray(){return this.v.slice()}setFromEuler(){return this}}',
  'const THREE={Vector3:V3,Quaternion:Q,Euler:class{constructor(x,y,z,order){Object.assign(this,{x,y,z,order})}}};',
  'const parent={updateWorldMatrix(){},getWorldScale(v){return v.set(0.01,0.01,0.01)}};',
- 'const prop={parent,userData:{instanceId:"sword",libraryAsset:{baseScale:1,baseSizeMeters:[0.82,0.41,0.2]}},position:vec(),quaternion:new Q(),scale:vec([1,1,1]),updateMatrix(){},updateMatrixWorld(){}};'
+ 'const prop={parent,userData:{instanceId:"sword",libraryAsset:{baseScale:1,baseSizeMeters:[0.82,0.41,0.2]}},position:vec(),quaternion:new Q(),scale:vec([1,1,1]),updateMatrix(){},updateMatrixWorld(){}};',
+ 'globalThis.__state=state;'
 ].join("\n");
 const propContext={};
 vm.runInNewContext(propPrelude+"\n"+html.slice(propStart,propEnd)+"\nglobalThis.__prop={prop,setPropPositionMeters,setPropBaseScaleInWorld,applyPropTransformFields};",propContext,{timeout:5000});
