@@ -10,6 +10,7 @@ on:
       - "tools/check-fbx-texture-payloads.mjs"
       - "tools/check-gltf-loader-config.mjs"
       - "tools/check-disposal.mjs"
+      - "tools/check-load-restore.mjs"
       - ".github/workflows/export-monkey-fbx.yml"
       - "index.html"
       - "monkey-deity-3d-model-idle.glb"
@@ -45,6 +46,9 @@ jobs:
 
       - name: Test GPU resource cleanup
         run: node tools/check-disposal.mjs index.html
+
+      - name: Test model load and autosave restore contract
+        run: node tools/check-load-restore.mjs index.html
 
       - name: Test decoded GLB texture embedding for FBX
         run: node tools/check-fbx-texture-payloads.mjs index.html
