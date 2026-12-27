@@ -60,15 +60,15 @@ const frameFirstDelta=new TestQuaternion(...frameConverted.frames[0].bones.Right
 const frameLastDelta=new TestQuaternion(...frameConverted.frames[1].bones.RightArm.rotQuatDelta);
 assert.ok(Math.abs(restQuaternion.clone().multiply(frameFirstDelta).normalize().dot(firstAbsolute))>0.99999,"Frame-list first quaternion must reproduce its absolute rotation.");
 assert.ok(Math.abs(restQuaternion.clone().multiply(frameLastDelta).normalize().dot(lastAbsolute))>0.99999,"Frame-list last quaternion must reproduce its absolute rotation.");
-assert.deepEqual(frameConverted.frames[0].bones.RightArm.posOffset,[0,0,0],"Frame-list first absolute position must align to loaded rest position.");
-assert.deepEqual(frameConverted.frames[1].bones.RightArm.posOffset,[1,0,0],"Frame-list later absolute position must become a rest-relative offset.");
+assert.equal(JSON.stringify(frameConverted.frames[0].bones.RightArm.posOffset),JSON.stringify([0,0,0]),"Frame-list first absolute position must align to loaded rest position.");
+assert.equal(JSON.stringify(frameConverted.frames[1].bones.RightArm.posOffset),JSON.stringify([1,0,0]),"Frame-list later absolute position must become a rest-relative offset.");
 
 // Absolute position tracks need the same rest-pose treatment as absolute quaternion tracks.
 const positionTrack=motionContext.__convertTracks({fps:30},[
  {name:"RightArm.position",times:[0,1/30],values:[1,2,3,2,2,3]}
 ],"position-track-test");
-assert.deepEqual(positionTrack.frames[0].bones.RightArm.posOffset,[0,0,0],"First absolute position track key must align to loaded rest position.");
-assert.deepEqual(positionTrack.frames[1].bones.RightArm.posOffset,[1,0,0],"Later absolute position track key must be converted relative to loaded rest position.");
+assert.equal(JSON.stringify(positionTrack.frames[0].bones.RightArm.posOffset),JSON.stringify([0,0,0]),"First absolute position track key must align to loaded rest position.");
+assert.equal(JSON.stringify(positionTrack.frames[1].bones.RightArm.posOffset),JSON.stringify([1,0,0]),"Later absolute position track key must be converted relative to loaded rest position.");
 
 // Execute the actual prop transform helpers with a Mixamo-like 0.01 parent scale.
 const propStart=html.indexOf("function getPropParentWorldScale");
