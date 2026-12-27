@@ -1148,6 +1148,11 @@ function getLoadedMotionBoneRestQuaternion(name){
  const rest=target?state.rest.get(target.uuid):null;
  return rest?.quaternion?.clone?.()||null;
 }
+function getLoadedMotionBoneRestPosition(name){
+ const target=state.bones?.find(b=>normalizeAIMotionBoneName(b.name)===normalizeAIMotionBoneName(name));
+ const rest=target?state.rest.get(target.uuid):null;
+ return rest?.position?.clone?.()||null;
+}
 function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChannels=false,useLoadedRestPose=false){
  const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
  if(frames.length<2)throw new Error('JSONから2つ以上のキーフレームを作れませんでした');
@@ -1167,7 +1172,10 @@ function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChan
     delete spec.__absoluteQuaternion;
    }
    if(spec.__absolutePosition){
-    if(!basePositions.has(bone))basePositions.set(bone,spec.__absolutePosition.slice());
+    if(!basePositions.has(bone)){
+     const loadedRest=useLoadedRestPose?getLoadedMotionBoneRestPosition(bone):null;
+     basePositions.set(bone,loadedRest?.toArray?.()||spec.__absolutePosition.slice());
+    }
     const base=basePositions.get(bone);
     spec.posOffset=spec.__absolutePosition.map((v,i)=>v-base[i]);
     delete spec.__absolutePosition;
@@ -1245,7 +1253,7 @@ function convertMotionFrameList(data,rows,label){
   const target=frameMap.get(frame).bones;
   for(const [bone,raw] of Object.entries(pose))target[bone]=normalizeMotionBoneSpec(raw,data);
  });
- return finishMotionFrameConversion(data,frameMap,label);
+ return finishMotionFrameConversion(data,frameMap,label,false,true);
 }
 function motionTrackBoneAndProperty(track){
  const raw=String(track.name||track.path||track.target||track.bone||track.node||'');
