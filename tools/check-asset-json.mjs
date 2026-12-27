@@ -134,6 +134,8 @@ function applyPropTransformFields(prop,command){
  if(patch.s)prop.scale.fromArray(patch.s);
 }
 function setPropParent(prop,parent){prop.parent=parent}
+function setPropBaseScaleInWorld(prop){}
+function setPropPositionMeters(prop,value){prop.position.fromArray(value)}
 async function createLibraryProp(item,instanceId){
  return {name:"MF_PROP_"+item.id,userData:{instanceId,libraryAsset:{id:item.id,name:item.name,category:item.category,icon:item.icon,baseScale:1}},position:makeVector(),quaternion:makeQuaternion(),scale:makeVector([1,1,1]),parent:null};
 }
