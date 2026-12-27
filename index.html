@@ -2315,7 +2315,7 @@ function validAssetPackGlb(bytes){
  const jsonLength=view.getUint32(12,true);
  if(view.getUint32(16,true)!==0x4e4f534a||20+jsonLength>bytes.byteLength)return false;
  try{
-  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)).replace(/\\0+$/,'').trim());
+  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)).replace(/\0+$/,'').trim());
   return json?.asset?.version==='2.0';
  }catch(_){return false}
 }
