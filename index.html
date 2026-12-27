@@ -317,6 +317,12 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
 .asset-library-head button{font-size:18px;padding:5px 10px}
 .asset-library-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;padding:11px 14px;border-bottom:1px solid #303b50}
 .asset-library-toolbar input,.asset-library-toolbar select{min-width:0}
+.asset-library-import-row{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
+.asset-library-import-row button{flex:0 0 auto;font-size:11px;padding:8px 12px}
+.asset-library-import-row small{min-width:0;flex:1 1 160px;color:#9ba9bf;font-size:10px;line-height:1.4}
+.asset-card-source{font-size:9px;color:#8fa1bb;line-height:1.45;overflow-wrap:anywhere}
+.asset-card-source a{color:#b9b1ff;text-decoration:underline}
+.asset-card-license{display:inline-block;margin-top:3px;padding:2px 5px;border-radius:5px;background:#293548;color:#d4dced;font-size:8px}
 .asset-library-grid{padding:12px;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:9px}
 .asset-card{min-width:0;border:1px solid #344158;border-radius:11px;background:linear-gradient(155deg,#1a2535,#121a27);padding:10px;display:flex;flex-direction:column;gap:6px}
 .asset-card-top{display:flex;align-items:center;gap:8px}
@@ -584,10 +590,10 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
 <section id="assetLibraryOverlay" class="asset-library-overlay" aria-hidden="true">
   <div class="asset-library-shell" role="dialog" aria-modal="true" aria-label="小物・武器ライブラリ">
     <div class="asset-library-main">
-      <header class="asset-library-head"><div><b>小物・武器ライブラリ</b><small>16個の内蔵オリジナル3Dプロップ · 通信不要</small></div><span class="spacer"></span><button id="closeAssetLibraryBtn" aria-label="閉じる">×</button></header>
-      <div class="asset-library-toolbar"><input id="assetLibrarySearch" type="search" placeholder="名前で検索（Sword / Potion...）" aria-label="素材を検索"><select id="assetLibraryCategory" aria-label="カテゴリ"><option value="all">すべて</option><option value="武器">武器</option><option value="防具">防具</option><option value="道具">道具</option></select></div>
+      <header class="asset-library-head"><div><b>小物・武器・食べ物ライブラリ</b><small>内蔵素材 + CC0 / CC BY 素材 · 初回読み込み後はこの端末に保存</small></div><span class="spacer"></span><button id="closeAssetLibraryBtn" aria-label="閉じる">×</button></header>
+      <div class="asset-library-toolbar"><input id="assetLibrarySearch" type="search" placeholder="名前で検索（Sword / Food...）" aria-label="素材を検索"><select id="assetLibraryCategory" aria-label="カテゴリ"><option value="all">すべて</option><option value="武器">武器</option><option value="食べ物">食べ物</option><option value="防具">防具</option><option value="道具">道具</option></select><div class="asset-library-import-row"><button id="assetLibraryImportBtn" type="button" class="primary">📦 素材ZIPを読み込む</button><input id="assetLibraryZipInput" type="file" accept=".zip,application/zip" hidden><small id="assetLibraryZipStatus">素材ZIPを初回だけ選択。読み込み後はこの端末に保存されます。</small></div></div>
       <div class="asset-library-grid" id="assetLibraryGrid"></div>
-      <footer class="asset-library-foot">追加した小物はキャラクターと一緒にシーンへ入り、FBX / GLB書き出しにも含まれます。元の配布ページとCC0情報は各素材の詳細に記録しています。</footer>
+      <footer class="asset-library-foot">追加した素材はキャラクターと一緒にシーンへ入り、FBX / GLB書き出しにも含まれます。CC BY素材は作者・出典・ライセンスをカード内に表示します。ZIP素材はこの端末の保存領域に保存されます。</footer>
     </div>
     <aside class="asset-library-side">
       <h3>シーン内の小物</h3>
@@ -718,6 +724,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { unzipSync } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js';
 
 const $=id=>document.getElementById(id);
 const state={model:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,sourceFiles:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,libraryProps:[],selectedLibraryProp:null,libraryPropKeyframes:new Map(),weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
@@ -1940,7 +1947,7 @@ async function restoreMotionForgeAutosave(){
     if(bone)bone.add(prop);else state.model.add(prop);
    }
    prop.userData.instanceId=desc.instanceId;
-   prop.userData.libraryAsset={...(prop.userData.libraryAsset||{}),id:item.id,name:desc.name||item.name,category:desc.category||item.category,icon:desc.icon||item.icon,baseScale:desc.baseScale||prop.userData.libraryAsset?.baseScale||1,source:'MOTION FORGE内蔵',license:'MOTION FORGEオリジナル形状'};
+   prop.userData.libraryAsset={...(prop.userData.libraryAsset||{}),id:item.id,name:desc.name||item.name,category:desc.category||item.category,icon:desc.icon||item.icon,baseScale:desc.baseScale||prop.userData.libraryAsset?.baseScale||1,source:item.source||'MOTION FORGE内蔵',page:item.page||'',license:item.license||'MOTION FORGEオリジナル形状',licenseUrl:item.licenseUrl||'',credit:item.credit||''};
    if(desc.p)prop.position.fromArray(desc.p);if(desc.q)prop.quaternion.fromArray(desc.q);if(desc.s)prop.scale.fromArray(desc.s);
    prop.updateMatrix();prop.updateMatrixWorld(true);state.libraryProps.push(prop);
    if(Array.isArray(desc.keyframes)&&desc.keyframes.length)state.libraryPropKeyframes.set(desc.instanceId,new Map(desc.keyframes.map(([frame,value])=>[Number(frame),value])));
@@ -2255,12 +2262,108 @@ const LIBRARY_ASSETS=[
  {id:'iron-sword',name:'Iron Sword',category:'武器',icon:'⚔️',triangles:11852,size:620116,source:'Spritefy',page:'https://spritefy.com/free-assets/iron-sword',url:'https://spritefy.com/free-assets/models/iron-sword.glb',file:'iron-sword.glb'}
 ];
 function assetSizeText(bytes){return bytes>=1048576?(bytes/1048576).toFixed(2)+' MB':Math.round(bytes/1024)+' KB'}
+function escapeLibraryText(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
 function renderLibraryCatalog(){
  const grid=$('assetLibraryGrid');if(!grid)return;
  const query=String($('assetLibrarySearch')?.value||'').trim().toLowerCase(),category=$('assetLibraryCategory')?.value||'all';
- const items=LIBRARY_ASSETS.filter(item=>(category==='all'||item.category===category)&&(!query||(item.name+' '+item.id+' '+item.category+' '+item.source).toLowerCase().includes(query)));
- grid.innerHTML=items.length?items.map(item=>'<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+item.icon+'</div><div class="asset-card-title">'+item.name+'</div></div><div class="asset-card-meta">'+item.category+' · 内蔵3Dモデル<br>通信不要・オフライン対応</div><div class="asset-card-tags"><span class="asset-card-tag">OFFLINE</span><span class="asset-card-tag">3D MODEL</span></div><button data-library-add="'+item.id+'" class="primary">＋ シーンに追加</button></article>').join(''):'<div class="asset-library-empty">一致する素材がありません。</div>';
+ const items=LIBRARY_ASSETS.filter(item=>(category==='all'||item.category===category)&&(!query||(item.name+' '+item.id+' '+item.category+' '+item.source+' '+(item.credit||'')).toLowerCase().includes(query)));
+ grid.innerHTML=items.length?items.map(item=>{
+  const size=item.size?assetSizeText(item.size):'内蔵素材';
+  const license=item.license||'オリジナル';
+  const source=item.source||'MOTION FORGE';
+  const page=item.page?'<a href="'+escapeLibraryText(item.page)+'" target="_blank" rel="noopener">出典ページ</a>':'';
+  const credit=item.license==='CC BY 4.0'?'作者：'+escapeLibraryText(item.credit||'要確認')+' · クレジット表記あり':'CC0／クレジット不要';
+  return '<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+escapeLibraryText(item.icon||'◇')+'</div><div class="asset-card-title">'+escapeLibraryText(item.name)+'</div></div><div class="asset-card-meta">'+escapeLibraryText(item.category)+' · '+size+'<br>'+escapeLibraryText(source)+' · '+escapeLibraryText(license)+'</div><div class="asset-card-source">'+credit+'<br>'+page+'</div><div class="asset-card-tags"><span class="asset-card-tag">'+(item.packAsset?'ZIP保存':'内蔵')+'</span><span class="asset-card-tag">GLB</span></div><button data-library-add="'+escapeLibraryText(item.id)+'" class="primary">＋ シーンに追加</button></article>';
+ }).join(''):'<div class="asset-library-empty">一致する素材がありません。</div>';
  grid.querySelectorAll('[data-library-add]').forEach(button=>button.addEventListener('click',()=>addLibraryAsset(button.dataset.libraryAdd)));
+}
+const MF_ASSET_PACK_DB_KEY='asset-library-pack-v1';
+function setAssetPackStatus(message,ok=true){
+ const el=$('assetLibraryZipStatus');if(!el)return;
+ el.textContent=message;el.style.color=ok?'#8edbb4':'#ffadad';
+}
+async function saveAssetLibraryPackRecord(blob,fileName){
+ const db=await openMotionForgeAutosaveDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('sessions','readwrite');
+  tx.objectStore('sessions').put({blob,fileName:String(fileName||'motion_forge_assets.zip'),savedAt:Date.now()},MF_ASSET_PACK_DB_KEY);
+  tx.oncomplete=()=>{db.close();resolve(true)};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('素材ZIPを端末に保存できませんでした'))};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error('素材ZIPの保存が中断されました'))};
+ });
+}
+async function readAssetLibraryPackRecord(){
+ const db=await openMotionForgeAutosaveDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('sessions','readonly'),request=tx.objectStore('sessions').get(MF_ASSET_PACK_DB_KEY);
+  request.onsuccess=()=>resolve(request.result||null);
+  request.onerror=()=>reject(request.error||new Error('保存済み素材ZIPを読み込めません'));
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('保存済み素材ZIPの読み込みに失敗しました'))};
+ });
+}
+function validAssetPackGlb(bytes){
+ if(!(bytes instanceof Uint8Array)||bytes.byteLength<20)return false;
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2||view.getUint32(8,true)!==bytes.byteLength)return false;
+ const jsonLength=view.getUint32(12,true);
+ if(view.getUint32(16,true)!==0x4e4f534a||20+jsonLength>bytes.byteLength)return false;
+ try{
+  const json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)).replace(/\\0+$/,'').trim());
+  return json?.asset?.version==='2.0';
+ }catch(_){return false}
+}
+async function importAssetLibraryZip(file,persist=true){
+ if(!file)throw new Error('素材ZIPが選択されていません');
+ setAssetPackStatus('ZIPを確認しています…');
+ const zipped=new Uint8Array(await file.arrayBuffer());
+ const unpacked=unzipSync(zipped);
+ const manifestBytes=unpacked['manifest.json'];
+ if(!manifestBytes)throw new Error('manifest.jsonがありません。Motion Forge用素材パックを選択してください。');
+ const manifest=JSON.parse(new TextDecoder().decode(manifestBytes));
+ if(manifest.format!=='MOTION_FORGE_ASSET_PACK'||manifest.version!==1||!Array.isArray(manifest.assets))throw new Error('このZIPは対応していない素材パックです');
+ const accepted=[],rejected=[];
+ for(const desc of manifest.assets){
+  try{
+   const key=String(desc.file||'');
+   const bytes=unpacked[key];
+   if(!bytes)throw new Error('GLBファイルがありません');
+   if(bytes.byteLength<102400||bytes.byteLength>2097152)throw new Error('容量が100KB〜2MBの範囲外');
+   if(!validAssetPackGlb(bytes))throw new Error('GLB 2.0の整合性チェックに失敗');
+   if(!['武器','食べ物','防具','道具'].includes(desc.category))throw new Error('カテゴリが不正');
+   if(!['CC0 1.0','CC BY 4.0'].includes(desc.license))throw new Error('未対応ライセンス');
+   if(!desc.page||!desc.source||!desc.licenseUrl)throw new Error('出典またはライセンス情報が不足');
+   if(desc.license==='CC BY 4.0'&&!desc.credit)throw new Error('CC BY素材の作者名がありません');
+   const copy=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+   accepted.push({...desc,arrayBuffer:copy,size:bytes.byteLength,packAsset:true});
+  }catch(error){rejected.push((desc?.name||desc?.file||'不明')+'：'+(error?.message||String(error)))}
+ }
+ if(!accepted.length)throw new Error('条件を満たすGLBがありませんでした');
+ for(let i=LIBRARY_ASSETS.length-1;i>=0;i--)if(LIBRARY_ASSETS[i].packAsset)LIBRARY_ASSETS.splice(i,1);
+ const idSet=new Set(LIBRARY_ASSETS.map(item=>item.id));
+ for(const item of accepted){
+  if(idSet.has(item.id))item.id='import-'+item.id;
+  idSet.add(item.id);LIBRARY_ASSETS.push(item);
+ }
+ renderLibraryCatalog();
+ let saved=false,saveWarning='';
+ if(persist){
+  try{await saveAssetLibraryPackRecord(file,file.name);saved=true}
+  catch(error){saveWarning='（この画面では使用できますが、端末保存には失敗：'+(error?.message||String(error))+'）'}
+ }
+ const ccBy=accepted.filter(item=>item.license==='CC BY 4.0').length;
+ setAssetPackStatus(accepted.length+'個を読み込み'+(saved?'・この端末に保存済み':'')+'。CC BY '+ccBy+'個は作者情報を表示中。'+saveWarning,!saveWarning);
+ setLibraryStatus(accepted.length+'個のZIP素材をライブラリに追加しました。'+(rejected.length?' '+rejected.length+'個は条件外または破損のため除外。':''),true);
+ return {accepted:accepted.length,rejected};
+}
+async function restoreSavedAssetLibraryPack(){
+ const record=await readAssetLibraryPackRecord();
+ if(!record?.blob)return 0;
+ const result=await importAssetLibraryZip(record.blob,false);
+ setAssetPackStatus(result.accepted+'個の素材を端末保存データから復元しました。',true);
+ return result.accepted;
 }
 function openAssetLibrary(){renderLibraryCatalog();renderLibraryPropList();$('assetLibraryOverlay').classList.add('open');$('assetLibraryOverlay').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeAssetLibrary(){const overlay=$('assetLibraryOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow=''}
@@ -2431,6 +2534,13 @@ function createBuiltInLibraryScene(item){
  return root;
 }
 async function loadLibraryGltf(item){
+ if(item.arrayBuffer){
+  setLibraryStatus(item.name+'：保存済みGLBを読み込んでいます…');
+  const loader=new GLTFLoader(),data=item.arrayBuffer.slice(0);
+  const gltf=await new Promise((resolve,reject)=>loader.parse(data,'',resolve,reject));
+  if(!gltf?.scene)throw new Error('GLBに表示可能なシーンがありません');
+  return {gltf,buffer:data,sourceUrl:item.page||'asset-pack://'+item.id};
+ }
  setLibraryStatus(item.name+'：内蔵3Dモデルを準備しています…');
  const scene=createBuiltInLibraryScene(item);
  if(!scene||!scene.children.length)throw new Error('内蔵モデルの生成に失敗しました');
@@ -2525,7 +2635,7 @@ async function createLibraryProp(item,instanceId){
  if(!content)throw new Error('GLBにシーンがありません');
  const holder=new THREE.Group(),safeId=String(instanceId||item.id+'_'+(state.libraryProps.length+1)).replace(/[^a-zA-Z0-9_-]/g,'_');
  holder.name='MF_PROP_'+item.id+'_'+safeId;holder.userData.instanceId=safeId;
- holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:'MOTION FORGE内蔵',page:item.page,license:'MOTION FORGEオリジナル形状',sourceUrl};
+ holder.userData.libraryAsset={id:item.id,name:item.name,category:item.category,icon:item.icon,source:item.source||'MOTION FORGE内蔵',page:item.page||'',license:item.license||'MOTION FORGEオリジナル形状',licenseUrl:item.licenseUrl||'',credit:item.credit||'',sourceUrl};
  holder.add(content);holder.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(content);if(box.isEmpty())throw new Error('モデルの形状がありません');
  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z,0.001);
@@ -2589,13 +2699,13 @@ async function addLibraryAsset(id){
  const item=LIBRARY_ASSETS.find(x=>x.id===id);if(!item)return;
  if(!state.model){setLibraryStatus('先に左の「モデルを選択」からキャラクターを読み込んでください。');toast('先にキャラクターを読み込んでね');return}
  const button=$('assetLibraryGrid').querySelector('[data-library-add="'+id+'"]');if(button){button.disabled=true;button.textContent='読み込み中…'}
- setLibraryStatus(item.name+' をダウンロードしています…');
+ setLibraryStatus(item.name+(item.packAsset?'：端末保存済みGLBを読み込んでいます…':' を準備しています…'));
  try{
   const prop=await createLibraryProp(item,item.id+'_'+(state.libraryProps.length+1)+'_'+Date.now().toString(36));
   const offset=state.libraryProps.length;prop.position.set(.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
   state.model.add(prop);state.model.updateMatrixWorld(true);state.libraryProps.push(prop);
   selectLibraryProp(prop);renderLibraryPropList();
-  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。内蔵3Dモデル · 通信不要',true);
+  updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。'+(item.packAsset?'保存済みGLB · '+(item.license||''):'内蔵3Dモデル'),true);
   toast(item.name+' をシーンに追加したよ');
  }catch(error){console.error('[MOTION FORGE library]',error);setLibraryStatus('読み込み失敗：'+(error?.message||String(error)));toast('素材の読み込みに失敗しました')}
  finally{if(button){button.disabled=false;button.textContent='＋ シーンに追加'}}
@@ -2620,6 +2730,14 @@ $('closeAssetLibraryBtn').addEventListener('click',closeAssetLibrary);
 $('assetLibraryOverlay').addEventListener('click',event=>{if(event.target===$('assetLibraryOverlay'))closeAssetLibrary()});
 $('assetLibrarySearch').addEventListener('input',renderLibraryCatalog);
 $('assetLibraryCategory').addEventListener('change',renderLibraryCatalog);
+$('assetLibraryImportBtn').addEventListener('click',()=>$('assetLibraryZipInput').click());
+$('assetLibraryZipInput').addEventListener('change',async()=>{
+ const file=$('assetLibraryZipInput').files?.[0];if(!file)return;
+ const button=$('assetLibraryImportBtn');button.disabled=true;button.textContent='読み込み中…';
+ try{const result=await importAssetLibraryZip(file,true);toast(result.accepted+'個の素材を追加したよ');}
+ catch(error){console.error('[MOTION FORGE asset ZIP]',error);setAssetPackStatus('読み込み失敗：'+(error?.message||String(error)),false);toast('素材ZIPを読み込めませんでした')}
+ finally{button.disabled=false;button.textContent='📦 素材ZIPを読み込む';$('assetLibraryZipInput').value=''}
+});
 $('assetPropMoveBtn').addEventListener('click',()=>{setTransformMode('translate');$('assetPropMoveBtn').classList.add('active');$('assetPropRotateBtn').classList.remove('active');$('assetPropScaleBtn').classList.remove('active')});
 $('assetPropRotateBtn').addEventListener('click',()=>{setTransformMode('rotate');$('assetPropRotateBtn').classList.add('active');$('assetPropMoveBtn').classList.remove('active');$('assetPropScaleBtn').classList.remove('active')});
 $('assetPropScaleBtn').addEventListener('click',()=>{setTransformMode('scale');$('assetPropScaleBtn').classList.add('active');$('assetPropMoveBtn').classList.remove('active');$('assetPropRotateBtn').classList.remove('active')});
@@ -2730,7 +2848,11 @@ $('generateJointRigBtn').onclick=generateRigFromJointPoints;
 $('jointTypeSelect').addEventListener('change',()=>{if(state.jointPlacementMode)updateJointToolUI()});
 try{
  init();
- setTimeout(()=>{void restoreMotionForgeAutosave()},900);
+ (async()=>{
+  try{await restoreSavedAssetLibraryPack()}
+  catch(error){console.warn('[MOTION FORGE asset pack restore]',error);setAssetPackStatus('前回の素材パックを復元できませんでした：'+(error?.message||String(error)),false)}
+  setTimeout(()=>{void restoreMotionForgeAutosave()},900);
+ })();
  setInterval(()=>{void saveMotionForgeAutosave('1分ごと')},60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void saveMotionForgeAutosave('バックグラウンド移行')});
  window.addEventListener('pagehide',()=>{void saveMotionForgeAutosave('終了時')});
