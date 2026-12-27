@@ -1792,6 +1792,7 @@ function buildMotionForgeAIPluginPayload(){
   limitations:['人型向け簡易自動リグはTポーズ / Aポーズを主な対象とし、すべての動物・翼・指・顔のリグを自動生成するものではない。','ボーン名がモデルと一致しない指定は適用されない場合がある。runtime.bonesの実名を優先する。','小物ライブラリのオンラインGLBは初回取得時にネット接続が必要。','外部AIに渡すガイドは知識ファイルであり、AIへの直接接続・遠隔操作を提供するものではない。']
  };
 }
+function safeMotionForgeGuideText(value,max=180){return String(value??'').replace(/[\\r\\n\\t]+/g,' ').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/[\\u200b-\\u200f]/g,'').slice(0,max)}
 function buildMotionForgeAIPluginMarkdown(payload){
  const r=payload.runtime||{},assets=Array.isArray(r.availableAssets)?r.availableAssets:[],bones=Array.isArray(r.bones)?r.bones:[];
  const lines=[
@@ -1862,20 +1863,20 @@ function buildMotionForgeAIPluginMarkdown(payload){
   '',
   '## Current runtime profile',
   '- Model loaded: '+(r.hasModel?'yes':'no'),
-  '- Model name: '+(r.model||'unknown'),
+  '- Model name: '+safeMotionForgeGuideText(r.model||'unknown'),
   '- Current FPS: '+(r.fps??30),
   '- Current timeline frame count: '+(r.frameCount??0),
   '- Loaded bone count: '+bones.length,
   '- Library asset count: '+assets.length,
   '',
   '### Loaded bones',
-  bones.length?bones.map(b=>'- '+b.name+(b.parent?' (parent: '+b.parent+')':'')).join('\n'):'No model is loaded. Load the target model and generate this guide again to include its actual bone names.',
+  bones.length?bones.map(b=>'- '+safeMotionForgeGuideText(b.name)+(b.parent?' (parent: '+safeMotionForgeGuideText(b.parent)+')':'')).join('\n'):'No model is loaded. Load the target model and generate this guide again to include its actual bone names.',
   '',
   '### Available asset catalog',
-  assets.length?assets.map(a=>'- '+a.id+' — '+a.name+' ['+a.category+']'+(a.aliases?.length?' aliases: '+a.aliases.join(', '):'')).join('\n'):'No asset catalog was returned by the current app.',
+  assets.length?assets.map(a=>'- '+safeMotionForgeGuideText(a.id)+' — '+safeMotionForgeGuideText(a.name)+' ['+safeMotionForgeGuideText(a.category)+']'+(a.aliases?.length?' aliases: '+a.aliases.map(x=>safeMotionForgeGuideText(x,80)).join(', '):'')).join('\n'):'No asset catalog was returned by the current app.',
   '',
   '### Existing scene props',
-  (Array.isArray(r.assets)&&r.assets.length)?r.assets.map(a=>'- '+a.id+' — '+a.name+' (asset: '+a.asset+', parent: '+(a.parent||'scene')+')').join('\n'):'No props currently added.',
+  (Array.isArray(r.assets)&&r.assets.length)?r.assets.map(a=>'- '+safeMotionForgeGuideText(a.id)+' — '+safeMotionForgeGuideText(a.name)+' (asset: '+safeMotionForgeGuideText(a.asset)+', parent: '+safeMotionForgeGuideText(a.parent||'scene')+')').join('\n'):'No props currently added.',
   '',
   '## JavaScript bridge (page context only)',
   '- window.MOTION_FORGE_AI.inspect() returns the current runtime profile.',
