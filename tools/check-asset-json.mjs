@@ -66,5 +66,79 @@ const motion=api.normalizeMotion({name:"asset-only-test",fps:30,frameCount:60,as
 assert.equal(motion.frameCount,60);
 assert.equal(motion.frames.length,2);
 assert.equal(motion._mfFormatLabel,"小物操作JSON");
+// Run the actual asset command loop against lightweight Three.js-independent test doubles.
+const appHtml=html;
+const applyStart=appHtml.indexOf("async function applyAIMotionAssetCommands");
+const applyEnd=appHtml.indexOf("\nasync function addLibraryAsset",applyStart);
+assert.ok(applyStart>0&&applyEnd>applyStart,"AI asset command handler must be present");
+const appTestSource=String.raw`
+const LIBRARY_ASSETS=__mf.assets;
+function resolveLibraryAsset(value){return __mf.resolve(value)}
+function normalizeLibraryAssetAction(value,hasAsset){return __mf.normalizeAction(value,hasAsset)}
+const state={
+ model:{add(prop){prop.parent=this}},
+ libraryProps:[],
+ libraryPropKeyframes:new Map(),
+ bones:[{name:"RightHand",isBone:true}]
+};
+function $(id){return {value:"MockModel"}}
+function findAIBone(name){return state.bones.find(b=>b.name.toLowerCase()===String(name).toLowerCase())||null}
+function findAIProp(target){
+ const key=String(target||"");
+ return state.libraryProps.find(p=>p.userData.instanceId===key||p.userData.libraryAsset.id===key||p.userData.libraryAsset.name===key)||null
+}
+function makeVector(initial=[0,0,0]){
+ let v=initial.slice();
+ return {set(x,y,z){v=[x,y,z]},fromArray(a){v=a.slice()},toArray(){return v.slice()}};
+}
+function makeQuaternion(){let v=[0,0,0,1];return {fromArray(a){v=a.slice()},toArray(){return v.slice()}}}
+function getPropSnapshot(prop){return {p:prop.position.toArray(),q:prop.quaternion.toArray(),s:prop.scale.toArray()}}
+function setPropKeyframe(prop,frame,patch){
+ const id=prop.userData.instanceId;
+ if(!state.libraryPropKeyframes.has(id))state.libraryPropKeyframes.set(id,new Map());
+ const keys=state.libraryPropKeyframes.get(id),prior=keys.get(frame)||keys.get(0)||getPropSnapshot(prop);
+ keys.set(frame,{p:(patch.p||prior.p).slice(),q:(patch.q||prior.q).slice(),s:(patch.s||prior.s).slice()});
+}
+function applyPropTransformFields(prop,command){
+ const frame=command.frame??(command.time!==undefined?Math.round(Number(command.time)*30):undefined);
+ const patch={};
+ if(command.position!==undefined)patch.p=command.position.slice();
+ if(command.rotationDeg!==undefined)patch.q=command.rotationDeg.slice();
+ if(command.scale!==undefined)patch.s=command.scale.slice();
+ if(frame!==undefined){setPropKeyframe(prop,Math.round(Number(frame)),patch);return}
+ if(patch.p)prop.position.fromArray(patch.p);
+ if(patch.q)prop.rotationDeg=patch.q;
+ if(patch.s)prop.scale.fromArray(patch.s);
+}
+function setPropParent(prop,parent){prop.parent=parent}
+async function createLibraryProp(item,instanceId){
+ return {name:"MF_PROP_"+item.id,userData:{instanceId,libraryAsset:{id:item.id,name:item.name,category:item.category,icon:item.icon,baseScale:1}},position:makeVector(),quaternion:makeQuaternion(),scale:makeVector([1,1,1]),parent:null};
+}
+function removeLibraryProp(prop){state.libraryProps=state.libraryProps.filter(p=>p!==prop);state.libraryPropKeyframes.delete(prop.userData.instanceId)}
+function applyLibraryPropFrame(){}
+function renderLibraryPropList(){}
+function updateModelInfo(){}
+function setLibraryStatus(){}
+`;
+const applyHandler=appHtml.slice(applyStart,applyEnd);
+const applyContext={console,__mf:api};
+vm.runInNewContext(appTestSource+"\n"+applyHandler+"\nglobalThis.__applyAssetCommands=applyAIMotionAssetCommands;",applyContext,{timeout:5000});
+const applied=await applyContext.__applyAssetCommands(api.getCommands({assets:[
+ {action:"equip",id:"heldKatana",asset:"katana",hand:"RightHand",position:[0,0.06,0],keyframes:[{frame:0,position:[0,0.06,0]},{frame:25,position:[0.12,0.02,0]},{frame:59,position:[0,0.06,0]}]},
+ {action:"add",id:"curryMeal",asset:"カレーライス",position:[0.55,0.8,0.25]},
+ {action:"move",target:"curryMeal",frame:30,position:[0.35,1.0,0.25]}
+]}),60,30);
+assert.equal(applied.added,2,"Should add the weapon and food assets.");
+assert.equal(applied.updated,1,"Should update the named food prop.");
+assert.equal(applied.errors.length,0,"The example command sequence should not produce errors.");
+const held=applyContext.state.libraryProps.find(p=>p.userData.instanceId==="heldKatana");
+const meal=applyContext.state.libraryProps.find(p=>p.userData.instanceId==="curryMeal");
+assert.equal(held.userData.libraryAsset.id,"online-katana-sword");
+assert.equal(held.parent.name,"RightHand","equip/hand must attach the weapon to the requested bone.");
+assert.equal(held.position.toArray()[1],0.06,"explicit hand-local position should be preserved.");
+assert.equal(meal.userData.libraryAsset.id,"online-curry-rice");
+assert.ok(applyContext.state.libraryPropKeyframes.get("curryMeal").has(30),"move frame must create a prop keyframe.");
+console.log("MOTION FORGE AI asset command execution: OK (equip, add, move, keyframes, bone attach)");
+
 console.log("MOTION FORGE AI asset JSON: OK");
 console.log("Tested "+added.length+" added GLB assets, "+added.reduce((n,a)=>n+a.aliases.length,0)+" aliases, JSON array/object/grouped formats, action aliases, and assets-only JSON.");
