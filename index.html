@@ -2656,14 +2656,14 @@ function propMetersToParentLocal(prop,value){
  return meters.map((v,i)=>v/parentScale[i]);
 }
 function propScaleMetersToParentLocal(prop,value){
- const meters=aiPropVector(value,[0.82,0.82,0.82],3),parentScale=getPropParentWorldScale(prop);
+ const meters=normalizeAIMotionScale(value,'assets scale (meters)'),parentScale=getPropParentWorldScale(prop);
  const asset=prop.userData.libraryAsset||{},baseScale=Number(asset.baseScale)||1;
  const baseSize=Array.isArray(asset.baseSizeMeters)?asset.baseSizeMeters:[0.82,0.82,0.82];
  const maxBase=Math.max(...baseSize.map(v=>Math.max(Number(v)||0,0.0001)));
  const uniform=typeof value==='number';
  const local=meters.map((v,i)=>{
-  const dimension=Math.max(Number(baseSize[i])||0,0.0001);
-  const factor=uniform?v/maxBase:v/dimension;
+  const rawDimension=Number(baseSize[i])||0,dimension=Math.max(rawDimension,0.0001);
+  const factor=uniform||rawDimension<=0.0001?v/maxBase:v/dimension;
   return baseScale*factor;
  });
  return local.map((v,i)=>v/parentScale[i]);
