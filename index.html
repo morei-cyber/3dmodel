@@ -359,6 +359,24 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
 #rightPanel>#jointTransformSection .tabbar button{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 
 #autoSaveStatus{display:inline-block;color:#8edbb4;font-variant-numeric:tabular-nums;margin-left:8px}
+
+/* External AI knowledge/plugin guide */
+.ai-guide-open-btn{border-color:#6659b8!important;background:#282449!important;color:#e5e0ff!important;font-weight:800}
+.ai-guide-overlay{display:none;position:fixed;inset:0;z-index:80;align-items:center;justify-content:center;padding:14px;background:#05070dcc;backdrop-filter:blur(7px)}
+.ai-guide-overlay.open{display:flex}
+.ai-guide-dialog{width:min(820px,100%);max-height:min(90dvh,900px);display:flex;flex-direction:column;gap:11px;padding:15px;border:1px solid #485474;border-radius:16px;background:#111824;box-shadow:0 24px 90px #000b;min-height:0}
+.ai-guide-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ai-guide-header b{display:block;font-size:14px;letter-spacing:.8px;color:#eeeaff}
+.ai-guide-header small{display:block;margin-top:4px;font-size:10px;color:#9eabc0}
+.ai-guide-header button{font-size:20px;padding:4px 11px}
+.ai-guide-intro{font-size:11px;line-height:1.65;color:#c0cbe0}
+.ai-guide-summary{font-size:11px;line-height:1.55;padding:9px 10px;border:1px solid #35445c;border-radius:9px;background:#0d1420;color:#b9c8dc}
+#aiGuidePreview{width:100%;flex:1;min-height:180px;resize:vertical;background:#0b111b;color:#d6e0f0;border:1px solid #344158;border-radius:9px;padding:11px;font:10px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+.ai-guide-actions{display:flex;gap:7px;flex-wrap:wrap}
+.ai-guide-actions button{flex:1;min-width:110px;font-size:11px}
+.ai-guide-foot{font-size:10px;line-height:1.55;color:#94a3ba}
+@media(max-width:680px){.ai-guide-overlay{padding:7px}.ai-guide-dialog{max-height:94dvh;padding:11px;gap:8px}.ai-guide-actions button{min-width:90px;padding:8px 6px;font-size:10px}#aiGuidePreview{min-height:150px;font-size:9px}}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.176.0/build/three.module.js?mf=43","three/addons/":"https://unpkg.com/three@0.176.0/examples/jsm/","three-js-fbx-exporter":"https://cdn.jsdelivr.net/npm/three-js-fbx-exporter@0.1.3/src/index.js"}}
@@ -371,7 +389,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   <button class="mobile-panel-toggle" id="leftToggle">モデル</button><button class="mobile-panel-toggle" id="motionToggle" type="button" aria-controls="rightPanel" aria-expanded="false">モーション</button>
   <div><div class="brand">MOTION <span>FORGE</span></div><div class="top-sub">ANIMATION & AUTO RIG STUDIO</div></div>
   <div class="top-actions">
-    <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button>
+    <button id="toolsToggle" class="tools-open-btn" title="同じ画面内でリグを作成">リグスタジオ</button><button id="aiGuideBtn" class="ai-guide-open-btn" type="button" title="外部AIに渡すMOTION FORGE機能ガイドを作成">AIプラグイン</button>
     <button id="newPoseBtn">＋ New Pose</button>
     <button id="saveProjectBtn">Save Project</button>
     <label class="fbx-option" title="元のIdleアニメーションも一緒にFBXへ含めます"><input id="includeIdleFbx" type="checkbox">Idleも含む</label><label class="fbx-option" title="4Kテクスチャを2Kに縮小してFBXの容量を軽くします"><input id="downsampleFbxTextures" type="checkbox">軽量テクスチャ 2K</label><button id="exportFBXBtn" class="good">Export FBX</button><button class="primary" id="exportBtn">Export GLB</button>
@@ -606,6 +624,25 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
     </aside>
   </div>
 </section>
+
+<section id="aiGuideOverlay" class="ai-guide-overlay" aria-hidden="true">
+  <div class="ai-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="aiGuideTitle">
+    <header class="ai-guide-header">
+      <div><b id="aiGuideTitle">MOTION FORGE AI PLUGIN</b><small>外部AI向け・機能紹介とJSON仕様ガイド</small></div>
+      <button id="closeAIGuideBtn" type="button" aria-label="閉じる">×</button>
+    </header>
+    <div class="ai-guide-intro">現在のアプリから、対応機能・JSONルール・読み込み中モデルのボーン名・小物ライブラリ一覧をまとめます。生成したファイルをChatGPT / Claude / Geminiなどに渡してください。</div>
+    <div class="ai-guide-summary" id="aiGuideSummary">ガイドを準備しています…</div>
+    <textarea id="aiGuidePreview" readonly spellcheck="false" aria-label="AI向け機能ガイドのプレビュー"></textarea>
+    <div class="ai-guide-actions">
+      <button id="copyAIGuideBtn" class="primary" type="button">ガイドをコピー</button>
+      <button id="downloadAIGuideBtn" type="button">.mdで保存</button>
+      <button id="downloadAIPluginJsonBtn" type="button">.jsonで保存</button>
+    </div>
+    <div class="ai-guide-foot" id="aiGuideStatus">このガイドはAIがJSONを作るための知識ファイルです。外部AIからアプリを直接操作する通信プラグインではありません。</div>
+  </div>
+</section>
+
 <div id="downloadResult" class="download-result" hidden><span>書き出し完了</span><a id="downloadResultLink" href="#" download>ファイルを保存</a><button id="dismissDownloadResult" type="button">閉じる</button></div>
 
 <!-- MOTION FORGE 3.3: transform modes + editable frame count. -->
@@ -1695,6 +1732,210 @@ window.MOTION_FORGE_AI=Object.freeze({
  makePunch:generatePunchMotionPreset,
  exportFBX:()=>{if(!$('exportFBXBtn').disabled)$('exportFBXBtn').click()}
 });
+
+
+function getMotionForgeAIGuideRuntime(){
+ const empty={model:'No model loaded',source:null,hasModel:false,bones:[],assets:[],availableAssets:[],sourceAnimations:[],frameCount:0,fps:30};
+ try{return window.MOTION_FORGE_AI?.inspect?.()||empty}catch(error){console.warn('[MOTION FORGE AI guide] inspect failed',error);return {...empty,inspectError:error?.message||String(error)}}
+}
+function buildMotionForgeAIPluginPayload(){
+ const runtime=getMotionForgeAIGuideRuntime();
+ return {
+  manifestVersion:'1.0',
+  pluginId:'motion-forge-ai-knowledge-guide',
+  name:'MOTION FORGE AI Plugin',
+  description:'MOTION FORGEの機能、AI Motion BridgeのJSON仕様、現在のモデルと小物カタログを外部AIに伝える知識パック。',
+  generatedAt:new Date().toISOString(),
+  usage:'このJSONまたは同梱Markdownを、外部AIのチャット・プロジェクト知識・カスタム指示に添付する。AIは記載された仕様に従ってMOTION FORGE用JSONを生成する。',
+  runtime,
+  capabilities:{
+   modelImport:['FBX','GLB','GLTF'],
+   animation:['キーフレーム編集','タイムライン再生','FPS指定','フレーム数・秒数指定','手動ボーン操作','IKターゲット操作','モーションプリセット','AI Motion Bridge JSON読み込み'],
+   rigging:['人型向け簡易自動リグ','関節マーカーからのリグ作成','外部リグスタジオ連携'],
+   export:['FBX','GLB'],
+   assetLibrary:{count:Array.isArray(runtime.availableAssets)?runtime.availableAssets.length:0,formats:['GLB'],features:['小物追加','ボーン装着','移動','回転','サイズ変更','キーフレーム','削除']}
+  },
+  jsonSpecification:{
+   fps:{type:'number',minimum:1,maximum:120,default:30,aliases:['frameRate']},
+   frameCount:{type:'integer',minimum:2,maximum:1800,description:'総フレーム数。frame番号は0から始まり、frameCount未満にする。'},
+   motionFormats:['frames','keyframes','tracks','bones'],
+   bonePose:{rot:{type:'number[]',length:3,unit:'degrees',description:'読み込み時の基準姿勢からのXYZ回転差分'},rotQuatDelta:{type:'number[]',length:4,order:'x,y,z,w',description:'基準姿勢に掛けるクォータニオン差分'},posOffset:{type:'number[]',length:3,description:'ボーンの基準ローカル位置からの移動差分'}},
+   character:{scale:{description:'元モデルの大きさに対する倍率。1は元の大きさ。数値、[x,y,z]、{x,y,z}に対応。'}},
+   assets:{description:'小物操作コマンドの配列。assetはruntime.availableAssetsのid/name/aliasesを使う。',positionUnit:'meters',scaleUnit:'meters',rotationUnit:'degrees',legacyFields:{positionLocal:'親ボーン等のローカル座標',scaleMultiplier:'小物の基準サイズに対する倍率'}},
+   constraints:{minimumMotionKeys:2,frameCountRange:[2,1800],fpsRange:[1,120],duplicateFrames:false,worldSpace:false}
+  },
+  appBridge:{
+   global:'window.MOTION_FORGE_AI',
+   methods:['inspect()','resolveAsset(key)','applyMotion(jsonOrObject)','applyAssets(commands)','makePunch()','exportFBX()'],
+   note:'これらのJavaScript関数はMOTION FORGEのページ内コンテキスト用。通常の外部チャットAIが別の端末・タブから直接呼び出せるAPIではない。通常はAIがJSONを作成し、ユーザーがAI Motion Bridgeへ読み込む。'
+  },
+  examples:{
+   motion:{
+    name:'Magic_Cast',
+    fps:30,
+    frameCount:60,
+    frames:[
+     {frame:0,bones:{RightUpperArm:{rot:[0,0,0]}}},
+     {frame:30,bones:{RightUpperArm:{rot:[-75,0,30]}}},
+     {frame:59,bones:{RightUpperArm:{rot:[-20,0,10]}}}
+    ]
+   },
+   prop:{
+    name:'Weapon_Equip',
+    fps:30,
+    frameCount:60,
+    frames:[{frame:0,bones:{}},{frame:59,bones:{}}],
+    assets:[{action:'equip',id:'weapon01',asset:'katana-sword',attachTo:'RightHand',position:[0,0.08,0],rotationDeg:[0,0,90],scale:0.8}]
+   }
+  },
+  usageSteps:['MOTION FORGEで対象のFBX / GLB / GLTFを読み込む。','このガイドファイルを外部AIに渡す。','AIには、必要ならモデルのボーン名と小物カタログも渡す。','AIは実在するボーン名・asset IDだけを使ってJSONを作成する。','MOTION FORGE右パネルのAI Motion BridgeでJSONを選択し、「JSONを適用」を押す。','プレビューで確認し、FBXまたはGLBを書き出す。'],
+  limitations:['人型向け簡易自動リグはTポーズ / Aポーズを主な対象とし、すべての動物・翼・指・顔のリグを自動生成するものではない。','ボーン名がモデルと一致しない指定は適用されない場合がある。runtime.bonesの実名を優先する。','小物ライブラリのオンラインGLBは初回取得時にネット接続が必要。','外部AIに渡すガイドは知識ファイルであり、AIへの直接接続・遠隔操作を提供するものではない。']
+ };
+}
+function buildMotionForgeAIPluginMarkdown(payload){
+ const r=payload.runtime||{},assets=Array.isArray(r.availableAssets)?r.availableAssets:[],bones=Array.isArray(r.bones)?r.bones:[];
+ const lines=[
+  '# MOTION FORGE AI PLUGIN',
+  '',
+  '> External AI knowledge pack. Generated from the currently running MOTION FORGE app.',
+  '',
+  '## Role',
+  'You are the animation director and JSON author for MOTION FORGE. Create high-quality, coherent 3D character animation and prop choreography that can be imported through the AI Motion Bridge.',
+  '',
+  '## Operating rules',
+  '- Use only bone names listed in the runtime profile below. Never invent bone names. If no model is loaded, ask the user to load a model and export a fresh guide.',
+  '- Use only asset IDs, names, or aliases listed in the asset catalog below. Prefer exact asset IDs.',
+  '- Output valid JSON only when the user asks for an importable motion. Do not add comments or trailing commas.',
+  '- Always include fps and frameCount. Use at least two unique frame keys and keep every frame index below frameCount.',
+  '- Plan anticipation, action, impact, follow-through, and recovery. Avoid static poses with only one changed limb. Keep motion readable and avoid abrupt pose snapping.',
+  '- Do not claim that the JSON was applied or exported. The user must import it into MOTION FORGE unless a browser agent is actually operating the app page.',
+  '',
+  '## What the app can do',
+  '- Import FBX, GLB, and GLTF character models and read embedded source animations.',
+  '- Create and edit timeline keyframes; play back motions; adjust FPS and total frame count.',
+  '- Rotate and move selected joints; use IK targets for supported arm/leg chains.',
+  '- Generate built-in Idle, Walk, Run, Jump, Wave, Serpent Grand Cast, and Embrace Crusher presets.',
+  '- Use a simple humanoid auto-rig workflow and joint-marker rig workflow. The simple auto-rig is primarily intended for humanoid T-pose/A-pose characters, not arbitrary creatures.',
+  '- Add library props, attach them to bones, animate their transforms, and remove them.',
+  '- Export edited results as FBX or GLB.',
+  '',
+  '## AI Motion Bridge JSON',
+  '### Timeline',
+  '- fps: number from 1 to 120; default is 30. frameRate is an accepted alias.',
+  '- frameCount: integer from 2 to 1800. It is the total number of frames, not the last frame index.',
+  '- Frame indexes start at 0. For 60 frames, the last frame is 59. Duration in seconds is approximately frameCount / fps.',
+  '- Supported input families include frames, keyframes, tracks, and bones. Prefer the frames array format below.',
+  '',
+  '### Bone channels',
+  '- Use frames: [{\"frame\":0,\"bones\":{\"ExactBoneName\":{\"rot\":[x,y,z]}}}, ...].',
+  '- rot is an XYZ Euler rotation delta in degrees from the bone rest pose captured when the model is loaded.',
+  '- rotQuatDelta is an optional quaternion delta [x,y,z,w] applied relative to the loaded rest pose.',
+  '- posOffset is a 3D offset from the loaded rest-local position. It is not a world-space coordinate and is not a meter-based prop position.',
+  '- Use exact runtime bone names. Unknown names may be skipped. Do not assume that every model has RightHand, Hips, or Mixamo bone names.',
+  '',
+  '### Character scale',
+  '- character.scale changes the whole character relative to its imported base scale. 1 means unchanged; 1.2 means 120%.',
+  '- Accepted values: a positive number, [x,y,z], or { \"x\":1, \"y\":1, \"z\":1 }.',
+  '',
+  '### Props and assets',
+  '- Use assets as an array of commands. For example: { \"action\":\"equip\", \"id\":\"sword01\", \"asset\":\"katana-sword\", \"attachTo\":\"RightHand\", \"position\":[0,0.08,0], \"rotationDeg\":[0,0,90], \"scale\":0.8 }.',
+  '- asset must match an ID, name, or alias in the runtime catalog. attachTo / bone / parentBone / hand / socket can name the target bone.',
+  '- position (or positionMeters) is measured in meters relative to the selected parent. positionLocal is the legacy local-unit form.',
+  '- scale (or size) is physical size in meters: a number specifies the maximum dimension; [x,y,z] specifies dimensions by axis. scaleMultiplier is the legacy base-scale multiplier.',
+  '- rotationDeg is XYZ Euler degrees. rotationRad / eulerRad are radians. quaternion uses [x,y,z,w].',
+  '- Prop commands can use frame or time in seconds. keyframes can animate the prop over time.',
+  '- Supported actions include add, move, rotate, scale, attach, detach, and remove. Aliases include equip -> add, turn -> rotate, resize -> scale, unequip -> detach, and delete -> remove.',
+  '',
+  '## Recommended motion JSON template',
+  '~~~json',
+  JSON.stringify(payload.examples.motion,null,2),
+  '~~~',
+  '',
+  '## Prop JSON example',
+  'Replace RightHand with a real bone name from the runtime profile if the model uses a different name.',
+  '~~~json',
+  JSON.stringify(payload.examples.prop,null,2),
+  '~~~',
+  '',
+  '## How the user imports the result',
+  ...payload.usageSteps.map((s,i)=>(i+1)+'. '+s),
+  '',
+  '## Current runtime profile',
+  '- Model loaded: '+(r.hasModel?'yes':'no'),
+  '- Model name: '+(r.model||'unknown'),
+  '- Current FPS: '+(r.fps??30),
+  '- Current timeline frame count: '+(r.frameCount??0),
+  '- Loaded bone count: '+bones.length,
+  '- Library asset count: '+assets.length,
+  '',
+  '### Loaded bones',
+  bones.length?bones.map(b=>'- '+b.name+(b.parent?' (parent: '+b.parent+')':'')).join('\n'):'No model is loaded. Load the target model and generate this guide again to include its actual bone names.',
+  '',
+  '### Available asset catalog',
+  assets.length?assets.map(a=>'- '+a.id+' — '+a.name+' ['+a.category+']'+(a.aliases?.length?' aliases: '+a.aliases.join(', '):'')).join('\n'):'No asset catalog was returned by the current app.',
+  '',
+  '### Existing scene props',
+  (Array.isArray(r.assets)&&r.assets.length)?r.assets.map(a=>'- '+a.id+' — '+a.name+' (asset: '+a.asset+', parent: '+(a.parent||'scene')+')').join('\n'):'No props currently added.',
+  '',
+  '## JavaScript bridge (page context only)',
+  '- window.MOTION_FORGE_AI.inspect() returns the current runtime profile.',
+  '- window.MOTION_FORGE_AI.resolveAsset(key) resolves an asset ID/name/alias.',
+  '- window.MOTION_FORGE_AI.applyMotion(json) applies a motion JSON to the loaded model.',
+  '- window.MOTION_FORGE_AI.applyAssets(commands) applies prop commands.',
+  '- window.MOTION_FORGE_AI.makePunch() creates the built-in serpent grand-cast motion.',
+  '- window.MOTION_FORGE_AI.exportFBX() triggers FBX export.',
+  '- These functions can only be called by code running in the MOTION FORGE page context. They are not a remote web API exposed to an unrelated AI chat.',
+  '',
+  '## Important limitations',
+  ...payload.limitations.map(s=>'- '+s),
+  '',
+  'Generated at: '+payload.generatedAt
+ ];
+ return lines.join('\n');
+}
+function openMotionForgeAIGuide(){
+ const payload=buildMotionForgeAIPluginPayload();
+ const markdown=buildMotionForgeAIPluginMarkdown(payload);
+ $('aiGuidePreview').value=markdown;
+ $('aiGuideSummary').textContent=(payload.runtime.hasModel?'モデル: '+payload.runtime.model+' / ':'モデル未読み込み / ')+
+  'ボーン '+payload.runtime.bones.length+'本 · 素材 '+payload.runtime.availableAssets.length+'個 · '+payload.runtime.fps+' FPS';
+ $('aiGuideStatus').textContent='ガイド生成済み。MarkdownはAIのProject Knowledge / Knowledge / カスタム指示ファイルとして渡せます。JSON版は別のAIツールで読み取りやすい構造化データです。';
+ const overlay=$('aiGuideOverlay');overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';
+}
+function closeMotionForgeAIGuide(){
+ const overlay=$('aiGuideOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';
+}
+function downloadMotionForgeGuide(name,type,content){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('aiGuideBtn').addEventListener('click',openMotionForgeAIGuide);
+$('closeAIGuideBtn').addEventListener('click',closeMotionForgeAIGuide);
+$('aiGuideOverlay').addEventListener('click',event=>{if(event.target===$('aiGuideOverlay'))closeMotionForgeAIGuide()});
+$('copyAIGuideBtn').addEventListener('click',async()=>{
+ const value=$('aiGuidePreview').value;
+ try{
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value)}
+  else{const field=$('aiGuidePreview');field.focus();field.select();if(!document.execCommand('copy'))throw new Error('copy command unavailable')}
+  $('aiGuideStatus').textContent='AI向けガイドをコピーしました。外部AIのチャットやProject Knowledgeに貼り付けてください。';
+ }catch(error){
+  const field=$('aiGuidePreview');field.focus();field.select();
+  $('aiGuideStatus').textContent='自動コピーできませんでした。文章を選択した状態にしたので、コピー操作をしてください。';
+ }
+});
+$('downloadAIGuideBtn').addEventListener('click',()=>{
+ downloadMotionForgeGuide('MOTION_FORGE_AI_PLUGIN.md','text/markdown;charset=utf-8',$('aiGuidePreview').value);
+ $('aiGuideStatus').textContent='MOTION_FORGE_AI_PLUGIN.md を保存しました。外部AIにファイルとして添付できます。';
+});
+$('downloadAIPluginJsonBtn').addEventListener('click',()=>{
+ const payload=buildMotionForgeAIPluginPayload();
+ downloadMotionForgeGuide('MOTION_FORGE_AI_PLUGIN.json','application/json;charset=utf-8',JSON.stringify(payload,null,2));
+ $('aiGuideStatus').textContent='MOTION_FORGE_AI_PLUGIN.json を保存しました。';
+});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('aiGuideOverlay').classList.contains('open'))closeMotionForgeAIGuide()});
 
 function showBones(show){state.showBones=show;if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(show&&state.model){const h=new THREE.SkeletonHelper(state.model);h.name='RigSkeletonHelper';h.material.depthTest=false;h.material.transparent=true;h.material.opacity=.95;scene.add(h);state.rigHelper=h}$('showBonesBtn').disabled=!state.rigged;$('hideBonesBtn').disabled=!state.rigged}
 function capturePose(){const pose={};for(const b of state.bones)pose[b.uuid]={p:b.position.toArray(),q:b.quaternion.toArray()};return pose}
