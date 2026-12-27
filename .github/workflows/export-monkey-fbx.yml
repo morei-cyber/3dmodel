@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/export-monkey-fbx.mjs"
       - "tools/check-index-syntax.mjs"
+      - "tools/check-asset-json.mjs"
       - "index.html"
       - "monkey-deity-3d-model-idle.glb"
   workflow_dispatch:
@@ -27,6 +28,9 @@ jobs:
 
       - name: Check MOTION FORGE module syntax
         run: node tools/check-index-syntax.mjs index.html
+
+      - name: Test AI asset JSON resolution
+        run: node tools/check-asset-json.mjs index.html
 
       - name: Install exporter
         run: |
