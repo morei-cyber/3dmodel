@@ -550,7 +550,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。小物のpositionはメートル単位で入力でき、ボーンの縮尺を自動補正します。scaleは小物の大きさをメートルで指定（例: 1=最大辺1m、0.15=15cm）。従来の倍率指定はscaleMultiplierを使用。</div>
+    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。小物のpositionはメートル単位で入力し、ボーンの縮尺を自動補正します。scaleは小物の大きさをメートルで指定（例: 1=最大辺1m、0.15=15cm）。旧ローカル座標はpositionLocal、旧倍率はscaleMultiplierを使用。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
@@ -1254,7 +1254,7 @@ function getAIMotionAssetCommands(data){
  if(Array.isArray(raw))return raw;
  if(!raw||typeof raw!=='object')return [];
  if(Array.isArray(raw.commands))return raw.commands;
- const out=[],actions=new Set(['add','create','spawn','equip','use','place','put','insert','summon','pickup','pick_up','hold','move','move_to','position','translate','transform','rotate','turn','scale','resize','attach','detach','unequip','remove','delete','discard']);
+ const out=[],actions=new Set(['add','create','spawn','equip','use','place','put','insert','summon','pickup','pick_up','hold','move','move_to','position','translate','transform','rotate','turn','scale','resize','size','attach','detach','unequip','remove','delete','discard']);
  for(const [key,value] of Object.entries(raw)){
   if(actions.has(key.toLowerCase()))for(const entry of (Array.isArray(value)?value:[value]))if(entry&&typeof entry==='object')out.push({...entry,action:entry.action||key});
  }
@@ -2684,8 +2684,10 @@ function setPropBaseScaleInWorld(prop){
 }
 function applyPropTransformFields(prop,command,frame,fps){
  const base=getPropSnapshot(prop),patch={};
+ const localPosition=command.positionLocal;
  const position=command.positionMeters??command.position??command.translation??command.pos;
- if(position!==undefined)patch.p=propMetersToParentLocal(prop,aiPropVector(position,base.p,3));
+ if(localPosition!==undefined)patch.p=aiPropVector(localPosition,base.p,3);
+ else if(position!==undefined)patch.p=propMetersToParentLocal(prop,aiPropVector(position,base.p,3));
  const quaternion=command.quaternion??command.rotationQuaternion;
  if(quaternion!==undefined){
   const q=aiPropVector(quaternion,base.q,4);patch.q=new THREE.Quaternion(q[0],q[1],q[2],q[3]).normalize().toArray();
