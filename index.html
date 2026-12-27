@@ -1742,14 +1742,15 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
  };
  try{
   for(let index=0;index<textureRefs.length;index++){
-   const texture=textureRefs[index],u=texture.userData;
+   const texture=textureRefs[index],u=texture.userData||(texture.userData={});
+   delete u._mfExportError;
    if(!u._mfOriginalPayload)u._mfOriginalPayload={content:u.content,mimeType:u.mimeType,fileName:u.fileName};
    const original=u._mfOriginalPayload;
    const originalSize=original.content?.byteLength||0;
    textureCount++;originalBytes+=originalSize;
    const image=texture.image||texture.source?.data;
-   const width=image?.naturalWidth||image?.videoWidth||image?.width||0;
-   const height=image?.naturalHeight||image?.videoHeight||image?.height||0;
+   const width=image?.naturalWidth||image?.videoWidth||image?.width||texture.mipmaps?.[0]?.width||0;
+   const height=image?.naturalHeight||image?.videoHeight||image?.height||texture.mipmaps?.[0]?.height||0;
    const originalMime=String(original.mimeType||'').toLowerCase();
    const hasOriginalPayload=originalSize>0;
    // Missing raw bytes are normal for GLTFLoader-decoded ImageBitmap textures.
@@ -1805,7 +1806,8 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
       result={bytes,mimeType:mime,fileName:(original.fileName||'texture').replace(/\.[^.]+$/,'')+(jpeg?'.jpg':'.png'),optimized:true};
      }
     }catch(error){
-     console.warn('[MOTION FORGE texture optimization] 元画像で続行します:',error);
+     u._mfExportError=error?.message||String(error);
+     console.error('[MOTION FORGE texture optimization] PNG埋め込み失敗:',{fileName:original.fileName,compressed:!!texture.isCompressedTexture,width,height,error});
      result={bytes:original.content,mimeType:original.mimeType,fileName:original.fileName,optimized:false};
     }finally{
      if(canvas){canvas.width=1;canvas.height=1;canvas=null}
@@ -3205,7 +3207,7 @@ $('exportFBXBtn').onclick=async()=>{
   const textureDiagnostics = (() => {
    let materials=0,meshCount=0,mapCount=0,embeddedMapCount=0,unsupportedMapCount=0;
    let allTextureCount=0,embeddedTextureCount=0;
-   const mimeTypes={};
+   const mimeTypes={},missingMapDetails=[];
    state.model.traverse(object => {
     if(!object.isMesh)return;
     meshCount++;
@@ -3230,17 +3232,22 @@ $('exportFBXBtn').onclick=async()=>{
        embeddedMapCount++;
        const mime=String(map.userData?.mimeType||'').toLowerCase();
        if(!['image/png','image/jpeg','image/jpg'].includes(mime))unsupportedMapCount++;
+      }else{
+       const image=map.image||map.source?.data||{};
+       const dimensions=(image.width||map.mipmaps?.[0]?.width||'?')+'x'+(image.height||map.mipmaps?.[0]?.height||'?');
+       missingMapDetails.push((object.name||'mesh')+'/'+(material.name||'material')+' [compressed='+!!map.isCompressedTexture+', '+dimensions+', '+(map.userData?._mfExportError||'PNG data unavailable')+']');
       }
      }
     }
    });
-   return {meshCount,materials,mapCount,embeddedMapCount,unsupportedMapCount,allTextureCount,embeddedTextureCount,mimeTypes};
+   return {meshCount,materials,mapCount,embeddedMapCount,unsupportedMapCount,allTextureCount,embeddedTextureCount,mimeTypes,missingMapDetails};
   })();
   if(textureDiagnostics.unsupportedMapCount>0){
    throw new Error('FBXで安定して表示できるPNG/JPEG画像に変換されていないベースカラー画像が '+textureDiagnostics.unsupportedMapCount+' 枚あります。黒いFBXを防ぐため出力を中止しました。');
   }
   if(textureDiagnostics.embeddedMapCount<textureDiagnostics.mapCount){
-   throw new Error('ベースカラー画像の埋め込みが不足しています（'+textureDiagnostics.embeddedMapCount+'/'+textureDiagnostics.mapCount+'枚）。黒いFBXを防ぐため出力を中止しました。');
+   const detail=textureDiagnostics.missingMapDetails?.length?' 対象: '+textureDiagnostics.missingMapDetails.join(' / '):'';
+   throw new Error('ベースカラー画像の埋め込みが不足しています（'+textureDiagnostics.embeddedMapCount+'/'+textureDiagnostics.mapCount+'枚）。黒いFBXを防ぐため出力を中止しました。'+detail);
   }
   console.info('[MOTION FORGE FBX texture diagnostics]',textureDiagnostics);
   const clips=[...($('includeIdleFbx').checked?state.clips:[]),...(customClip?[customClip]:[])];
