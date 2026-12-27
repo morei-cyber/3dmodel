@@ -9,6 +9,7 @@ on:
       - "tools/check-motion-meter-fixes.mjs"
       - "tools/check-fbx-texture-payloads.mjs"
       - "tools/check-gltf-loader-config.mjs"
+      - "tools/check-disposal.mjs"
       - ".github/workflows/export-monkey-fbx.yml"
       - "index.html"
       - "monkey-deity-3d-model-idle.glb"
@@ -41,6 +42,9 @@ jobs:
  
       - name: Test GLB compressed decoder setup
         run: node tools/check-gltf-loader-config.mjs index.html
+
+      - name: Test GPU resource cleanup
+        run: node tools/check-disposal.mjs index.html
 
       - name: Test decoded GLB texture embedding for FBX
         run: node tools/check-fbx-texture-payloads.mjs index.html
