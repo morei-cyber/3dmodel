@@ -119,6 +119,7 @@ function applyLibraryPropFrame(){}
 function renderLibraryPropList(){}
 function updateModelInfo(){}
 function setLibraryStatus(){}
+globalThis.__state=state;
 `;
 const applyHandler=appHtml.slice(applyStart,applyEnd);
 const applyContext={console,__mf:api};
@@ -131,13 +132,13 @@ const applied=await applyContext.__applyAssetCommands(api.getCommands({assets:[
 assert.equal(applied.added,2,"Should add the weapon and food assets.");
 assert.equal(applied.updated,1,"Should update the named food prop.");
 assert.equal(applied.errors.length,0,"The example command sequence should not produce errors.");
-const held=applyContext.state.libraryProps.find(p=>p.userData.instanceId==="heldKatana");
-const meal=applyContext.state.libraryProps.find(p=>p.userData.instanceId==="curryMeal");
+const held=applyContext.__state.libraryProps.find(p=>p.userData.instanceId==="heldKatana");
+const meal=applyContext.__state.libraryProps.find(p=>p.userData.instanceId==="curryMeal");
 assert.equal(held.userData.libraryAsset.id,"online-katana-sword");
 assert.equal(held.parent.name,"RightHand","equip/hand must attach the weapon to the requested bone.");
 assert.equal(held.position.toArray()[1],0.06,"explicit hand-local position should be preserved.");
 assert.equal(meal.userData.libraryAsset.id,"online-curry-rice");
-assert.ok(applyContext.state.libraryPropKeyframes.get("curryMeal").has(30),"move frame must create a prop keyframe.");
+assert.ok(applyContext.__state.libraryPropKeyframes.get("curryMeal").has(30),"move frame must create a prop keyframe.");
 console.log("MOTION FORGE AI asset command execution: OK (equip, add, move, keyframes, bone attach)");
 
 console.log("MOTION FORGE AI asset JSON: OK");
