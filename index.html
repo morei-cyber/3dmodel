@@ -1647,7 +1647,9 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
  model.traverse(object=>{
   const materials=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
   for(const material of materials)for(const texture of Object.values(material||{})){
-   if(!texture?.isTexture||!texture.userData?.content||seen.has(texture))continue;
+   // GLTFLoader/GLB textures often contain a decoded ImageBitmap but no
+   // userData.content byte payload. Include them so FBX can embed the pixels.
+   if(!texture?.isTexture||seen.has(texture))continue;
    seen.add(texture);textureRefs.push(texture);
   }
  });
@@ -1676,15 +1678,21 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
    const width=image?.naturalWidth||image?.videoWidth||image?.width||0;
    const height=image?.naturalHeight||image?.videoHeight||image?.height||0;
    const originalMime=String(original.mimeType||'').toLowerCase();
-   const needsStandardImage=forceNormalize&&!['image/png','image/jpeg','image/jpg'].includes(originalMime);
+   const hasOriginalPayload=originalSize>0;
+   // Missing raw bytes are normal for GLTFLoader-decoded ImageBitmap textures.
+   // Convert those decoded pixels to PNG before passing them to the FBX exporter.
+   const needsStandardImage=!hasOriginalPayload||(forceNormalize&&!['image/png','image/jpeg','image/jpg'].includes(originalMime));
    const needsResize=width>0&&height>0&&Math.max(width,height)>maxEdge;
    if(!width||!height||(!needsStandardImage&&!needsResize)){
     exportBytes+=originalSize;
-    if(needsStandardImage)fallbackImages++;
-    onProgress?.(index+1,textureRefs.length,'元画像を保持');
+    if(!hasOriginalPayload||needsStandardImage)fallbackImages++;
+    onProgress?.(index+1,textureRefs.length,hasOriginalPayload?'元画像を保持':'画像データを取得できません');
     continue;
    }
-   const key=String(u.sourceImageIndex??(original.fileName+'|'+width+'x'+height));
+   // Prefer object identity. The old filename+dimensions key could collide
+   // for two different GLB images that happened to have the same dimensions.
+   const key=(image&&(typeof image==='object'||typeof image==='function'))
+    ?image:String(u.sourceImageIndex??(original.fileName+'|'+width+'x'+height));
    let result=cache.get(key);
    if(!result){
     let canvas=null;
@@ -1695,7 +1703,20 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
      const ctx=canvas.getContext('2d',{alpha:true});
      if(!ctx)throw new Error('画像Canvasを初期化できません');
      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-     ctx.drawImage(image,0,0,w,h);
+     if(image?.data&&image.data.length===width*height*4&&typeof ImageData!=='undefined'){
+      // Support simple RGBA DataTexture sources as well as ImageBitmap/HTMLImageElement.
+      const rgba=new Uint8ClampedArray(image.data.buffer,image.data.byteOffset,image.data.byteLength);
+      const imageData=new ImageData(rgba,width,height);
+      const temp=document.createElement('canvas');temp.width=width;temp.height=height;
+      const tempCtx=temp.getContext('2d');
+      if(!tempCtx)throw new Error('DataTexture Canvasを初期化できません');
+      tempCtx.putImageData(imageData,0,0);
+      ctx.drawImage(temp,0,0,w,h);
+      temp.width=1;temp.height=1;
+     }else{
+      if(!image)throw new Error('画像ソースがありません');
+      ctx.drawImage(image,0,0,w,h);
+     }
      const jpeg=/^image\/jpe?g$/i.test(originalMime);
      const mime=jpeg?'image/jpeg':'image/png';
      const blob=await canvasBlob(canvas,mime,jpeg?0.9:undefined);
@@ -3097,7 +3118,7 @@ $('exportFBXBtn').onclick=async()=>{
   const customClip=makeCustomClip();
   const resizedCharacter=!!state.baseModelScale&&Math.max(Math.abs(state.model.scale.x-state.baseModelScale.x),Math.abs(state.model.scale.y-state.baseModelScale.y),Math.abs(state.model.scale.z-state.baseModelScale.z))>1e-7;
   if(!customClip&&!state.libraryProps.length&&!resizedCharacter)throw new Error('タイムラインに独自モーションがありません。AI Motion Bridgeで動きや小物を追加してから書き出してください。');
-  const needsStandardTextureEncoding=(()=>{let count=0;const visited=new Set();state.model.traverse(object=>{const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);for(const material of list)for(const value of Object.values(material||{})){if(!value?.isTexture||visited.has(value)||!value.userData?.content)continue;visited.add(value);const mime=String(value.userData.mimeType||'').toLowerCase();if(!['image/png','image/jpeg','image/jpg'].includes(mime))count++}});return count})();if($('downsampleFbxTextures').checked||needsStandardTextureEncoding>0){setStatus('loadStatus','テクスチャを1枚ずつ準備しています…');await new Promise(resolve=>requestAnimationFrame(()=>resolve()));textureStats=await prepareFbxTexturePayloads(state.model,2048,needsStandardTextureEncoding>0,(done,total,detail)=>setStatus('loadStatus','テクスチャ処理 '+done+'/'+total+'枚：'+detail));textureRestore=textureStats.restore;console.info('[MOTION FORGE FBX textures]',textureStats)}
+  const needsStandardTextureEncoding=(()=>{let count=0;const visited=new Set();state.model.traverse(object=>{const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);for(const material of list)for(const value of Object.values(material||{})){if(!value?.isTexture||visited.has(value))continue;visited.add(value);const mime=String(value.userData?.mimeType||'').toLowerCase();if(!value.userData?.content?.byteLength||!['image/png','image/jpeg','image/jpg'].includes(mime))count++}});return count})();if($('downsampleFbxTextures').checked||needsStandardTextureEncoding>0){setStatus('loadStatus','テクスチャを1枚ずつ準備しています…');await new Promise(resolve=>requestAnimationFrame(()=>resolve()));textureStats=await prepareFbxTexturePayloads(state.model,2048,needsStandardTextureEncoding>0,(done,total,detail)=>setStatus('loadStatus','テクスチャ処理 '+done+'/'+total+'枚：'+detail));textureRestore=textureStats.restore;console.info('[MOTION FORGE FBX textures]',textureStats)}
   const {exportCharacterFbx,validateFbxBinary}=await import('three-js-fbx-exporter');
   let zlibSync=null,unzlibSync=null;try{({zlibSync,unzlibSync}=await import('https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js'))}catch(compressError){console.warn('[MOTION FORGE] fflate compression unavailable; exporting without array compression',compressError)}
   const textureDiagnostics = (() => {
