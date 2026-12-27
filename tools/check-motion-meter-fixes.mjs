@@ -32,10 +32,16 @@ class TestQuaternion{
 }
 const rad=d=>d*Math.PI/180;
 const qz=d=>new TestQuaternion(0,0,Math.sin(rad(d)/2),Math.cos(rad(d)/2));
+class TestVector3{
+ constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}
+ clone(){return new TestVector3(this.x,this.y,this.z)}
+ toArray(){return [this.x,this.y,this.z]}
+}
 const restQuaternion=qz(45),firstAbsolute=qz(90),lastAbsolute=qz(180);
-const motionState={bones:[{name:"RightArm",uuid:"right-arm"}],rest:new Map([["right-arm",{quaternion:restQuaternion}]])};
-const motionContext={state:motionState,THREE:{Quaternion:TestQuaternion,MathUtils:{clamp:(v,min,max)=>Math.max(min,Math.min(max,v))}}};
-vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;",motionContext,{timeout:5000});
+const restPosition=new TestVector3(1,2,3);
+const motionState={bones:[{name:"RightArm",uuid:"right-arm"}],rest:new Map([["right-arm",{quaternion:restQuaternion,position:restPosition}]])};
+const motionContext={state:motionState,THREE:{Quaternion:TestQuaternion,Vector3:TestVector3,MathUtils:{clamp:(v,min,max)=>Math.max(min,Math.min(max,v))}}};
+vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;globalThis.__convertFrames=convertMotionFrameList;",motionContext,{timeout:5000});
 const converted=motionContext.__convertTracks({fps:30},[
  {name:"RightArm.quaternion",times:[0,1/30],values:[firstAbsolute.x,firstAbsolute.y,firstAbsolute.z,firstAbsolute.w,lastAbsolute.x,lastAbsolute.y,lastAbsolute.z,lastAbsolute.w]}
 ],"tracks-test");
@@ -43,6 +49,26 @@ const firstDelta=new TestQuaternion(...converted.frames[0].bones.RightArm.rotQua
 const lastDelta=new TestQuaternion(...converted.frames[1].bones.RightArm.rotQuatDelta);
 assert.ok(Math.abs(restQuaternion.clone().multiply(firstDelta).normalize().dot(firstAbsolute))>0.99999,"First key must reproduce its absolute rotation from the loaded rest pose.");
 assert.ok(Math.abs(restQuaternion.clone().multiply(lastDelta).normalize().dot(lastAbsolute))>0.99999,"Last key must reproduce its absolute rotation from the loaded rest pose.");
+
+// The frame-list format also accepts absolute quaternion and position keys.
+// It must use the loaded rest pose rather than treating the first key as a delta baseline.
+const frameConverted=motionContext.__convertFrames({fps:30},[
+ {frame:0,bones:{RightArm:{quaternion:[firstAbsolute.x,firstAbsolute.y,firstAbsolute.z,firstAbsolute.w],position:[1,2,3]}}},
+ {frame:1,bones:{RightArm:{quaternion:[lastAbsolute.x,lastAbsolute.y,lastAbsolute.z,lastAbsolute.w],position:[2,2,3]}}}
+],"frames-test");
+const frameFirstDelta=new TestQuaternion(...frameConverted.frames[0].bones.RightArm.rotQuatDelta);
+const frameLastDelta=new TestQuaternion(...frameConverted.frames[1].bones.RightArm.rotQuatDelta);
+assert.ok(Math.abs(restQuaternion.clone().multiply(frameFirstDelta).normalize().dot(firstAbsolute))>0.99999,"Frame-list first quaternion must reproduce its absolute rotation.");
+assert.ok(Math.abs(restQuaternion.clone().multiply(frameLastDelta).normalize().dot(lastAbsolute))>0.99999,"Frame-list last quaternion must reproduce its absolute rotation.");
+assert.deepEqual(frameConverted.frames[0].bones.RightArm.posOffset,[0,0,0],"Frame-list first absolute position must align to loaded rest position.");
+assert.deepEqual(frameConverted.frames[1].bones.RightArm.posOffset,[1,0,0],"Frame-list later absolute position must become a rest-relative offset.");
+
+// Absolute position tracks need the same rest-pose treatment as absolute quaternion tracks.
+const positionTrack=motionContext.__convertTracks({fps:30},[
+ {name:"RightArm.position",times:[0,1/30],values:[1,2,3,2,2,3]}
+],"position-track-test");
+assert.deepEqual(positionTrack.frames[0].bones.RightArm.posOffset,[0,0,0],"First absolute position track key must align to loaded rest position.");
+assert.deepEqual(positionTrack.frames[1].bones.RightArm.posOffset,[1,0,0],"Later absolute position track key must be converted relative to loaded rest position.");
 
 // Execute the actual prop transform helpers with a Mixamo-like 0.01 parent scale.
 const propStart=html.indexOf("function getPropParentWorldScale");
@@ -94,5 +120,5 @@ assert.ok(Math.abs(Math.max(...[0.82,0.41,0.2].map((v,i)=>v*key.s[i]*0.01))-0.12
 propContext.__prop.applyPropTransformFields(p,{scaleMultiplier:0.5},undefined,30);
 assert.ok(p.scale.toArray().every(v=>Math.abs(v-50)<1e-8),"scaleMultiplier must retain the previous multiplier behavior with inherited-scale compensation.");
 
-console.log("MOTION FORGE tracks rest-pose rotation: OK");
+console.log("MOTION FORGE tracks and frame-list rest-pose rotation/position: OK");
 console.log("MOTION FORGE prop meter transforms: OK (position, 0.08m hand offset, scale meters, XYZ sizes, keyframes, legacy multiplier)");
