@@ -550,7 +550,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。小物のpositionはメートル単位で入力し、ボーンの縮尺を自動補正します。scaleは小物の大きさをメートルで指定（例: 1=最大辺1m、0.15=15cm）。旧ローカル座標はpositionLocal、旧倍率はscaleMultiplierを使用。</div>
+    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。小物のpositionはメートル単位で入力し、ボーンの縮尺を自動補正します。scaleは実寸をメートルで指定（数値=最大辺、[X,Y,Z]=各軸の寸法）。旧ローカル座標はpositionLocal、旧倍率はscaleMultiplierを使用。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
@@ -1098,8 +1098,8 @@ function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChan
  const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
  if(frames.length<2)throw new Error('JSONから2つ以上のキーフレームを作れませんでした');
  const baseQuaternions=new Map(),basePositions=new Map();
- // Animation tracks store absolute local rotations. Convert each bone's samples
- // to a local delta from that bone's earliest sample, preserving the loaded rest pose.
+ // Absolute track quaternions are converted to deltas from the loaded rest pose.
+ // Other callers keep first-sample-relative behavior unless useLoadedRestPose is enabled.
  for(const frame of frames){
   for(const [bone,spec] of Object.entries(frame.bones||{})){
    if(spec.__absoluteQuaternion){
