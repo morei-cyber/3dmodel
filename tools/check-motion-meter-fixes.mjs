@@ -8,7 +8,7 @@ const html=fs.readFileSync(htmlPath,"utf8");
 // Verify that absolute quaternion tracks are converted relative to the loaded
 // model's rest rotation, not relative to the first incoming track sample.
 const motionStart=html.indexOf("function normalizeAIMotionBoneName");
-const motionEnd=html.indexOf("\nfunction poseFromMotionRow",motionStart);
+const motionEnd=html.indexOf("\nfunction getAIMotionAssetCommands",motionStart);
 assert.ok(motionStart>0&&motionEnd>motionStart,"Motion track conversion code was not found.");
 
 class TestQuaternion{
