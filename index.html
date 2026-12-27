@@ -804,7 +804,32 @@ function updateTimelineLength(totalFrames){const total=Math.max(1,Math.min(1800,
 function applyDurationInput(){const raw=Number($('durationSeconds').value);if(!Number.isFinite(raw)){ $('durationSeconds').value=((state.maxFrame+1)/state.fps).toFixed(2);return;}const seconds=Math.max(1/state.fps,Math.min(60,raw));const frames=Math.max(1,Math.min(1800,Math.round(seconds*state.fps)));updateTimelineLength(frames)}
 function applyFrameCountInput(){const raw=Number($('frameCount').value);if(!Number.isFinite(raw)){ $('frameCount').value=String(state.maxFrame+1);return;}updateTimelineLength(Math.max(1,Math.min(1800,Math.round(raw))))}
 function applyFpsInput(){const raw=Number($('fpsInput').value);if(!Number.isFinite(raw)||raw<1||raw>120){$('fpsInput').value=String(state.fps);toast('FPSは1〜120の範囲で入力してね');return;}const next=Math.round(raw);if(next===state.fps){$('fpsInput').value=String(state.fps);return;}if(state.playing)stopCustomPlayback();const total=state.maxFrame+1;state.fps=next;updateTimelineLength(total);toast('FPSを'+next+'に変更：'+(total/state.fps).toFixed(2)+'秒')}
-function disposeObject(obj){obj.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
+function disposeObject(obj){
+ const geometries=new Set(),materials=new Set(),textures=new Set(),skeletons=new Set();
+ const collectTextures=(value,visited=new Set())=>{
+  if(!value||typeof value!=='object'||visited.has(value))return;
+  visited.add(value);
+  if(value.isTexture){textures.add(value);return}
+  if(Array.isArray(value)){for(const item of value)collectTextures(item,visited);return}
+  for(const child of Object.values(value))collectTextures(child,visited);
+ };
+ obj.traverse(object=>{
+  if(object.geometry)geometries.add(object.geometry);
+  if(object.skeleton)skeletons.add(object.skeleton);
+  const list=Array.isArray(object.material)?object.material:(object.material?[object.material]:[]);
+  for(const material of list){
+   if(!material||materials.has(material))continue;
+   materials.add(material);
+   collectTextures(material);
+  }
+ });
+ // Shared geometry/material/texture instances can appear on several meshes.
+ // Dispose each GPU resource exactly once when the owning model/prop is removed.
+ for(const geometry of geometries)geometry.dispose();
+ for(const material of materials)material.dispose();
+ for(const texture of textures)texture.dispose();
+ for(const skeleton of skeletons)skeleton.dispose?.();
+}
 function clearModel(){stopCustomPlayback();if(state.weightPaintMode)setWeightPaintMode(false);clearIKTarget();clearJointGuideGroup();clearBoneMarkers();state.jointPlacementMode=false;state.jointPoints.clear();updateJointToolUI();if(state.rigHelper){scene.remove(state.rigHelper);state.rigHelper.geometry.dispose();if(Array.isArray(state.rigHelper.material))state.rigHelper.material.forEach(m=>m.dispose());else state.rigHelper.material.dispose();state.rigHelper=null}if(state.importedAction){state.importedAction.stop();state.importedAction=null}if(state.model){scene.remove(state.model);disposeObject(state.model)}state.libraryProps=[];state.selectedLibraryProp=null;state.libraryPropKeyframes.clear();state.baseModelScale=null;renderLibraryPropList();transform.detach();state.transformTarget='bone';state.model=null;state.mixer=null;state.clips=[];state.customMotionName=null;state.sourceModelUrl=null;state.bones=[];state.boneMap.clear();state.rest.clear();state.keyframes.clear();state.selectedBone=null;state.rigged=false;state.customRigRoot=null;state.skinnedMeshes=[];state.selectedMesh=null;state.weightPaintMode=false;state.weightOriginals.clear();state.frame=0;renderTimeline();if($('weightPaintBtn'))$('weightPaintBtn').classList.remove('active');}
 function basename(s){return s.split(/[\\/]/).pop().toLowerCase()}
 function makeLoadingManager(files){const map=new Map();for(const f of files){const u=URL.createObjectURL(f);map.set(f.name.toLowerCase(),u);map.set(basename(f.name),u)}const manager=new THREE.LoadingManager();manager.setURLModifier(url=>{let clean=url;try{clean=decodeURIComponent(url.split('?')[0])}catch(_){}const name=basename(clean);return map.get(name.toLowerCase())||map.get(name)||url});manager.onLoad=()=>setTimeout(()=>map.forEach(u=>URL.revokeObjectURL(u)),60000);return manager}
