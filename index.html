@@ -1117,6 +1117,9 @@ function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
   return {};
  }
  if(!raw||typeof raw!=='object')return {};
+ if(raw.scale!==undefined||raw.scaleOffset!==undefined||raw.scaleMultiplier!==undefined){
+  throw new Error('ボーンのscaleアニメーションは現在未対応です。scaleキーを含めず、rot / rotQuatDelta / posOffsetで指定してください。');
+ }
  const out={};
  const directQuat=motionVector(raw.rotQuatDelta,4);
  if(directQuat)out.rotQuatDelta=directQuat;
@@ -1275,6 +1278,7 @@ function convertMotionTrackList(data,sourceTracks,label){
   const meta=motionTrackBoneAndProperty(track);
   const bone=String(track.bone||track.boneName||track.nodeName||meta.bone||'').trim();
   if(!bone)continue;
+  if(meta.property==='scale')throw new Error('ボーン '+bone+' のscaleトラックは現在未対応です。');
   if(Array.isArray(track.keyframes)&&track.keyframes.length){
    for(let i=0;i<track.keyframes.length;i++){
     const key=track.keyframes[i]||{};
