@@ -1792,7 +1792,7 @@ function buildMotionForgeAIPluginPayload(){
   limitations:['人型向け簡易自動リグはTポーズ / Aポーズを主な対象とし、すべての動物・翼・指・顔のリグを自動生成するものではない。','ボーン名がモデルと一致しない指定は適用されない場合がある。runtime.bonesの実名を優先する。','小物ライブラリのオンラインGLBは初回取得時にネット接続が必要。','外部AIに渡すガイドは知識ファイルであり、AIへの直接接続・遠隔操作を提供するものではない。']
  };
 }
-function safeMotionForgeGuideText(value,max=180){return String(value??'').replace(/[\\r\\n\\t]+/g,' ').replace(/[\\u0000-\\u001f\\u007f]/g,' ').replace(/[\\u200b-\\u200f]/g,'').slice(0,max)}
+function safeMotionForgeGuideText(value,max=180){return String(value??'').replace(/[\r\n\t]+/g,' ').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[\u200b-\u200f]/g,'').slice(0,max)}
 function buildMotionForgeAIPluginMarkdown(payload){
  const r=payload.runtime||{},assets=Array.isArray(r.availableAssets)?r.availableAssets:[],bones=Array.isArray(r.bones)?r.bones:[];
  const lines=[
