@@ -87,7 +87,7 @@ const expectedAxes=[0.25/0.82/0.01,0.5/0.41/0.01,0.75/0.2/0.01];
 assert.ok(p.scale.toArray().every((v,i)=>Math.abs(v-expectedAxes[i])<1e-8),"XYZ scale arrays must set bounding dimensions in meters.");
 
 propContext.__prop.applyPropTransformFields(p,{frame:12,position:[0.1,0.2,0.3],sizeMeters:0.12},undefined,30);
-const key=propContext.state.libraryPropKeyframes.get("sword").get(12);
+const key=propContext.__state.libraryPropKeyframes.get("sword").get(12);
 assert.ok(Math.abs(key.p[0]*0.01-0.1)<1e-9&&Math.abs(key.p[1]*0.01-0.2)<1e-9&&Math.abs(key.p[2]*0.01-0.3)<1e-9,"Keyframed positions must also use meters.");
 assert.ok(Math.abs(Math.max(...[0.82,0.41,0.2].map((v,i)=>v*key.s[i]*0.01))-0.12)<1e-8,"sizeMeters must set the requested real-world maximum dimension.");
 
