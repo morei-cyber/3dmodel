@@ -550,7 +550,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。character.scaleでキャラ全体、assets[].scale（またはsize）で小物の大きさを指定できます。1=標準、0.5=半分、2=2倍。数値またはXYZ別の配列に対応。素材はID・日本語名・英語名・通称で指定できます。</div>
+    <div class="tool-note">AIが出力したJSONでボーン・キャラクター全体・小物を操作。小物のpositionはメートル単位で入力でき、ボーンの縮尺を自動補正します。scaleは小物の大きさをメートルで指定（例: 1=最大辺1m、0.15=15cm）。従来の倍率指定はscaleMultiplierを使用。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
@@ -1089,7 +1089,12 @@ function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
  }
  return out;
 }
-function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChannels=false){
+function getLoadedMotionBoneRestQuaternion(name){
+ const target=state.bones?.find(b=>normalizeAIMotionBoneName(b.name)===normalizeAIMotionBoneName(name));
+ const rest=target?state.rest.get(target.uuid):null;
+ return rest?.quaternion?.clone?.()||null;
+}
+function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChannels=false,useLoadedRestPose=false){
  const frames=[...frameMap.values()].sort((a,b)=>a.frame-b.frame);
  if(frames.length<2)throw new Error('JSONから2つ以上のキーフレームを作れませんでした');
  const baseQuaternions=new Map(),basePositions=new Map();
@@ -1099,7 +1104,7 @@ function finishMotionFrameConversion(data,frameMap,formatLabel,resampleTrackChan
   for(const [bone,spec] of Object.entries(frame.bones||{})){
    if(spec.__absoluteQuaternion){
     const q=new THREE.Quaternion(...spec.__absoluteQuaternion).normalize();
-    if(!baseQuaternions.has(bone))baseQuaternions.set(bone,q.clone());
+    if(!baseQuaternions.has(bone))baseQuaternions.set(bone,(useLoadedRestPose?getLoadedMotionBoneRestQuaternion(bone):null)||q.clone());
     const base=baseQuaternions.get(bone);
     // q and -q describe the same orientation; keep samples in one hemisphere.
     if(base.dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);
@@ -1242,7 +1247,7 @@ function convertMotionTrackList(data,sourceTracks,label){
    }
   }
  }
- return finishMotionFrameConversion(data,frameMap,label,true);
+ return finishMotionFrameConversion(data,frameMap,label,true,true);
 }
 function getAIMotionAssetCommands(data){
  const raw=data?.assets??data?.assetCommands??data?.props??[];
@@ -1737,11 +1742,11 @@ $('insertAssetJsonExampleBtn').onclick=()=>{$('aiMotionData').value=JSON.stringi
  "character":{"scale":1.1},
  "assets":[
   {"action":"equip","id":"rightKatana","asset":"katana","hand":"RightHand","position":[0,0.06,0],"rotationDeg":[0,0,90],"scale":0.8,"keyframes":[{"frame":0,"position":[0,0.06,0],"rotationDeg":[0,0,90]},{"frame":25,"position":[0.12,0.02,0],"rotationDeg":[0,0,135]},{"frame":59,"position":[0,0.06,0],"rotationDeg":[0,0,90]}]},
-  {"action":"add","id":"curryMeal","asset":"カレーライス","position":[0.55,0.8,0.25],"scale":0.55},
+  {"action":"add","id":"curryMeal","asset":"カレーライス","position":[0.55,0.8,0.25],"scale":0.15},
   {"action":"move","target":"curryMeal","frame":30,"position":[0.35,1.0,0.25],"rotationDeg":[0,0,25]},
   {"action":"move","target":"curryMeal","frame":59,"position":[0.55,0.8,0.25],"rotationDeg":[0,0,0]}
  ]
-},null,2);$('aiMotionStatus').textContent='キャラクター全体を1.1倍、刀を0.8倍、カレーを0.55倍にする例です。小物のscaleは追加時だけでなくkeyframesにも指定できます。';};
+},null,2);$('aiMotionStatus').textContent='キャラクター全体を1.1倍、刀を最大辺80cm、カレーを最大辺15cmにする例です。小物のpositionもメートル単位で、scaleは実寸のメートル指定です。旧来の倍率指定はscaleMultiplierを使います。';};
 $('applyAIMotionBtn').onclick=async()=>{const button=$('applyAIMotionBtn');try{button.disabled=true;button.textContent='適用中…';await applyAIMotionData($('aiMotionData').value)}catch(e){console.error(e);$('aiMotionStatus').textContent='適用エラー：'+(e.message||String(e));toast('AIモーションを適用できませんでした')}finally{button.disabled=false;button.textContent='JSONを適用'}};
 $('previewAIMotionBtn').onclick=()=>{const hasPropKeys=[...state.libraryPropKeyframes.values()].some(keys=>keys.size>1);if(!state.keyframes.size&&!hasPropKeys){toast('先にJSONを適用してください');return}startPlayback();};
 $('aiMotionExportBtn').onclick=()=>{if(!state.keyframes.size&&!state.libraryProps.length){toast('先にJSONでモーションまたは小物を追加してください');return}$('exportFBXBtn').click();};
@@ -2639,10 +2644,48 @@ function setPropParent(prop,parent){
  const local=parent.matrixWorld.clone().invert().multiply(world);
  local.decompose(prop.position,prop.quaternion,prop.scale);prop.updateMatrix();prop.updateMatrixWorld(true);
 }
+function getPropParentWorldScale(prop){
+ const parent=prop?.parent;
+ if(!parent?.getWorldScale)return [1,1,1];
+ parent.updateWorldMatrix?.(true,false);
+ const scale=parent.getWorldScale(new THREE.Vector3(1,1,1));
+ return [scale.x,scale.y,scale.z].map(v=>Number.isFinite(v)&&Math.abs(v)>1e-8?Math.abs(v):1);
+}
+function propMetersToParentLocal(prop,value){
+ const meters=aiPropVector(value,[0,0,0],3),parentScale=getPropParentWorldScale(prop);
+ return meters.map((v,i)=>v/parentScale[i]);
+}
+function propScaleMetersToParentLocal(prop,value){
+ const meters=aiPropVector(value,[0.82,0.82,0.82],3),parentScale=getPropParentWorldScale(prop);
+ const asset=prop.userData.libraryAsset||{},baseScale=Number(asset.baseScale)||1;
+ const baseSize=Array.isArray(asset.baseSizeMeters)?asset.baseSizeMeters:[0.82,0.82,0.82];
+ const maxBase=Math.max(...baseSize.map(v=>Math.max(Number(v)||0,0.0001)));
+ const uniform=typeof value==='number';
+ const local=meters.map((v,i)=>{
+  const dimension=Math.max(Number(baseSize[i])||0,0.0001);
+  const factor=uniform?v/maxBase:v/dimension;
+  return baseScale*factor;
+ });
+ return local.map((v,i)=>v/parentScale[i]);
+}
+function propScaleMultiplierToParentLocal(prop,value){
+ const multipliers=normalizeAIMotionScale(value,'assets scaleMultiplier'),parentScale=getPropParentWorldScale(prop);
+ const baseScale=Number(prop.userData.libraryAsset?.baseScale)||1;
+ return multipliers.map((v,i)=>baseScale*v/parentScale[i]);
+}
+function setPropPositionMeters(prop,value){
+ prop.position.fromArray(propMetersToParentLocal(prop,value));
+ prop.updateMatrix();prop.updateMatrixWorld(true);
+}
+function setPropBaseScaleInWorld(prop){
+ const baseScale=Number(prop.userData.libraryAsset?.baseScale)||1;
+ prop.scale.fromArray(propScaleMultiplierToParentLocal(prop,[1,1,1]));
+ prop.updateMatrix();prop.updateMatrixWorld(true);
+}
 function applyPropTransformFields(prop,command,frame,fps){
  const base=getPropSnapshot(prop),patch={};
- const position=command.position??command.translation??command.pos;
- if(position!==undefined)patch.p=aiPropVector(position,base.p,3);
+ const position=command.positionMeters??command.position??command.translation??command.pos;
+ if(position!==undefined)patch.p=propMetersToParentLocal(prop,aiPropVector(position,base.p,3));
  const quaternion=command.quaternion??command.rotationQuaternion;
  if(quaternion!==undefined){
   const q=aiPropVector(quaternion,base.q,4);patch.q=new THREE.Quaternion(q[0],q[1],q[2],q[3]).normalize().toArray();
@@ -2655,12 +2698,10 @@ function applyPropTransformFields(prop,command,frame,fps){
    patch.q=new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0]*scale,e[1]*scale,e[2]*scale,'XYZ')).toArray();
   }
  }
- const scaleValue=command.scale??command.scaleMultiplier??command.size??command.sizeMultiplier;
- if(scaleValue!==undefined){
-  const s=normalizeAIMotionScale(scaleValue,'assets scale');
-  const multiplier=prop.userData.libraryAsset?.baseScale||1;
-  patch.s=s.map(v=>v*multiplier);
- }
+ const scaleMeters=command.scaleMeters??command.sizeMeters??command.scale??command.size;
+ const scaleMultiplier=command.scaleMultiplier??command.sizeMultiplier;
+ if(scaleMeters!==undefined)patch.s=propScaleMetersToParentLocal(prop,normalizeAIMotionScale(scaleMeters,'assets scale (meters)'));
+ else if(scaleMultiplier!==undefined)patch.s=propScaleMultiplierToParentLocal(prop,scaleMultiplier);
  const frameValue=command.frame??(command.time!==undefined?Math.round(Number(command.time)*fps):undefined);
  if(frameValue!==undefined){
   const key=Math.round(Number(frameValue));return setPropKeyframe(prop,key,patch);
@@ -2695,7 +2736,7 @@ async function createLibraryProp(item,instanceId){
  holder.add(content);holder.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(content);if(box.isEmpty())throw new Error('モデルの形状がありません');
  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z,0.001);
- content.position.sub(center);const baseScale=.82/longest;holder.scale.setScalar(baseScale);holder.userData.libraryAsset.baseScale=baseScale;
+ content.position.sub(center);const baseScale=.82/longest;holder.scale.setScalar(baseScale);holder.userData.libraryAsset.baseScale=baseScale;holder.userData.libraryAsset.baseSizeMeters=[size.x*baseScale,size.y*baseScale,size.z*baseScale];
  holder.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}});
  return holder;
 }
@@ -2726,9 +2767,10 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
     const prop=await createLibraryProp(item,instanceId);
     state.model.add(prop);
     if(attachBone)setPropParent(prop,attachBone);
+    setPropBaseScaleInWorld(prop);
     const offset=state.libraryProps.length;
-    if(attachBone)prop.position.set(0,.08,0);
-    else prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
+    if(attachBone)setPropPositionMeters(prop,[0,.08,0]);
+    else setPropPositionMeters(prop,[0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18]);
     applyPropTransformFields(prop,command,undefined,fps);
     state.libraryProps.push(prop);state.libraryPropKeyframes.delete(prop.userData.instanceId);
     const initial=getPropSnapshot(prop);setPropKeyframe(prop,0,initial);
@@ -2765,8 +2807,9 @@ async function addLibraryAsset(id){
  setLibraryStatus(item.name+(item.remoteUrl?'：シーン追加の準備中…':' を準備しています…'));
  try{
   const prop=await createLibraryProp(item,item.id+'_'+(state.libraryProps.length+1)+'_'+Date.now().toString(36));
-  const offset=state.libraryProps.length;prop.position.set(.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
-  state.model.add(prop);state.model.updateMatrixWorld(true);state.libraryProps.push(prop);
+  state.model.add(prop);state.model.updateMatrixWorld(true);setPropBaseScaleInWorld(prop);
+  const offset=state.libraryProps.length;setPropPositionMeters(prop,[.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18]);
+  state.libraryProps.push(prop);
   selectLibraryProp(prop);renderLibraryPropList();
   updateModelInfo($('modelName').value);setLibraryStatus(item.name+' を追加しました。'+(item.remoteUrl?'GLBモデル':'内蔵3Dモデル')+' · '+(item.license||'CC0'),true);
   toast(item.name+' をシーンに追加したよ');
