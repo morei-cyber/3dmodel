@@ -1106,7 +1106,9 @@ function motionVector(value,size){
 }
 function motionAngleIsRadians(data,track){
  const unit=String(track?.angleUnit||track?.rotationUnit||data.angleUnit||data.rotationUnit||'').toLowerCase();
- return unit==='rad'||unit==='radian'||unit==='radians';
+ if(unit==='rad'||unit==='radian'||unit==='radians')return true;
+ const property=motionTrackBoneAndProperty(track||{}).property;
+ return property==='rotation'&&String(track?.type||'').toLowerCase().includes('vector');
 }
 function normalizeMotionBoneSpec(raw,data={},trackMeta={}){
  if(Array.isArray(raw)){
@@ -1302,7 +1304,7 @@ function convertMotionTrackList(data,sourceTracks,label){
     if(property==='position')spec.__absolutePosition=values.slice(0,3);
     else if(property==='quaternion'||width===4)spec.__absoluteQuaternion=values.slice(0,4);
     else if(property==='rotation'){
-     const radians=String(track.angleUnit||data.angleUnit||'').toLowerCase().startsWith('rad')||String(track.type||'').toLowerCase()==='vector';
+     const radians=String(track.angleUnit||track.rotationUnit||data.angleUnit||data.rotationUnit||'').toLowerCase().startsWith('rad')||(property==='rotation'&&String(track.type||'').toLowerCase().includes('vector'));
      spec.rot=radians?values.map(v=>v*180/Math.PI):values;
     }
     target[bone]=spec;
