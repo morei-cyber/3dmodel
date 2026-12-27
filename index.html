@@ -1254,7 +1254,11 @@ function getAIMotionAssetCommands(data){
   if(actions.has(key.toLowerCase()))for(const entry of (Array.isArray(value)?value:[value]))if(entry&&typeof entry==='object')out.push({...entry,action:entry.action||key});
  }
  if(out.length)return out;
- return Object.entries(raw).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>({...v,id:v.id||id,action:v.action||'add'}));
+ return Object.entries(raw).filter(([,v])=>v&&typeof v==='object').map(([key,value])=>{
+  const keyedAsset=resolveLibraryAsset(key);
+  if(keyedAsset)return {...value,asset:value.asset??value.assetId??value.assetKey??key,action:value.action||'add'};
+  return {...value,id:value.id||key,action:value.action||'add'};
+ });
 }
 function normalizeAIMotionData(source){
  let data=source;
