@@ -722,11 +722,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { unzipSync } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js';
 
 const $=id=>document.getElementById(id);
+let mfAssetKTX2Loader=null;
 const state={model:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,sourceFiles:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,libraryProps:[],selectedLibraryProp:null,libraryPropKeyframes:new Map(),weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
 let scene,camera,renderer,orbit,transform,gridHelper,axes,clock;
 
@@ -2274,8 +2277,9 @@ function renderLibraryCatalog(){
   const license=item.license||'オリジナル';
   const source=item.source||'MOTION FORGE';
   const page=item.page?'<a href="'+escapeLibraryText(item.page)+'" target="_blank" rel="noopener">出典ページ</a>':'';
-  const credit=item.license==='CC BY 4.0'?'作者：'+escapeLibraryText(item.credit||'要確認')+' · クレジット表記あり':'CC0／クレジット不要';
-  return '<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+escapeLibraryText(item.icon||'◇')+'</div><div class="asset-card-title">'+escapeLibraryText(item.name)+'</div></div><div class="asset-card-meta">'+escapeLibraryText(item.category)+' · '+size+'<br>'+escapeLibraryText(source)+' · '+escapeLibraryText(license)+'</div><div class="asset-card-source">'+credit+'<br>'+page+'</div><div class="asset-card-tags"><span class="asset-card-tag">'+(item.packAsset?'ZIP保存':'内蔵')+'</span><span class="asset-card-tag">GLB</span></div><button data-library-add="'+escapeLibraryText(item.id)+'" class="primary">＋ シーンに追加</button></article>';
+  const licenseLink=item.licenseUrl?'<a href="'+escapeLibraryText(item.licenseUrl)+'" target="_blank" rel="noopener">ライセンス本文</a>':'';
+  const credit=item.license==='CC BY 4.0'?'作者：'+escapeLibraryText(item.credit||'要確認')+' · CC BY 4.0（表示時に中心合わせ・一様スケール調整）':'CC0／クレジット不要';
+  return '<article class="asset-card"><div class="asset-card-top"><div class="asset-card-icon">'+escapeLibraryText(item.icon||'◇')+'</div><div class="asset-card-title">'+escapeLibraryText(item.name)+'</div></div><div class="asset-card-meta">'+escapeLibraryText(item.category)+' · '+size+'<br>'+escapeLibraryText(source)+' · '+escapeLibraryText(license)+'</div><div class="asset-card-source">'+credit+'<br>'+page+(page&&licenseLink?' · ':'')+licenseLink+'</div><div class="asset-card-tags"><span class="asset-card-tag">'+(item.packAsset?'ZIP保存':'内蔵')+'</span><span class="asset-card-tag">GLB</span></div><button data-library-add="'+escapeLibraryText(item.id)+'" class="primary">＋ シーンに追加</button></article>';
  }).join(''):'<div class="asset-library-empty">一致する素材がありません。</div>';
  grid.querySelectorAll('[data-library-add]').forEach(button=>button.addEventListener('click',()=>addLibraryAsset(button.dataset.libraryAdd)));
 }
@@ -2537,6 +2541,9 @@ async function loadLibraryGltf(item){
  if(item.arrayBuffer){
   setLibraryStatus(item.name+'：保存済みGLBを読み込んでいます…');
   const loader=new GLTFLoader(),data=item.arrayBuffer.slice(0);
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  if(!mfAssetKTX2Loader){mfAssetKTX2Loader=new KTX2Loader();mfAssetKTX2Loader.setTranscoderPath('https://unpkg.com/three@0.176.0/examples/jsm/libs/basis/');mfAssetKTX2Loader.detectSupport(renderer)}
+  loader.setKTX2Loader(mfAssetKTX2Loader);
   const gltf=await new Promise((resolve,reject)=>loader.parse(data,'',resolve,reject));
   if(!gltf?.scene)throw new Error('GLBに表示可能なシーンがありません');
   return {gltf,buffer:data,sourceUrl:item.page||'asset-pack://'+item.id};
