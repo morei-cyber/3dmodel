@@ -41,7 +41,7 @@ const restQuaternion=qz(45),firstAbsolute=qz(90),lastAbsolute=qz(180);
 const restPosition=new TestVector3(1,2,3);
 const motionState={bones:[{name:"RightArm",uuid:"right-arm"}],rest:new Map([["right-arm",{quaternion:restQuaternion,position:restPosition}]])};
 const motionContext={state:motionState,THREE:{Quaternion:TestQuaternion,Vector3:TestVector3,MathUtils:{clamp:(v,min,max)=>Math.max(min,Math.min(max,v))}}};
-vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;globalThis.__convertFrames=convertMotionFrameList;globalThis.__angleIsRadians=motionAngleIsRadians;",motionContext,{timeout:5000});
+vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;globalThis.__convertFrames=convertMotionFrameList;globalThis.__normalizeBoneSpec=normalizeMotionBoneSpec;",motionContext,{timeout:5000});
 const converted=motionContext.__convertTracks({fps:30},[
  {name:"RightArm.quaternion",times:[0,1/30],values:[firstAbsolute.x,firstAbsolute.y,firstAbsolute.z,firstAbsolute.w,lastAbsolute.x,lastAbsolute.y,lastAbsolute.z,lastAbsolute.w]}
 ],"tracks-test");
@@ -80,6 +80,13 @@ const vectorRotationKeys=motionContext.__convertTracks({fps:30},[
  {name:"RightArm.rotation",type:"VectorKeyframeTrack",keyframes:[{frame:0,value:[0,0,0]},{frame:1,value:[0,Math.PI/2,0]}]}
 ],"vector-rotation-keyframes-test");
 assert.equal(JSON.stringify(vectorRotationKeys.frames[1].bones.RightArm.rot),JSON.stringify([0,90,0]),"VectorKeyframeTrack keyframe rotation values must also be converted from radians.");
+
+// Bone scale is not represented in the app's timeline/export tracks. Refuse it
+// explicitly so a JSON file can never report success while silently dropping scale.
+assert.throws(()=>motionContext.__normalizeBoneSpec({scale:[1,1,1]},{}),/scaleアニメーションは現在未対応/);
+assert.throws(()=>motionContext.__convertTracks({fps:30},[
+ {name:"RightArm.scale",times:[0,1/30],values:[1,1,1,1.2,1.2,1.2]}
+],"unsupported-scale-test"),/scaleトラックは現在未対応/);
 
 // Execute the actual prop transform helpers with a Mixamo-like 0.01 parent scale.
 const propStart=html.indexOf("function getPropParentWorldScale");
