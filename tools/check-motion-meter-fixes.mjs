@@ -41,7 +41,7 @@ const restQuaternion=qz(45),firstAbsolute=qz(90),lastAbsolute=qz(180);
 const restPosition=new TestVector3(1,2,3);
 const motionState={bones:[{name:"RightArm",uuid:"right-arm"}],rest:new Map([["right-arm",{quaternion:restQuaternion,position:restPosition}]])};
 const motionContext={state:motionState,THREE:{Quaternion:TestQuaternion,Vector3:TestVector3,MathUtils:{clamp:(v,min,max)=>Math.max(min,Math.min(max,v))}}};
-vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;globalThis.__convertFrames=convertMotionFrameList;",motionContext,{timeout:5000});
+vm.runInNewContext(html.slice(motionStart,motionEnd)+"\nglobalThis.__convertTracks=convertMotionTrackList;globalThis.__convertFrames=convertMotionFrameList;globalThis.__angleIsRadians=motionAngleIsRadians;",motionContext,{timeout:5000});
 const converted=motionContext.__convertTracks({fps:30},[
  {name:"RightArm.quaternion",times:[0,1/30],values:[firstAbsolute.x,firstAbsolute.y,firstAbsolute.z,firstAbsolute.w,lastAbsolute.x,lastAbsolute.y,lastAbsolute.z,lastAbsolute.w]}
 ],"tracks-test");
@@ -69,6 +69,17 @@ const positionTrack=motionContext.__convertTracks({fps:30},[
 ],"position-track-test");
 assert.equal(JSON.stringify(positionTrack.frames[0].bones.RightArm.posOffset),JSON.stringify([0,0,0]),"First absolute position track key must align to loaded rest position.");
 assert.equal(JSON.stringify(positionTrack.frames[1].bones.RightArm.posOffset),JSON.stringify([1,0,0]),"Later absolute position track key must be converted relative to loaded rest position.");
+
+// Three.js VectorKeyframeTrack rotation channels are radians even when the
+// serialized type is the full class name rather than the shorthand "vector".
+const vectorRotation=motionContext.__convertTracks({fps:30},[
+ {name:"RightArm.rotation",type:"VectorKeyframeTrack",times:[0,1/30],values:[0,0,0,0,Math.PI/2,0]}
+],"vector-rotation-test");
+assert.equal(JSON.stringify(vectorRotation.frames[1].bones.RightArm.rot),JSON.stringify([0,90,0]),"VectorKeyframeTrack rotation values must be converted from radians to degrees.");
+const vectorRotationKeys=motionContext.__convertTracks({fps:30},[
+ {name:"RightArm.rotation",type:"VectorKeyframeTrack",keyframes:[{frame:0,value:[0,0,0]},{frame:1,value:[0,Math.PI/2,0]}]}
+],"vector-rotation-keyframes-test");
+assert.equal(JSON.stringify(vectorRotationKeys.frames[1].bones.RightArm.rot),JSON.stringify([0,90,0]),"VectorKeyframeTrack keyframe rotation values must also be converted from radians.");
 
 // Execute the actual prop transform helpers with a Mixamo-like 0.01 parent scale.
 const propStart=html.indexOf("function getPropParentWorldScale");
