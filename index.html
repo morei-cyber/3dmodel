@@ -758,11 +758,28 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const $=id=>document.getElementById(id);
 let mfAssetKTX2Loader=null;
+let mfAssetDracoLoader=null;
+function configureMotionForgeGltfLoader(loader){
+ loader.setMeshoptDecoder(MeshoptDecoder);
+ if(!mfAssetKTX2Loader){
+  mfAssetKTX2Loader=new KTX2Loader();
+  mfAssetKTX2Loader.setTranscoderPath('https://unpkg.com/three@0.176.0/examples/jsm/libs/basis/');
+  mfAssetKTX2Loader.detectSupport(renderer);
+ }
+ loader.setKTX2Loader(mfAssetKTX2Loader);
+ if(!mfAssetDracoLoader){
+  mfAssetDracoLoader=new DRACOLoader();
+  mfAssetDracoLoader.setDecoderPath('https://unpkg.com/three@0.176.0/examples/jsm/libs/draco/');
+ }
+ loader.setDRACOLoader(mfAssetDracoLoader);
+ return loader;
+}
 const state={model:null,baseModelScale:null,mixer:null,clips:[],customMotionName:null,sourceModelUrl:null,sourceFiles:[],bones:[],boneMap:new Map(),selectedBone:null,rest:new Map(),keyframes:new Map(),frame:0,maxFrame:89,fps:30,transformMode:'rotate',playing:false,loop:true,showBones:false,autoRotate:false,grid:true,rigged:false,customRigRoot:null,rigHelper:null,raf:0,lastTick:0,importedAction:null,poseClipboard:null,ikHandle:null,ikChain:null,transformTarget:'bone',skinnedMeshes:[],selectedMesh:null,libraryProps:[],selectedLibraryProp:null,libraryPropKeyframes:new Map(),weightPaintMode:false,weightOriginals:new Map(),jointPlacementMode:false,jointPoints:new Map(),jointGuideGroup:null,boneMarkerGroup:null,boneMarkers:[]};
 let scene,camera,renderer,orbit,transform,gridHelper,axes,clock;
 
@@ -827,7 +844,7 @@ function attachOriginalGlbTexturePayloads(gltf,arrayBuffer){
  return attached;
 }
 async function loadModel(files,relatedFiles=null){const list=Array.from(files||[]);const main=list.find(isModelFile);if(!main){setStatus('loadStatus','FBX / GLB / GLTFファイルを選択してください');toast('選択したファイル名の末尾が .fbx / .glb / .gltf か確認してね');return}const assets=relatedFiles?Array.from(relatedFiles):Array.from($('assetFiles')?.files||[]);clearModel();state.sourceFiles=[main,...assets];setStatus('loadStatus','読み込み中…');$('modelFiles').disabled=true;
- try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=new GLTFLoader(manager);const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[];const sourceTextures=attachOriginalGlbTexturePayloads(gltf,buffer);console.info('[MOTION FORGE] original compressed textures retained:',sourceTextures)}
+ try{const manager=makeLoadingManager([main,...assets]);let root,animations=[];if(/\.fbx$/i.test(main.name)){const loader=new FBXLoader(manager);root=loader.parse(await main.arrayBuffer(),'');animations=root.animations||[]}else{const loader=configureMotionForgeGltfLoader(new GLTFLoader(manager));const buffer=await main.arrayBuffer();const gltf=await new Promise((resolve,reject)=>loader.parse(buffer,'',resolve,reject));root=gltf.scene||gltf.scenes[0];animations=gltf.animations||[];const sourceTextures=attachOriginalGlbTexturePayloads(gltf,buffer);console.info('[MOTION FORGE] original compressed textures retained:',sourceTextures)}
   if(!root)throw new Error('モデルを読み込めませんでした');state.model=new THREE.Group();state.model.name='CharacterRoot';state.model.add(root);scene.add(state.model);normalizeModel(state.model);state.baseModelScale=state.model.scale.clone();state.clips=animations;state.mixer=animations.length?new THREE.AnimationMixer(state.model):null;collectSkeleton();updateModelInfo(main.name);state.sourceFiles=[main,...assets];$('emptyState').style.display='none';$('autoRigBtn').disabled=false;populateClipSelect();if(state.bones.length){state.rigged=true;setStatus('rigStatus','既存スケルトンを検出：'+state.bones.length+' bones',true);setJointToolStatusForExistingRig();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status ok';$('externalRigStatus').textContent='既存リグを検出しました。既存スケルトンを検出しました。下の関節マーカーでボーンを選んで編集できます。'}}else{setStatus('rigStatus','スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。');updateJointToolUI();if($('externalRigStatus')){$('externalRigStatus').className='external-rig-status';$('externalRigStatus').textContent='スケルトンなし。リグスタジオで自動リグしたGLBを読み込んでください。'}}$('viewportModelName').textContent=main.name.toUpperCase();$('viewportRigState').textContent='RIG: '+(state.rigged?'DETECTED':'NONE');fitCamera();setStatus('loadStatus','読み込み完了：'+main.name,true);toast('モデルを読み込んだよ');
  }catch(e){console.error(e);$('emptyState').style.display='flex';setStatus('loadStatus','読み込みエラー：'+(e?.message||String(e)));toast('読み込み失敗：'+(e?.message||'形式を確認してね'))}finally{$('modelFiles').disabled=false;$('modelFiles').value=''}}
 function normalizeModel(group){
@@ -2936,10 +2953,7 @@ async function loadLibraryGltf(item){
    if(cached)setLibraryStatus(item.name+'：取得・端末保存完了。シーンに追加しています…',true);
    else setLibraryStatus(item.name+'：取得済み（端末保存は利用できません）。シーンに追加しています…',true);
   }
-  const loader=new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-  if(!mfAssetKTX2Loader){mfAssetKTX2Loader=new KTX2Loader();mfAssetKTX2Loader.setTranscoderPath('https://unpkg.com/three@0.176.0/examples/jsm/libs/basis/');mfAssetKTX2Loader.detectSupport(renderer)}
-  loader.setKTX2Loader(mfAssetKTX2Loader);
+  const loader=configureMotionForgeGltfLoader(new GLTFLoader());
   const gltf=await new Promise((resolve,reject)=>loader.parse(data.slice(0),'',resolve,reject));
   if(!gltf?.scene)throw new Error('GLBに表示可能なシーンがありません');
   return {gltf,buffer:data,sourceUrl:item.remoteUrl};
