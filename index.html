@@ -1437,8 +1437,8 @@ async function applyAIMotionData(input){
   for(const item of previous){item.bone.position.copy(item.position);item.bone.quaternion.copy(item.quaternion)}
   throw error;
  }
- const assetResult=await applyAIMotionAssetCommands(info.assetCommands,info.frameCount,info.fps);
  if(info.characterScale){if(!state.baseModelScale)state.baseModelScale=state.model.scale.clone();applyAIMotionCharacterScale(state.model,state.baseModelScale,info.characterScale);fitCamera();}
+ const assetResult=await applyAIMotionAssetCommands(info.assetCommands,info.frameCount,info.fps);
  if(!nextKeys.has(0)){const first=nextKeys.get(Math.min(...nextKeys.keys()));nextKeys.set(0,first)}
  if(!nextKeys.has(info.frameCount-1)){const last=nextKeys.get(Math.max(...nextKeys.keys()));nextKeys.set(info.frameCount-1,last)}
  if(state.playing)stopCustomPlayback();
@@ -2700,7 +2700,7 @@ function applyPropTransformFields(prop,command,frame,fps){
  }
  const scaleMeters=command.scaleMeters??command.sizeMeters??command.scale??command.size;
  const scaleMultiplier=command.scaleMultiplier??command.sizeMultiplier;
- if(scaleMeters!==undefined)patch.s=propScaleMetersToParentLocal(prop,normalizeAIMotionScale(scaleMeters,'assets scale (meters)'));
+ if(scaleMeters!==undefined)patch.s=propScaleMetersToParentLocal(prop,scaleMeters);
  else if(scaleMultiplier!==undefined)patch.s=propScaleMultiplierToParentLocal(prop,scaleMultiplier);
  const frameValue=command.frame??(command.time!==undefined?Math.round(Number(command.time)*fps):undefined);
  if(frameValue!==undefined){
