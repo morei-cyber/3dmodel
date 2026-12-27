@@ -550,7 +550,7 @@ body.motion-panel-closed #reopenMotionPanelBtn{display:inline-flex!important;ali
   </section>
   <section class="panel-section" id="aiMotionBridgeSection">
     <div class="section-title">11 / AI MOTION BRIDGE</div>
-    <div class="tool-note">AIが出力したJSONでボーンと小物を同時に操作。assets配列で追加・装着・移動・回転・拡縮・削除ができます。keyframesで時間変化も指定できます。「小物JSON例」から書式を確認できます。</div>
+    <div class="tool-note">AIが出力したJSONでボーンと小物を同時に操作。追加素材はID・日本語名・英語名・通称のどれでも指定できます（例：\u006b\u0061\u0074\u0061\u006e\u0061 / カレーライス）。assets配列で equip・add・move・attach・rotate・scale・remove、keyframesで時間変化を指定。「小物JSON例」で確認できます。</div>
     <input id="aiMotionFile" type="file" accept=".json,application/json,text/json" hidden>
     <div class="ai-motion-actions">
       <button id="loadAIMotionFileBtn" type="button" class="primary">JSONファイルを選ぶ</button>
@@ -1249,7 +1249,7 @@ function getAIMotionAssetCommands(data){
  if(Array.isArray(raw))return raw;
  if(!raw||typeof raw!=='object')return [];
  if(Array.isArray(raw.commands))return raw.commands;
- const out=[],actions=new Set(['add','create','spawn','move','transform','rotate','scale','attach','detach','remove','delete']);
+ const out=[],actions=new Set(['add','create','spawn','equip','use','place','put','insert','summon','pickup','pick_up','hold','move','move_to','position','translate','transform','rotate','turn','scale','resize','attach','detach','unequip','remove','delete','discard']);
  for(const [key,value] of Object.entries(raw)){
   if(actions.has(key.toLowerCase()))for(const entry of (Array.isArray(value)?value:[value]))if(entry&&typeof entry==='object')out.push({...entry,action:entry.action||key});
  }
@@ -1676,7 +1676,8 @@ async function prepareFbxTexturePayloads(model,maxEdge=2048,forceNormalize=false
 }
 
 window.MOTION_FORGE_AI=Object.freeze({
- inspect:()=>({model:$('modelName')?.value||'',source:state.sourceModelUrl||null,hasModel:!!state.model,bones:state.bones.map(b=>({name:b.name,parent:b.parent?.name||null})),assets:state.libraryProps.map(p=>({id:p.userData.instanceId,asset:p.userData.libraryAsset?.id,name:p.userData.libraryAsset?.name,parent:p.parent?.name})),availableAssets:LIBRARY_ASSETS.map(a=>({id:a.id,name:a.name,category:a.category})),sourceAnimations:state.clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),frameCount:state.maxFrame+1,fps:state.fps}),
+ inspect:()=>({model:$('modelName')?.value||'',source:state.sourceModelUrl||null,hasModel:!!state.model,bones:state.bones.map(b=>({name:b.name,parent:b.parent?.name||null})),assets:state.libraryProps.map(p=>({id:p.userData.instanceId,asset:p.userData.libraryAsset?.id,name:p.userData.libraryAsset?.name,parent:p.parent?.name})),availableAssets:LIBRARY_ASSETS.map(a=>({id:a.id,name:a.name,category:a.category,aliases:a.aliases||[],source:a.source||'MOTION FORGE',license:a.license||'MOTION FORGE built-in',sizeBytes:a.size||null,downloaded:!!a.remoteUrl})),sourceAnimations:state.clips.map(c=>({name:c.name,duration:c.duration,tracks:c.tracks.length})),frameCount:state.maxFrame+1,fps:state.fps}),
+ resolveAsset:(key)=>{const a=resolveLibraryAsset(key);return a?{id:a.id,name:a.name,category:a.category,aliases:a.aliases||[]}:null},
  applyMotion:applyAIMotionData,
  applyAssets:(commands)=>applyAIMotionAssetCommands(getAIMotionAssetCommands({assets:commands}),state.maxFrame+1,state.fps),
  makePunch:generatePunchMotionPreset,
@@ -1722,7 +1723,17 @@ $('aiMotionFile').addEventListener('change',async e=>{
  e.target.value='';
 });
 $('clearAIMotionBtn').onclick=()=>{$('aiMotionData').value='';$('aiMotionStatus').textContent='入力をクリアしました。';};
-$('insertAssetJsonExampleBtn').onclick=()=>{$('aiMotionData').value="{\n  \"name\": \"AI_Prop_Demo\",\n  \"fps\": 30,\n  \"frameCount\": 60,\n  \"assets\": [\n    {\n      \"action\": \"add\",\n      \"id\": \"rightSword\",\n      \"asset\": \"iron-sword\",\n      \"attachTo\": \"RightHand\",\n      \"position\": [0, 0.06, 0],\n      \"rotationDeg\": [0, 0, 90],\n      \"scale\": [1, 1, 1],\n      \"keyframes\": [\n        {\"frame\": 0, \"position\": [0, 0.06, 0], \"rotationDeg\": [0, 0, 90]},\n        {\"frame\": 25, \"position\": [0.12, 0.02, 0], \"rotationDeg\": [0, 0, 135]},\n        {\"frame\": 59, \"position\": [0, 0.06, 0], \"rotationDeg\": [0, 0, 90]}\n      ]\n    },\n    {\n      \"action\": \"add\",\n      \"id\": \"magicPotion\",\n      \"asset\": \"potion-bottle\",\n      \"position\": [0.55, 0.8, 0.25],\n      \"scale\": [0.65, 0.65, 0.65]\n    },\n    {\n      \"action\": \"move\",\n      \"target\": \"magicPotion\",\n      \"frame\": 30,\n      \"position\": [0.35, 1.0, 0.25],\n      \"rotationDeg\": [0, 0, 25]\n    },\n    {\n      \"action\": \"move\",\n      \"target\": \"magicPotion\",\n      \"frame\": 59,\n      \"position\": [0.55, 0.8, 0.25],\n      \"rotationDeg\": [0, 0, 0]\n    }\n  ]\n}";$('aiMotionStatus').textContent='小物追加・装着・フレーム移動のサンプルを挿入しました。スケルトン付きモデルを読み込んで「JSONを適用」してください。';};
+$('insertAssetJsonExampleBtn').onclick=()=>{$('aiMotionData').value=JSON.stringify({
+ "name":"AI_Weapon_Food_Demo",
+ "fps":30,
+ "frameCount":60,
+ "assets":[
+  {"action":"equip","id":"rightKatana","asset":"katana","hand":"RightHand","position":[0,0.06,0],"rotationDeg":[0,0,90],"scale":[1,1,1],"keyframes":[{"frame":0,"position":[0,0.06,0],"rotationDeg":[0,0,90]},{"frame":25,"position":[0.12,0.02,0],"rotationDeg":[0,0,135]},{"frame":59,"position":[0,0.06,0],"rotationDeg":[0,0,90]}]},
+  {"action":"add","id":"curryMeal","asset":"カレーライス","position":[0.55,0.8,0.25],"scale":[0.65,0.65,0.65]},
+  {"action":"move","target":"curryMeal","frame":30,"position":[0.35,1.0,0.25],"rotationDeg":[0,0,25]},
+  {"action":"move","target":"curryMeal","frame":59,"position":[0.55,0.8,0.25],"rotationDeg":[0,0,0]}
+ ]
+},null,2);$('aiMotionStatus').textContent='追加した武器・食べ物を別名で呼び出すサンプルです。equip / add / move とボーン装着、キーフレーム移動を確認できます。';};
 $('applyAIMotionBtn').onclick=async()=>{const button=$('applyAIMotionBtn');try{button.disabled=true;button.textContent='適用中…';await applyAIMotionData($('aiMotionData').value)}catch(e){console.error(e);$('aiMotionStatus').textContent='適用エラー：'+(e.message||String(e));toast('AIモーションを適用できませんでした')}finally{button.disabled=false;button.textContent='JSONを適用'}};
 $('previewAIMotionBtn').onclick=()=>{const hasPropKeys=[...state.libraryPropKeyframes.values()].some(keys=>keys.size>1);if(!state.keyframes.size&&!hasPropKeys){toast('先にJSONを適用してください');return}startPlayback();};
 $('aiMotionExportBtn').onclick=()=>{if(!state.keyframes.size&&!state.libraryProps.length){toast('先にJSONでモーションまたは小物を追加してください');return}$('exportFBXBtn').click();};
@@ -2262,28 +2273,47 @@ const LIBRARY_ASSETS=[
 ];
 
 LIBRARY_ASSETS.push(
- {id:'online-elven-dagger',name:'エルフの短剣',category:'武器',icon:'🗡️',triangles:19164,size:1242744,source:'Mint',page:'https://mint.gg/free-3d-models/elven-dagger',remoteUrl:'https://cdn.mint.gg/owned-artifacts/64e64a87de0a8fe2169db83d9c5cc1cef214ff7816c10fefceb44eb6898fdbc5',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-glowing-magic-sword',name:'光る魔法剣',category:'武器',icon:'✨',triangles:19776,size:1233280,source:'Mint',page:'https://mint.gg/free-3d-models/glowing-magic-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/447dc8d425fb9f06dbca5642a6c9878c100abeb12e1763777e07c157a97167b9',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-medieval-halberd',name:'ハルバード',category:'武器',icon:'⚔️',triangles:19380,size:1626488,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-halberd',remoteUrl:'https://cdn.mint.gg/owned-artifacts/745c53849a1fb8daca5ec3b0b2e18b76646b40c380a4810e0627ba8dd354c2a4',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-pike-spear',name:'パイクスピア',category:'武器',icon:'🔱',triangles:19180,size:1330444,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-pike-spear',remoteUrl:'https://cdn.mint.gg/owned-artifacts/20fe67b80a8265fe4e417a163a16ca19dc678349baffeff231749e14b608d34c',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-katana-sword',name:'日本刀',category:'武器',icon:'⚔️',triangles:18592,size:1545480,source:'Mint',page:'https://mint.gg/free-3d-models/katana-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/f7ac7caa9f25422560966ad2de166edd7ac906ab845ed03c692819189af91095',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-ball-chain-flail',name:'ボールチェーンフレイル',category:'武器',icon:'⚒️',triangles:18916,size:1841428,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-ball-and-chain-flail',remoteUrl:'https://cdn.mint.gg/owned-artifacts/e8389764d2c180f4bb0a4f30431fad35cf01bc3aab7f3480f2f6f2d7ffff5024',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-rapier-sword',name:'レイピア',category:'武器',icon:'🗡️',triangles:19338,size:1654672,source:'Mint',page:'https://mint.gg/free-3d-models/rapier-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/a9137c33b465c4d01a9cf7733f270ad36adca07d9bbb1d09add03a0bf763612a',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-survival-knife',name:'サバイバルナイフ',category:'武器',icon:'🔪',triangles:19320,size:1531276,source:'Mint',page:'https://mint.gg/free-3d-models/fixed-blade-survival-knife',remoteUrl:'https://cdn.mint.gg/owned-artifacts/92793df8b80d1976e4f40a2d357dfaa13f73c07faf11ad608e0dc3894289d05c',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-avocado',name:'アボカド',category:'食べ物',icon:'🥑',triangles:19808,size:1024508,source:'Mint',page:'https://mint.gg/free-3d-models/avocado-half',remoteUrl:'https://cdn.mint.gg/owned-artifacts/5932d569f01166960acf5f8deddb661f67b6eaa6ddd3585c345149b36abab3ce',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-bacon',name:'ベーコン',category:'食べ物',icon:'🥓',triangles:19934,size:1387772,source:'Mint',page:'https://mint.gg/free-3d-models/bacon-strips',remoteUrl:'https://cdn.mint.gg/owned-artifacts/e9dfe2cb2f930779745070978250ad393ea57674f94465c52a23483d772b01c5',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-curry-rice',name:'カレーライス',category:'食べ物',icon:'🍛',triangles:19646,size:1405540,source:'Mint',page:'https://mint.gg/free-3d-models/bowl-of-curry',remoteUrl:'https://cdn.mint.gg/owned-artifacts/edffc72489aa40f762f130ac4c95b2ac05825d8a178eace3cfe9e0ee1092aec4',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-white-rice',name:'白米',category:'食べ物',icon:'🍚',triangles:19656,size:1307624,source:'Mint',page:'https://mint.gg/free-3d-models/bowl-of-white-rice',remoteUrl:'https://cdn.mint.gg/owned-artifacts/974a295b2e272359ad6eded771df86b7cc8794b8f26568070af1429d88d2bd52',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-fried-chicken',name:'フライドチキン',category:'食べ物',icon:'🍗',triangles:19996,size:1873388,source:'Mint',page:'https://mint.gg/free-3d-models/fried-chicken-drumstick',remoteUrl:'https://cdn.mint.gg/owned-artifacts/a20d5995d6f215b55c1b9faf54f7d6cb890666a5e3b38739af2bff96f03d41dc',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-plasma-rifle',name:'プラズマライフル',category:'武器',icon:'🔫',triangles:10428,size:1108344,source:'tevy',page:'https://tevy.dev/models/plasma-rifle',remoteUrl:'https://tevy.dev/models/plasma-rifle/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-recurve-bow',name:'リカーブボウ',category:'武器',icon:'🏹',triangles:6934,size:1306284,source:'tevy',page:'https://tevy.dev/models/recurve-bow',remoteUrl:'https://tevy.dev/models/recurve-bow/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-battle-axe',name:'バトルアックス',category:'武器',icon:'🪓',triangles:6044,size:1118920,source:'tevy',page:'https://tevy.dev/models/battle-axe',remoteUrl:'https://tevy.dev/models/battle-axe/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-assault-rifle',name:'アサルトライフル',category:'武器',icon:'🔫',triangles:12614,size:1163260,source:'tevy',page:'https://tevy.dev/models/assault-rifle',remoteUrl:'https://tevy.dev/models/assault-rifle/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-arming-sword',name:'アーミングソード',category:'武器',icon:'🗡️',triangles:8732,size:722472,source:'tevy',page:'https://tevy.dev/models/arming-sword',remoteUrl:'https://tevy.dev/models/arming-sword/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-baguette',name:'バゲット',category:'食べ物',icon:'🥖',triangles:4200,size:782724,source:'tevy',page:'https://tevy.dev/models/baguette',remoteUrl:'https://tevy.dev/models/baguette/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
- {id:'online-cheeseburger',name:'チーズバーガー',category:'食べ物',icon:'🍔',triangles:6030,size:1353244,source:'tevy',page:'https://tevy.dev/models/cheeseburger',remoteUrl:'https://tevy.dev/models/cheeseburger/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'}
+ {id:'online-elven-dagger',name:'エルフの短剣',category:'武器',icon:'🗡️',aliases:["elven dagger","elf dagger","dagger","エルフの短剣","短剣"],triangles:19164,size:1242744,source:'Mint',page:'https://mint.gg/free-3d-models/elven-dagger',remoteUrl:'https://cdn.mint.gg/owned-artifacts/64e64a87de0a8fe2169db83d9c5cc1cef214ff7816c10fefceb44eb6898fdbc5',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-glowing-magic-sword',name:'光る魔法剣',category:'武器',icon:'✨',aliases:["glowing magic sword","magic sword","glowing sword","光る魔法剣","魔法剣"],triangles:19776,size:1233280,source:'Mint',page:'https://mint.gg/free-3d-models/glowing-magic-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/447dc8d425fb9f06dbca5642a6c9878c100abeb12e1763777e07c157a97167b9',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-medieval-halberd',name:'ハルバード',category:'武器',icon:'⚔️',aliases:["medieval halberd","halberd","ハルバード","斧槍"],triangles:19380,size:1626488,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-halberd',remoteUrl:'https://cdn.mint.gg/owned-artifacts/745c53849a1fb8daca5ec3b0b2e18b76646b40c380a4810e0627ba8dd354c2a4',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-pike-spear',name:'パイクスピア',category:'武器',icon:'🔱',aliases:["pike spear","medieval pike","spear","パイクスピア","長槍","槍"],triangles:19180,size:1330444,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-pike-spear',remoteUrl:'https://cdn.mint.gg/owned-artifacts/20fe67b80a8265fe4e417a163a16ca19dc678349baffeff231749e14b608d34c',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-katana-sword',name:'日本刀',category:'武器',icon:'⚔️',aliases:["katana","katana sword","japanese katana","日本刀","刀"],triangles:18592,size:1545480,source:'Mint',page:'https://mint.gg/free-3d-models/katana-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/f7ac7caa9f25422560966ad2de166edd7ac906ab845ed03c692819189af91095',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-ball-chain-flail',name:'ボールチェーンフレイル',category:'武器',icon:'⚒️',aliases:["ball chain flail","medieval flail","flail","ボールチェーンフレイル","フレイル"],triangles:18916,size:1841428,source:'Mint',page:'https://mint.gg/free-3d-models/medieval-ball-and-chain-flail',remoteUrl:'https://cdn.mint.gg/owned-artifacts/e8389764d2c180f4bb0a4f30431fad35cf01bc3aab7f3480f2f6f2d7ffff5024',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-rapier-sword',name:'レイピア',category:'武器',icon:'🗡️',aliases:["rapier","rapier sword","レイピア"],triangles:19338,size:1654672,source:'Mint',page:'https://mint.gg/free-3d-models/rapier-sword',remoteUrl:'https://cdn.mint.gg/owned-artifacts/a9137c33b465c4d01a9cf7733f270ad36adca07d9bbb1d09add03a0bf763612a',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-survival-knife',name:'サバイバルナイフ',category:'武器',icon:'🔪',aliases:["survival knife","fixed blade survival knife","サバイバルナイフ"],triangles:19320,size:1531276,source:'Mint',page:'https://mint.gg/free-3d-models/fixed-blade-survival-knife',remoteUrl:'https://cdn.mint.gg/owned-artifacts/92793df8b80d1976e4f40a2d357dfaa13f73c07faf11ad608e0dc3894289d05c',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-avocado',name:'アボカド',category:'食べ物',icon:'🥑',aliases:["avocado","avocado half","アボカド"],triangles:19808,size:1024508,source:'Mint',page:'https://mint.gg/free-3d-models/avocado-half',remoteUrl:'https://cdn.mint.gg/owned-artifacts/5932d569f01166960acf5f8deddb661f67b6eaa6ddd3585c345149b36abab3ce',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-bacon',name:'ベーコン',category:'食べ物',icon:'🥓',aliases:["bacon","bacon strips","ベーコン"],triangles:19934,size:1387772,source:'Mint',page:'https://mint.gg/free-3d-models/bacon-strips',remoteUrl:'https://cdn.mint.gg/owned-artifacts/e9dfe2cb2f930779745070978250ad393ea57674f94465c52a23483d772b01c5',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-curry-rice',name:'カレーライス',category:'食べ物',icon:'🍛',aliases:["curry rice","bowl of curry","curry","カレーライス","カレー"],triangles:19646,size:1405540,source:'Mint',page:'https://mint.gg/free-3d-models/bowl-of-curry',remoteUrl:'https://cdn.mint.gg/owned-artifacts/edffc72489aa40f762f130ac4c95b2ac05825d8a178eace3cfe9e0ee1092aec4',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-white-rice',name:'白米',category:'食べ物',icon:'🍚',aliases:["white rice","bowl of white rice","rice bowl","白米","ご飯","ごはん"],triangles:19656,size:1307624,source:'Mint',page:'https://mint.gg/free-3d-models/bowl-of-white-rice',remoteUrl:'https://cdn.mint.gg/owned-artifacts/974a295b2e272359ad6eded771df86b7cc8794b8f26568070af1429d88d2bd52',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-fried-chicken',name:'フライドチキン',category:'食べ物',icon:'🍗',aliases:["fried chicken","chicken drumstick","drumstick","フライドチキン","チキン"],triangles:19996,size:1873388,source:'Mint',page:'https://mint.gg/free-3d-models/fried-chicken-drumstick',remoteUrl:'https://cdn.mint.gg/owned-artifacts/a20d5995d6f215b55c1b9faf54f7d6cb890666a5e3b38739af2bff96f03d41dc',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-plasma-rifle',name:'プラズマライフル',category:'武器',icon:'🔫',aliases:["plasma rifle","プラズマライフル","プラズマ銃"],triangles:10428,size:1108344,source:'tevy',page:'https://tevy.dev/models/plasma-rifle',remoteUrl:'https://tevy.dev/models/plasma-rifle/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-recurve-bow',name:'リカーブボウ',category:'武器',icon:'🏹',aliases:["recurve bow","bow","リカーブボウ","弓"],triangles:6934,size:1306284,source:'tevy',page:'https://tevy.dev/models/recurve-bow',remoteUrl:'https://tevy.dev/models/recurve-bow/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-battle-axe',name:'バトルアックス',category:'武器',icon:'🪓',aliases:["battle axe","battleaxe","バトルアックス","戦斧"],triangles:6044,size:1118920,source:'tevy',page:'https://tevy.dev/models/battle-axe',remoteUrl:'https://tevy.dev/models/battle-axe/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-assault-rifle',name:'アサルトライフル',category:'武器',icon:'🔫',aliases:["assault rifle","アサルトライフル","ライフル"],triangles:12614,size:1163260,source:'tevy',page:'https://tevy.dev/models/assault-rifle',remoteUrl:'https://tevy.dev/models/assault-rifle/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-arming-sword',name:'アーミングソード',category:'武器',icon:'🗡️',aliases:["arming sword","アーミングソード","片手剣"],triangles:8732,size:722472,source:'tevy',page:'https://tevy.dev/models/arming-sword',remoteUrl:'https://tevy.dev/models/arming-sword/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-baguette',name:'バゲット',category:'食べ物',icon:'🥖',aliases:["baguette","バゲット","フランスパン"],triangles:4200,size:782724,source:'tevy',page:'https://tevy.dev/models/baguette',remoteUrl:'https://tevy.dev/models/baguette/v1/lod0.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'},
+ {id:'online-cheeseburger',name:'チーズバーガー',category:'食べ物',icon:'🍔',aliases:["cheeseburger","cheese burger","チーズバーガー","ハンバーガー"],triangles:6030,size:1353244,source:'tevy',page:'https://tevy.dev/models/cheeseburger',remoteUrl:'https://tevy.dev/models/cheeseburger/v1/lod1.glb',license:'CC0 1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/'}
 );
 
+function normalizeLibraryAssetToken(value){
+ return String(value??'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龯ー]/g,'');
+}
+function resolveLibraryAsset(value){
+ const raw=value&&typeof value==='object'?(value.id??value.assetId??value.key??value.slug??value.name??''):value;
+ const key=String(raw??'').trim();if(!key)return null;
+ const exactId=LIBRARY_ASSETS.find(item=>String(item.id).toLowerCase()===key.toLowerCase());
+ if(exactId)return exactId;
+ const token=normalizeLibraryAssetToken(key);if(!token)return null;
+ const aliasMatches=LIBRARY_ASSETS.filter(item=>(item.aliases||[]).some(alias=>normalizeLibraryAssetToken(alias)===token));
+ if(aliasMatches.length)return aliasMatches.find(item=>item.remoteUrl)||aliasMatches[0];
+ const namedMatches=LIBRARY_ASSETS.filter(item=>[item.name,item.id].some(value=>normalizeLibraryAssetToken(value)===token));
+ return namedMatches.find(item=>item.remoteUrl)||namedMatches[0]||null;
+}
+function normalizeLibraryAssetAction(value,hasAsset=false){
+ const raw=String(value||'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+ const aliases={equip:'add',use:'add',place:'add',put:'add',insert:'add',spawn:'add',create:'add',summon:'add',pickup:'add',pick_up:'add',hold:'add',move_to:'move',position:'move',translate:'move',turn:'rotate',resize:'scale',delete:'remove',discard:'remove',unequip:'detach'};
+ return aliases[raw]||raw||(hasAsset?'add':'move');
+}
 function assetSizeText(bytes){return bytes>=1048576?(bytes/1048576).toFixed(2)+' MB':Math.round(bytes/1024)+' KB'}
 function escapeLibraryText(value){
  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -2563,10 +2593,14 @@ function findAIBone(name){
   state.bones.find(b=>normalizeAIMotionBoneName(b.name)===normalizeAIMotionBoneName(key))||null;
 }
 function findAIProp(target){
- const key=String(target||'').trim();if(!key)return null;
- return state.libraryProps.find(p=>p.userData.instanceId===key||p.name===key)||
+ const raw=target&&typeof target==='object'?(target.id??target.instanceId??target.assetId??target.name??''):target;
+ const key=String(raw||'').trim();if(!key)return null;
+ const direct=state.libraryProps.find(p=>p.userData.instanceId===key||p.name===key)||
   state.libraryProps.find(p=>p.userData.libraryAsset?.id===key)||
-  state.libraryProps.find(p=>p.userData.libraryAsset?.name?.toLowerCase()===key.toLowerCase())||null;
+  state.libraryProps.find(p=>p.userData.libraryAsset?.name?.toLowerCase()===key.toLowerCase());
+ if(direct)return direct;
+ const item=resolveLibraryAsset(raw);
+ return item?state.libraryProps.find(p=>p.userData.libraryAsset?.id===item.id)||null:null;
 }
 function setPropParent(prop,parent){
  if(!parent||prop.parent===parent)return;
@@ -2641,16 +2675,21 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
   const command=commands[index];if(!command||typeof command!=='object')continue;
   const mentionedFrames=[command.frame,command.time!==undefined?Number(command.time)*fps:undefined,...(Array.isArray(command.keyframes)?command.keyframes.flatMap(k=>[k.frame,k.time!==undefined?Number(k.time)*fps:undefined]):[])].filter(v=>v!==undefined).map(Number);
   if(mentionedFrames.some(v=>!Number.isFinite(v)||v<0||Math.round(v)>=frameCount))throw new Error('assets['+index+']のframeがframeCountの範囲外です');
-  const action=String(command.action||command.op||(command.asset||command.assetId?'add':'move')).toLowerCase();
-  const target=command.target??command.id??command.instanceId??command.name;
+  const hasAssetRef=command.asset!==undefined||command.assetId!==undefined||command.assetKey!==undefined||command.assetName!==undefined||command.libraryAsset!==undefined||command.model!==undefined;
+  const action=normalizeLibraryAssetAction(command.action||command.op,hasAssetRef);
+  const target=command.target??command.prop??command.id??command.instanceId??command.name;
   try{
    if(['remove','delete'].includes(action)){const prop=findAIProp(target);if(prop){removeLibraryProp(prop);result.removed++}else result.errors.push('削除対象が見つかりません: '+target);continue}
    if(['add','create','spawn'].includes(action)){
-    const assetKey=String(command.asset??command.assetId??command.model??'');
-    const item=LIBRARY_ASSETS.find(x=>x.id===assetKey||x.name.toLowerCase()===assetKey.toLowerCase());
-    if(!item)throw new Error('ライブラリにないassetです: '+assetKey);
+    const assetRef=command.asset??command.assetId??command.assetKey??command.assetName??command.libraryAsset??command.model??'';
+    const item=resolveLibraryAsset(assetRef);
+    if(!item){
+     const assetKey=typeof assetRef==='object'?JSON.stringify(assetRef):String(assetRef);
+     const candidates=LIBRARY_ASSETS.filter(x=>x.category===command.category).slice(0,5).map(x=>x.name);
+     throw new Error('素材「'+assetKey+'」が見つかりません。asset ID・日本語名・英語名・aliasesのいずれかを指定してください。'+(candidates.length?' 同カテゴリ候補：'+candidates.join('、'):''));
+    }
     const instanceId=String(command.id??command.instanceId??(item.id+'_'+Date.now().toString(36)+'_'+index));
-    const attachName=command.attachTo??command.bone??command.parentBone;
+    const attachName=command.attachTo??command.bone??command.parentBone??command.hand??command.socket;
     const attachBone=attachName?findAIBone(attachName):null;if(attachName&&!attachBone)throw new Error('装着先ボーンが見つかりません: '+attachName);
     const old=findAIProp(instanceId);if(old)removeLibraryProp(old);
     const prop=await createLibraryProp(item,instanceId);
@@ -2665,7 +2704,7 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
    }
    const prop=findAIProp(target);if(!prop)throw new Error('操作対象の小物が見つかりません: '+target);
    if(action==='attach'){
-    const bone=findAIBone(command.attachTo??command.bone??command.parent);if(!bone)throw new Error('装着先ボーンが見つかりません: '+(command.attachTo??command.bone??command.parent));
+    const bone=findAIBone(command.attachTo??command.bone??command.parentBone??command.parent??command.hand??command.socket);if(!bone)throw new Error('装着先ボーンが見つかりません: '+(command.attachTo??command.bone??command.parent));
     setPropParent(prop,bone);applyPropTransformFields(prop,command,command.frame!==undefined?command.frame:undefined,fps);
    }else if(action==='detach'){
     setPropParent(prop,state.model);applyPropTransformFields(prop,command,command.frame!==undefined?command.frame:undefined,fps);
