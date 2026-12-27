@@ -2695,7 +2695,9 @@ async function applyAIMotionAssetCommands(commands,frameCount,fps){
     const prop=await createLibraryProp(item,instanceId);
     state.model.add(prop);
     if(attachBone)setPropParent(prop,attachBone);
-    const offset=state.libraryProps.length;prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
+    const offset=state.libraryProps.length;
+    if(attachBone)prop.position.set(0,.08,0);
+    else prop.position.set(0.62+(offset%3)*.22,.92,.34+Math.floor(offset/3)*.18);
     applyPropTransformFields(prop,command,undefined,fps);
     state.libraryProps.push(prop);state.libraryPropKeyframes.delete(prop.userData.instanceId);
     const initial=getPropSnapshot(prop);setPropKeyframe(prop,0,initial);
