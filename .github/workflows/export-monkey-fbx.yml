@@ -6,6 +6,7 @@ on:
       - "tools/export-monkey-fbx.mjs"
       - "tools/check-index-syntax.mjs"
       - "tools/check-asset-json.mjs"
+      - "tools/check-motion-meter-fixes.mjs"
       - "index.html"
       - "monkey-deity-3d-model-idle.glb"
   workflow_dispatch:
@@ -31,6 +32,9 @@ jobs:
 
       - name: Test AI asset JSON resolution
         run: node tools/check-asset-json.mjs index.html
+
+      - name: Test rest-pose tracks and meter-based prop transforms
+        run: node tools/check-motion-meter-fixes.mjs index.html
 
       - name: Install exporter
         run: |
